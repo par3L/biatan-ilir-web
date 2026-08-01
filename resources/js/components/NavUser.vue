@@ -17,7 +17,8 @@ import UserInfo from '@/components/UserInfo.vue';
 import UserMenuContent from '@/components/UserMenuContent.vue';
 
 const page = usePage();
-const user = computed(() => page.props.auth.user);
+// This menu only renders inside authenticated layouts, so the user is present.
+const user = computed(() => page.props.auth.user!);
 const { isMobile, state } = useSidebar();
 </script>
 

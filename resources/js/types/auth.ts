@@ -10,8 +10,11 @@ export type User = {
     [key: string]: unknown;
 };
 
+import type { Permissions } from '@/types/sid';
+
 export type Auth = {
-    user: User;
+    user: User | null;
+    permissions?: Permissions | null;
 };
 
 /* @chisel-passkeys */

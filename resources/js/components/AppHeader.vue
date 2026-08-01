@@ -47,7 +47,11 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const page = usePage();
-const auth = computed(() => page.props.auth);
+// This header only renders inside authenticated layouts.
+const auth = computed(() => ({
+    ...page.props.auth,
+    user: page.props.auth.user!,
+}));
 const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 
 const activeItemStyles =

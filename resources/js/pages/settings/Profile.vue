@@ -24,7 +24,8 @@ defineOptions({
 });
 
 const page = usePage();
-const user = computed(() => page.props.auth.user);
+// Settings pages are behind auth, so the user is always present here.
+const user = computed(() => page.props.auth.user!);
 </script>
 
 <template>

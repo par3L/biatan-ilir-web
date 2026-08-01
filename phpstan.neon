@@ -11,3 +11,23 @@ parameters:
         - routes/
 
     level: 7
+
+    tmpDir: storage/phpstan
+
+    # Larastan types a `belongsTo` relation property as non-null even when its
+    # foreign key is nullable and the related model is soft-deletable — so
+    # `$pengajuan->warga`, `$lampiran->syarat` etc. can genuinely be null at
+    # runtime while larastan reports the `?->` guard as unnecessary. The guards
+    # are correct and must stay, so this one rule is ignored on the files that
+    # read those relations. Scoped to a single identifier and specific paths so
+    # it never hides a real null-safety issue elsewhere.
+    ignoreErrors:
+        -
+            identifier: nullsafe.neverNull
+            paths:
+                - app/Http/Controllers/Concerns/PresentsSubmission.php
+                - app/Http/Controllers/SubmissionController.php
+                - app/Http/Controllers/Staff/ArchiveController.php
+                - app/Http/Controllers/LetterVerificationController.php
+                - app/Http/Resources/Api/V1/VerificationResource.php
+                - app/Services/LetterIssuer.php

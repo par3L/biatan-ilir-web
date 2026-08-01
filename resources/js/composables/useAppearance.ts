@@ -1,5 +1,6 @@
+import { storeToRefs } from 'pinia';
 import type { ComputedRef, Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
+import { applyTheme, useAppearanceStore } from '@/stores/appearance';
 import type { Appearance, ResolvedAppearance } from '@/types';
 
 export type { Appearance, ResolvedAppearance };
@@ -10,115 +11,50 @@ export type UseAppearanceReturn = {
     updateAppearance: (value: Appearance) => void;
 };
 
-export function updateTheme(value: Appearance): void {
-    if (typeof window === 'undefined') {
-        return;
-    }
+/** Re-exported so callers that only need to paint the theme need not know the store. */
+export { applyTheme as updateTheme };
 
-    if (value === 'system') {
-        const mediaQueryList = window.matchMedia(
-            '(prefers-color-scheme: dark)',
-        );
-        const systemTheme = mediaQueryList.matches ? 'dark' : 'light';
-
-        document.documentElement.classList.toggle(
-            'dark',
-            systemTheme === 'dark',
-        );
-    } else {
-        document.documentElement.classList.toggle('dark', value === 'dark');
-    }
-}
-
-const setCookie = (name: string, value: string, days = 365) => {
-    if (typeof document === 'undefined') {
-        return;
-    }
-
-    const maxAge = days * 24 * 60 * 60;
-
-    document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
-};
-
-const mediaQuery = () => {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)');
-};
-
-const getStoredAppearance = () => {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-
-    return localStorage.getItem('appearance') as Appearance | null;
-};
-
-const prefersDark = (): boolean => {
-    if (typeof window === 'undefined') {
-        return false;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
-const handleSystemThemeChange = () => {
-    const currentAppearance = getStoredAppearance();
-
-    updateTheme(currentAppearance || 'system');
-};
-
+/**
+ * Paint the stored theme on first load and follow later OS theme changes.
+ *
+ * Runs before the Vue app exists (see `app.ts`), so it deliberately touches the
+ * document directly instead of the Pinia store — the store reads the same
+ * `localStorage` key when it is first used, so the two agree.
+ */
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
         return;
     }
 
-    // Initialize theme from saved preference or default to system...
-    const savedAppearance = getStoredAppearance();
-    updateTheme(savedAppearance || 'system');
+    const stored = localStorage.getItem('appearance') as Appearance | null;
 
-    // Set up system theme change listener...
-    mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    applyTheme(stored ?? 'system');
+
+    window
+        .matchMedia('(prefers-color-scheme: dark)')
+        .addEventListener('change', () => {
+            applyTheme(
+                (localStorage.getItem('appearance') as Appearance | null) ??
+                    'system',
+            );
+        });
 }
 
-const appearance = ref<Appearance>('system');
-
+/**
+ * Thin wrapper over {@see useAppearanceStore}, kept so existing components keep
+ * their current API while the preference itself lives in Pinia.
+ */
 export function useAppearance(): UseAppearanceReturn {
-    onMounted(() => {
-        const savedAppearance = localStorage.getItem(
-            'appearance',
-        ) as Appearance | null;
+    const store = useAppearanceStore();
 
-        if (savedAppearance) {
-            appearance.value = savedAppearance;
-        }
-    });
-
-    const resolvedAppearance = computed<ResolvedAppearance>(() => {
-        if (appearance.value === 'system') {
-            return prefersDark() ? 'dark' : 'light';
-        }
-
-        return appearance.value;
-    });
-
-    function updateAppearance(value: Appearance) {
-        appearance.value = value;
-
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', value);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', value);
-
-        updateTheme(value);
-    }
+    // `storeToRefs` is required: reading `store.appearance` through the store
+    // proxy unwraps the ref and would hand back a plain, non-reactive string.
+    const { appearance, resolvedAppearance } = storeToRefs(store);
 
     return {
-        appearance,
-        resolvedAppearance,
-        updateAppearance,
+        appearance: appearance as Ref<Appearance>,
+        resolvedAppearance:
+            resolvedAppearance as ComputedRef<ResolvedAppearance>,
+        updateAppearance: store.updateAppearance,
     };
 }

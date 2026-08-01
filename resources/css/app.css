@@ -1,18 +1,121 @@
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
+@import './fonts.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-    --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+/* ==========================================================================
+   1. PALETTE  —  neutrals carry the page, colour carries meaning.
+   Teal = navigation & action · orange = the single main CTA ·
+   green = validated · red = rejected.
+   ========================================================================== */
+@theme {
+    /* Teal — navigation and action */
+    --color-brand-50: #eef7f9;
+    --color-brand-100: #d3eef5;
+    --color-brand-200: #a9dde9;
+    --color-brand-300: #6bc9dd;
+    --color-brand-400: #35bcd8;
+    --color-brand-500: #10aac9;
+    --color-brand-600: #0b7d94; /* AA-safe fill for normal-size label text */
+    --color-brand-700: #0a6577;
+    --color-brand-800: #094e5d;
+    --color-brand-900: #0b3948; /* footer, hero gradient origin */
 
+    /* Orange — reserved for the primary conversion action, one per screen */
+    --color-cta-50: #fef4e9;
+    --color-cta-100: #fde7cc;
+    --color-cta-500: #f2801f;
+    --color-cta-600: #e2680c;
+    --color-cta-700: #b85209;
+    --color-cta-ink: #1a0a00; /* text on an orange fill */
+
+    /* Neutrals */
+    --color-ink-900: #12262e;
+    --color-ink-700: #33474e;
+    --color-ink-500: #55676d;
+    --color-ink-400: #7d8c91;
+    --color-line-200: #e3eaec;
+    --color-line-300: #c9d6da;
+    --color-surface-50: #f4f8f9;
+    --color-surface-100: #eef2f3;
+    --color-paper: #fafafa;
+
+    /* Status — always paired with an icon, never colour alone */
+    --color-state-draft-bg: #eef2f3;
+    --color-state-draft-fg: #55676d;
+    --color-state-sent-bg: #d3eef5;
+    --color-state-sent-fg: #0b7d94;
+    --color-state-review-bg: #fde7cc;
+    --color-state-review-fg: #9a560a;
+    --color-state-valid-bg: #e4f3cf;
+    --color-state-valid-fg: #4d7c0f;
+    --color-state-reject-bg: #fbe9e7;
+    --color-state-reject-fg: #a93120;
+    --color-danger: #e0442e;
+
+    /* ---- Typography (1.25 ratio, 16px base) ---- */
+    --font-heading:
+        'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-body:
+        'Inter', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-sans: var(--font-body);
+
+    --text-display: 3rem;
+    --text-display--line-height: 3.5rem;
+    --text-display--font-weight: 800;
+    --text-display--letter-spacing: -0.02em;
+
+    --text-h1: 2.25rem;
+    --text-h1--line-height: 2.75rem;
+    --text-h1--font-weight: 700;
+    --text-h1--letter-spacing: -0.02em;
+
+    --text-h2: 1.75rem;
+    --text-h2--line-height: 2.25rem;
+    --text-h2--font-weight: 700;
+    --text-h2--letter-spacing: -0.01em;
+
+    --text-h3: 1.375rem;
+    --text-h3--line-height: 1.875rem;
+    --text-h3--font-weight: 600;
+
+    --text-h4: 1.125rem;
+    --text-h4--line-height: 1.625rem;
+    --text-h4--font-weight: 600;
+
+    --text-body-lg: 1.125rem;
+    --text-body-lg--line-height: 1.875rem;
+
+    --text-body: 1rem;
+    --text-body--line-height: 1.625rem;
+
+    --text-body-sm: 0.875rem;
+    --text-body-sm--line-height: 1.375rem;
+
+    --text-label: 0.8125rem;
+    --text-label--line-height: 1.125rem;
+    --text-label--font-weight: 600;
+    --text-label--letter-spacing: 0.04em;
+
+    --text-data: 1rem;
+    --text-data--line-height: 1.5rem;
+    --text-data--font-weight: 500;
+
+    /* ---- Shape & elevation — prefer 1px borders over shadows ---- */
+    --radius-card: 0.75rem;
+    --shadow-sm: 0 1px 2px rgba(11, 57, 72, 0.06);
+    --shadow-md: 0 8px 24px rgba(11, 57, 72, 0.1);
+
+    /* ---- Motion ---- */
+    --ease-civic: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+@theme inline {
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -65,9 +168,6 @@
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
 */
 @layer base {
     *,
@@ -75,98 +175,208 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-line-200, currentColor);
     }
 }
 
-@layer utilities {
-    body,
-    html {
-        --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
-    }
-}
-
+/* ==========================================================================
+   2. SEMANTIC TOKENS
+   ========================================================================== */
 :root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(0 0% 3.9%);
-    --card: hsl(0 0% 100%);
-    --card-foreground: hsl(0 0% 3.9%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(0 0% 3.9%);
-    --primary: hsl(0 0% 9%);
-    --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(0 0% 92.1%);
-    --secondary-foreground: hsl(0 0% 9%);
-    --muted: hsl(0 0% 96.1%);
-    --muted-foreground: hsl(0 0% 45.1%);
-    --accent: hsl(0 0% 96.1%);
-    --accent-foreground: hsl(0 0% 9%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 92.8%);
-    --input: hsl(0 0% 89.8%);
-    --ring: hsl(0 0% 3.9%);
-    --chart-1: hsl(12 76% 61%);
-    --chart-2: hsl(173 58% 39%);
-    --chart-3: hsl(197 37% 24%);
-    --chart-4: hsl(43 74% 66%);
-    --chart-5: hsl(27 87% 67%);
+    --background: #ffffff;
+    --foreground: var(--color-ink-900);
+    --card: #ffffff;
+    --card-foreground: var(--color-ink-900);
+    --popover: #ffffff;
+    --popover-foreground: var(--color-ink-900);
+    --primary: var(--color-brand-600);
+    --primary-foreground: var(--color-paper);
+    --secondary: var(--color-surface-50);
+    --secondary-foreground: var(--color-brand-600);
+    --muted: var(--color-surface-50);
+    --muted-foreground: var(--color-ink-500);
+    --accent: var(--color-brand-50);
+    --accent-foreground: var(--color-brand-900);
+    --destructive: var(--color-danger);
+    --destructive-foreground: var(--color-paper);
+    --border: var(--color-line-200);
+    --input: var(--color-line-300);
+    --ring: var(--color-brand-500);
+    --chart-1: var(--color-brand-600);
+    --chart-2: var(--color-brand-400);
+    --chart-3: var(--color-cta-600);
+    --chart-4: #4d7c0f;
+    --chart-5: var(--color-brand-900);
     --radius: 0.5rem;
-    --sidebar-background: hsl(0 0% 98%);
-    --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(0 0% 10%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(0 0% 94%);
-    --sidebar-accent-foreground: hsl(0 0% 30%);
-    --sidebar-border: hsl(0 0% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(0 0% 98%);
+    --sidebar-background: var(--color-surface-50);
+    --sidebar-foreground: var(--color-ink-700);
+    --sidebar-primary: var(--color-brand-600);
+    --sidebar-primary-foreground: var(--color-paper);
+    --sidebar-accent: var(--color-brand-50);
+    --sidebar-accent-foreground: var(--color-brand-900);
+    --sidebar-border: var(--color-line-200);
+    --sidebar-ring: var(--color-brand-500);
+    --sidebar: var(--color-surface-50);
 }
 
 .dark {
-    --background: hsl(0 0% 3.9%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
-    --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
-    --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(0 0% 98%);
-    --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(0 0% 14.9%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 84% 60%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
-    --chart-1: hsl(220 70% 50%);
-    --chart-2: hsl(160 60% 45%);
-    --chart-3: hsl(30 80% 55%);
-    --chart-4: hsl(280 65% 60%);
-    --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
-    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
+    --background: #08222b;
+    --foreground: #e8f1f3;
+    --card: #0b2b36;
+    --card-foreground: #e8f1f3;
+    --popover: #0b2b36;
+    --popover-foreground: #e8f1f3;
+    --primary: var(--color-brand-400);
+    --primary-foreground: #04161c;
+    --secondary: #103744;
+    --secondary-foreground: #e8f1f3;
+    --muted: #103744;
+    --muted-foreground: #9db4bb;
+    --accent: #14424f;
+    --accent-foreground: #e8f1f3;
+    --destructive: #f2705c;
+    --destructive-foreground: #1a0503;
+    --border: #17424f;
+    --input: #1d4d5c;
+    --ring: var(--color-brand-400);
+    --sidebar-background: #0b2b36;
+    --sidebar-foreground: #cfe1e6;
+    --sidebar-primary: var(--color-brand-400);
+    --sidebar-primary-foreground: #04161c;
+    --sidebar-accent: #14424f;
+    --sidebar-accent-foreground: #e8f1f3;
+    --sidebar-border: #17424f;
+    --sidebar-ring: var(--color-brand-400);
+    --sidebar: #0b2b36;
 }
 
 @layer base {
     * {
         @apply border-border outline-ring/50;
     }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background font-body text-foreground;
+        text-rendering: optimizeLegibility;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-heading;
+    }
+
+    /* A visible focus path on every interactive element (WCAG 2.4.7). */
+    :focus-visible {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow:
+            0 0 0 2px var(--background),
+            0 0 0 5px rgba(16, 170, 201, 0.35);
+    }
+}
+
+/* ==========================================================================
+   3. UTILITIES
+   ========================================================================== */
+@utility tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Reading measure: 65–75 characters. Never full-bleed paragraphs. */
+@utility measure {
+    max-width: 42.5rem;
+}
+
+/*
+  The artistic layer: one local motif (Berau/Dayak weaving) abstracted to a
+  single-weight line pattern, used only as a low-opacity backdrop.
+*/
+@utility bg-motif {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%230B3948' stroke-width='1'%3E%3Cpath d='M0 40 L40 0 L80 40 L40 80 Z'/%3E%3Cpath d='M20 40 L40 20 L60 40 L40 60 Z'/%3E%3Cpath d='M40 0 L40 80 M0 40 L80 40'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 80px 80px;
+}
+
+/*
+  Full-viewport sections. Every major section fills at least one desktop screen
+  and centres its content, so the page reads as a sequence of full screens.
+  `min-height` (not a fixed height) is deliberate: content taller than one
+  screen — a long table, an article, a printed letter — extends and scrolls
+  normally instead of being clipped, so no citizen data or letter text is ever
+  hidden behind an overflow.
+*/
+@utility screen-section {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/*
+  Dashboard variant: fills the viewport below the fixed 4rem top bar, with
+  content top-aligned because data-dense screens read from the top down.
+*/
+@utility screen-panel {
+    display: flex;
+    min-height: calc(100vh - 4rem);
+    min-height: calc(100dvh - 4rem);
+    flex-direction: column;
+}
+
+@layer components {
+    /* Long-read body copy on the region-profile pages. */
+    .prose-desa {
+        @apply space-y-6 text-body-lg text-ink-700;
+    }
+
+    .prose-desa strong {
+        @apply font-semibold text-ink-900;
+    }
+}
+
+/* Honour a reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ==========================================================================
+   4. PRINT — issued letters must come off the printer as official documents.
+   ========================================================================== */
+@media print {
+    @page {
+        size: A4;
+        margin: 18mm 20mm;
+    }
+
+    body {
+        background: #ffffff;
+        color: #000000;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-sheet {
+        box-shadow: none !important;
+        border: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
     }
 }

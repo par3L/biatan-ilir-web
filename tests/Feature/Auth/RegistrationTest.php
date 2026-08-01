@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\AccountStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -31,9 +32,18 @@ class RegistrationTest extends TestCase
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'nik' => '6405010203040567',
+            'phone' => '081234567890',
+            'consent' => true,
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+
+        // A new citizen account starts pending operator verification (F-03.3).
+        $this->assertDatabaseHas('users', [
+            'email' => 'test@example.com',
+            'account_status' => AccountStatus::PendingVerification->value,
+        ]);
     }
 }

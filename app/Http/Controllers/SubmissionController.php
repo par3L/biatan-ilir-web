@@ -1,0 +1,352 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Enums\SubmissionChannel;
+use App\Enums\SubmissionStatus;
+use App\Http\Requests\StoreSubmissionRequest;
+use App\Models\FormField;
+use App\Models\LetterType;
+use App\Models\Submission;
+use App\Services\AuditLogger;
+use App\Services\SubmissionWorkflow;
+use App\Support\PersonalData;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+use InvalidArgumentException;
+
+/**
+ * The citizen's request flow (SRS M-04).
+ */
+class SubmissionController extends Controller
+{
+    public function __construct(
+        private readonly SubmissionWorkflow $workflow,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * Request history with status and period filters (SRS F-04.10).
+     */
+    public function index(Request $request): Response
+    {
+        $this->authorize('viewAny', Submission::class);
+
+        $submissions = Submission::query()
+            ->with('letterType:id,name,slug')
+            ->where('applicant_id', $request->user()->id)
+            ->when(
+                $request->filled('status'),
+                fn ($query) => $query->where('status', $request->string('status')->toString()),
+            )
+            ->when(
+                $request->filled('from'),
+                fn ($query) => $query->whereDate('created_at', '>=', $request->date('from')),
+            )
+            ->when(
+                $request->filled('to'),
+                fn ($query) => $query->whereDate('created_at', '<=', $request->date('to')),
+            )
+            ->latest('updated_at')
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn (Submission $item): array => $this->summarize($item));
+
+        return Inertia::render('submissions/Index', [
+            'submissions' => $submissions,
+            'statuses' => SubmissionStatus::list(),
+            'filter' => [
+                'status' => $request->string('status')->toString(),
+                'from' => $request->string('from')->toString(),
+                'to' => $request->string('to')->toString(),
+            ],
+        ]);
+    }
+
+    /**
+     * Step one: the request form for a chosen service.
+     */
+    public function create(Request $request, LetterType $letterType): Response
+    {
+        $this->authorize('create', Submission::class);
+        abort_unless($letterType->active, 404);
+
+        return Inertia::render('submissions/Form', [
+            'type' => $this->presentType($letterType),
+            'submission' => null,
+            'prefill' => $this->prefill($request, $letterType),
+            'applicant' => $this->applicantIdentity($request),
+        ]);
+    }
+
+    /**
+     * Save as a draft and continue to the attachments step (SRS F-04.4).
+     */
+    public function store(StoreSubmissionRequest $request, LetterType $letterType): RedirectResponse
+    {
+        $this->authorize('create', Submission::class);
+        abort_unless($letterType->active, 404);
+
+        $user = $request->user();
+
+        $submission = DB::transaction(function () use ($request, $letterType, $user): Submission {
+            $submission = Submission::create([
+                'applicant_id' => $user->id,
+                'resident_id' => $user->resident_id,
+                'letter_type_id' => $letterType->id,
+                'form_data' => $request->formData(),
+                'purpose' => $request->validated()['purpose'],
+                'channel' => SubmissionChannel::Online,
+            ]);
+
+            $this->audit->log('submission.create', $submission, "Draf {$letterType->name} dibuat.");
+
+            return $submission;
+        });
+
+        $this->toast('Draf tersimpan. Lanjutkan dengan mengunggah berkas persyaratan.');
+
+        return to_route('submissions.edit', $submission);
+    }
+
+    /**
+     * Step two: attachments checklist plus a last look at the answers.
+     */
+    public function edit(Request $request, Submission $submission): Response
+    {
+        $this->authorize('update', $submission);
+
+        return Inertia::render('submissions/Form', [
+            'type' => $this->presentType($submission->letterType),
+            'submission' => $this->detail($submission),
+            'prefill' => [],
+            'applicant' => $this->applicantIdentity($request),
+        ]);
+    }
+
+    public function update(StoreSubmissionRequest $request, Submission $submission): RedirectResponse
+    {
+        $this->authorize('update', $submission);
+
+        $submission->update([
+            'form_data' => $request->formData(),
+            'purpose' => $request->validated()['purpose'],
+        ]);
+
+        $this->audit->log('submission.update', $submission, 'Isian formulir diperbarui.');
+        $this->toast('Perubahan tersimpan.');
+
+        return back();
+    }
+
+    public function show(Submission $submission): Response
+    {
+        $this->authorize('view', $submission);
+
+        return Inertia::render('submissions/Detail', [
+            'submission' => $this->detail($submission, full: true),
+        ]);
+    }
+
+    /**
+     * Submit for processing (SRS F-04.6).
+     */
+    public function submit(Request $request, Submission $submission): RedirectResponse
+    {
+        $this->authorize('submit', $submission);
+
+        try {
+            $this->workflow->submit($submission->load('letterType.requirements', 'attachments'), $request->user());
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['attachments' => $e->getMessage()]);
+        }
+
+        $this->toast("Pengajuan terkirim dengan nomor tiket {$submission->ticket_no}.");
+
+        return to_route('submissions.show', $submission);
+    }
+
+    public function cancel(Request $request, Submission $submission): RedirectResponse
+    {
+        $this->authorize('cancel', $submission);
+
+        $this->workflow->cancel($submission, $request->user());
+        $this->toast('Pengajuan dibatalkan.', 'info');
+
+        return back();
+    }
+
+    public function destroy(Submission $submission): RedirectResponse
+    {
+        $this->authorize('delete', $submission);
+
+        $this->audit->log('submission.delete', $submission, 'Draf dihapus oleh pemohon.');
+        $submission->delete();
+
+        $this->toast('Draf dihapus.', 'info');
+
+        return to_route('submissions.index');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function presentType(LetterType $letterType): array
+    {
+        $letterType->loadMissing('fields', 'requirements');
+
+        return [
+            'slug' => $letterType->slug,
+            'code' => $letterType->code,
+            'name' => $letterType->name,
+            'description' => $letterType->description,
+            'estimated_days' => $letterType->estimated_days,
+            'fee' => $letterType->feeLabel(),
+            'fields' => $letterType->fields->map(fn (FormField $field): array => [
+                'key' => $field->key,
+                'label' => $field->label,
+                'type' => $field->type,
+                'required' => $field->required,
+                'options' => $field->options,
+                'hint' => $field->hint,
+            ]),
+            'requirements' => $letterType->requirements->map(fn ($req): array => [
+                'id' => $req->id,
+                'name' => $req->name,
+                'note' => $req->note,
+                'required' => $req->required,
+            ]),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function prefill(Request $request, LetterType $letterType): array
+    {
+        $resident = $request->user()->resident;
+        $values = [];
+
+        foreach ($letterType->fields as $field) {
+            $values = [...$values, ...StoreSubmissionRequest::prefill($field, $resident)];
+        }
+
+        return $values;
+    }
+
+    /**
+     * Identity shown at the top of the form, so the applicant can check the
+     * office has the right person before submitting (SRS F-04.3).
+     *
+     * @return array<string, string|bool|null>
+     */
+    private function applicantIdentity(Request $request): array
+    {
+        $user = $request->user();
+        $resident = $user->resident;
+
+        return [
+            'name' => $resident?->name ?? $user->name,
+            'nik' => PersonalData::maskNik($resident?->nik ?? $user->nik),
+            'address' => $resident === null ? null : trim("{$resident->address}, {$resident->rt}, {$resident->hamlet}", ', '),
+            'linked' => $resident !== null,
+            'active' => $user->isActive(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function summarize(Submission $submission): array
+    {
+        return [
+            'ticket_no' => $submission->ticket_no,
+            'type' => $submission->letterType->name,
+            'status' => $submission->status->value,
+            'status_label' => $submission->status->label(),
+            'tone' => $submission->status->tone(),
+            'icon' => $submission->status->icon(),
+            'created' => $submission->created_at?->translatedFormat('d F Y'),
+            'updated' => $submission->updated_at?->diffForHumans(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function detail(Submission $submission, bool $full = false): array
+    {
+        $submission->loadMissing([
+            'letterType.requirements', 'letterType.fields', 'attachments.requirement', 'applicant:id,name',
+        ]);
+
+        if ($full) {
+            $submission->loadMissing('history', 'document');
+        }
+
+        $data = [
+            'ticket_no' => $submission->ticket_no,
+            'type' => $submission->letterType->name,
+            'type_slug' => $submission->letterType->slug,
+            'purpose' => $submission->purpose,
+            'form_data' => $submission->form_data,
+            'fields' => $submission->letterType->fields->map(fn (FormField $field): array => [
+                'label' => $field->label,
+                'value' => $submission->form_data[$field->key] ?? null,
+            ]),
+            'status' => $submission->status->value,
+            'status_label' => $submission->status->label(),
+            'status_description' => $submission->status->description(),
+            'tone' => $submission->status->tone(),
+            'icon' => $submission->status->icon(),
+            'locked' => $submission->status->isLocked(),
+            'estimated_days' => $submission->letterType->estimated_days,
+            'operator_note' => $submission->operator_note,
+            'rejection_reason' => $submission->rejection_reason,
+            'created' => $submission->created_at?->translatedFormat('d F Y, H:i'),
+            'submitted' => $submission->submitted_at?->translatedFormat('d F Y, H:i'),
+            'missing_requirements' => $submission->missingRequirements(),
+            'attachments' => $submission->attachments->map(fn ($attachment): array => [
+                'id' => $attachment->id,
+                'requirement_id' => $attachment->requirement_id,
+                'requirement' => $attachment->requirement?->name,
+                'name' => $attachment->original_name,
+                'size' => $attachment->humanSize(),
+                'image' => $attachment->isImage(),
+                'status' => $attachment->verification_status->value,
+                'status_label' => $attachment->verification_status->label(),
+                'tone' => $attachment->verification_status->tone(),
+                'note' => $attachment->note,
+            ]),
+        ];
+
+        if (! $full) {
+            return $data;
+        }
+
+        return [
+            ...$data,
+            'history' => $submission->history->map(fn ($step): array => [
+                'status' => $step->to_status->value,
+                'label' => $step->to_status->label(),
+                'tone' => $step->to_status->tone(),
+                'icon' => $step->to_status->icon(),
+                'actor' => $step->actorLabel(),
+                'note' => $step->note,
+                'time' => $step->created_at?->translatedFormat('d F Y, H:i'),
+            ]),
+            'document' => $submission->document === null ? null : [
+                'letter_no' => $submission->document->letter_no,
+                'issued_date' => $submission->document->issued_date->translatedFormat('d F Y'),
+                'valid_until' => $submission->document->valid_until?->translatedFormat('d F Y'),
+                'signer' => $submission->document->signer_position,
+                'valid' => $submission->document->isValid(),
+            ],
+        ];
+    }
+}
