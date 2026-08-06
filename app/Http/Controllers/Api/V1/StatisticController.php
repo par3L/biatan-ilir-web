@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * Public village statistics (SRS F-01.2). Every figure carries its source and
- * last-updated date (BR-02).
+ * public village statistics (srs f-01.2). every figure carries its source and
+ * last-updated date (br-02).
  */
 class StatisticController extends Controller
 {

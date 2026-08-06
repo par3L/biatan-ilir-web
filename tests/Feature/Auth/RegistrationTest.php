@@ -40,7 +40,7 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
 
-        // A new citizen account starts pending operator verification (F-03.3).
+        // a new citizen account starts pending operator verification (f-03.3).
         $this->assertDatabaseHas('users', [
             'email' => 'test@example.com',
             'account_status' => AccountStatus::PendingVerification->value,

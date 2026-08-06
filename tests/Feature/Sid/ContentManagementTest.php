@@ -8,7 +8,7 @@ use App\Models\Setting;
 use App\Models\User;
 
 /**
- * Staff Publikasi content management (SRS F-01.7). A published item reaches the
+ * staff publikasi content management (srs f-01.7). a published item reaches the
  * public portal; a draft never does; and only publishing staff may touch it.
  */
 it('lets Staff Publikasi create and publish a news item that reaches the portal', function (): void {
@@ -30,7 +30,7 @@ it('lets Staff Publikasi create and publish a news item that reaches the portal'
         ->and($content->type)->toBe(ContentType::News)
         ->and($content->slug)->not->toBeEmpty();
 
-    // The public portal serves it.
+    // the public portal serves it.
     $this->get("/news/{$content->slug}")->assertOk();
 });
 

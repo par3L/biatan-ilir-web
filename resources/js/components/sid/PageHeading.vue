@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Public page header with breadcrumbs over the motif backdrop.
+ * public page header with breadcrumbs over the motif backdrop.
  */
 import { Link } from '@inertiajs/vue3';
 import { ChevronRight } from '@lucide/vue';
@@ -22,7 +22,7 @@ defineProps<{
         />
 
         <div
-            class="relative mx-auto w-full max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
+            class="relative mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12 md:py-16"
         >
             <nav v-if="breadcrumbs?.length" aria-label="Remah roti">
                 <ol
@@ -65,10 +65,17 @@ defineProps<{
                 </ol>
             </nav>
 
-            <h1 class="mt-4 max-w-3xl text-h1 text-ink-900">{{ title }}</h1>
+            <!-- the h1 token is 36px, which is oversized next to a 360px phone
+                 screen; step it down one notch below sm and let the token take
+                 over from tablet up. -->
+            <h1
+                class="mt-4 max-w-3xl font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-ink-900 sm:text-h1"
+            >
+                {{ title }}
+            </h1>
             <p
                 v-if="description"
-                class="mt-4 measure text-body-lg text-ink-500"
+                class="mt-3 measure text-body text-ink-500 sm:mt-4 sm:text-body-lg"
             >
                 {{ description }}
             </p>

@@ -14,7 +14,7 @@ use App\Services\SubmissionWorkflow;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * The verification and validation workflow (SRS §3.3, M-08).
+ * the verification and validation workflow (srs §3.3, m-08).
  */
 beforeEach(function (): void {
     $this->workflow = app(SubmissionWorkflow::class);
@@ -56,7 +56,7 @@ it('walks a request from draft to an issued, numbered letter', function (): void
 });
 
 it('rejects an illegal status transition', function (): void {
-    // A brand-new draft cannot jump straight to issued.
+    // a brand-new draft cannot jump straight to issued.
     $submission = makeSubmission();
 
     Auth::login($this->validator);

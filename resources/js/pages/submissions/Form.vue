@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * The multi-step request form (SRS F-04.2, §4 stepper).
+ * the multi-step request form (srs f-04.2, §4 stepper).
  *
- * Step 1 collects the answers, step 2 the attachments, step 3 is a final
- * review before submitting. A persistent stepper shows where the citizen is,
+ * step 1 collects the answers, step 2 the attachments, step 3 is a final
+ * review before submitting. a persistent stepper shows where the citizen is,
  * and the draft is saved server-side between steps.
  */
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -34,7 +34,7 @@ const props = defineProps<{
 }>();
 
 const STEPS = ['Isi data', 'Unggah berkas', 'Kirim'];
-// If a draft already exists, the citizen is here to attach files, so open on
+// if a draft already exists, the citizen is here to attach files, so open on
 // the second step.
 const step = ref(props.submission ? 1 : 0);
 
@@ -80,7 +80,7 @@ function saveData(): void {
         });
     } else {
         form.post(`/submissions/${props.type.slug}`, {
-            // On success the controller redirects to the edit route with the
+            // on success the controller redirects to the edit route with the
             // new ticket, which lands on step 2.
         });
     }
@@ -135,7 +135,8 @@ function submit(): void {
                 </p>
                 <p class="mt-1">
                     Anda tetap dapat menyiapkan draf ini, tetapi belum dapat
-                    mengirimkannya sampai operator desa memverifikasi akun Anda.
+                    mengirimkannya sampai operator kampung memverifikasi akun
+                    Anda.
                 </p>
             </div>
         </div>

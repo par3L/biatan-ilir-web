@@ -13,9 +13,9 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Operator actions on a request (SRS F-08.2).
+ * operator actions on a request (srs f-08.2).
  *
- * Every action delegates the state change to {@see SubmissionWorkflow}; this
+ * every action delegates the state change to {@see SubmissionWorkflow}; this
  * controller only validates the officer's input.
  */
 class DocumentVerificationController extends Controller
@@ -33,7 +33,7 @@ class DocumentVerificationController extends Controller
     }
 
     /**
-     * Send it back, naming the files that need replacing (SRS F-05.6, BR-09).
+     * send it back, naming the files that need replacing (srs f-05.6, br-09).
      */
     public function requestRevision(Request $request, Submission $submission): RedirectResponse
     {
@@ -100,7 +100,7 @@ class DocumentVerificationController extends Controller
     }
 
     /**
-     * Mark a single attachment while reviewing it.
+     * mark a single attachment while reviewing it.
      */
     public function markAttachment(Request $request, Submission $submission): RedirectResponse
     {

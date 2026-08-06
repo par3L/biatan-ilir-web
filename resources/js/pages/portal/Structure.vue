@@ -51,17 +51,17 @@ function submit(): void {
 
     <PageHeading
         title="Struktur pemerintahan & kontak"
-        description="Susunan perangkat Desa Biatan Ilir beserta tugas pokok dan kontak dinas resmi."
+        description="Susunan perangkat Kampung Biatan Ilir beserta tugas pokok dan kontak dinas resmi."
         :breadcrumbs="[
-            { label: 'Profil Desa', href: '/profile' },
+            { label: 'Profil Kampung', href: '/profile' },
             { label: 'Struktur & kontak' },
         ]"
     />
 
     <div
-        class="mx-auto screen-section max-w-[1200px] px-4 py-16 sm:px-6 md:py-20"
+        class="mx-auto screen-section max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
     >
-        <!-- Kepala Desa -->
+        <!-- Kepala Kampung -->
         <div v-if="head" class="mx-auto max-w-md">
             <article
                 class="rounded-card border border-line-200 bg-white p-6 text-center"
@@ -122,7 +122,7 @@ function submit(): void {
                 <h2 class="text-h2 text-ink-900">Hubungi kami</h2>
                 <p class="mt-3 text-body text-ink-500">
                     Seluruh kontak di bawah adalah kontak dinas resmi kantor
-                    desa. Untuk urusan surat, gunakan layanan daring agar
+                    kampung. Untuk urusan surat, gunakan layanan daring agar
                     prosesnya dapat Anda pantau.
                 </p>
 

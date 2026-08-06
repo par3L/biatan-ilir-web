@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A configurable field on a request form (SRS F-04.2).
+ * a configurable field on a request form (srs f-04.2).
  *
  * @mixin FormField
  */

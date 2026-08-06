@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 
 /**
- * Role-based access control (SRS §3.1). Each staff area must refuse the roles
+ * role-based access control (srs §3.1). each staff area must refuse the roles
  * the access matrix excludes, and citizen-side roles must not reach staff
  * screens.
  */
@@ -27,7 +27,7 @@ it('forbids a citizen from the verification queue', function (): void {
 });
 
 it('forbids verification staff from the signing desk', function (): void {
-    // Only a signing official may reach the desk — separation of duties (§3.1).
+    // only a signing official may reach the desk — separation of duties (§3.1).
     $this->actingAs($this->verification)->get('/validation')->assertForbidden();
 });
 
@@ -56,7 +56,7 @@ it('confines Staff Publikasi to content, away from submissions and the register'
 it('gives a Ketua RT their scoped resident view but not the full register', function (): void {
     $this->actingAs($this->rt)->get('/rt/residents')->assertOk();
     $this->actingAs($this->rt)->get('/staff/residents')->assertForbidden();
-    // A plain citizen has no RT view.
+    // a plain citizen has no rt view.
     $this->actingAs($this->citizen)->get('/rt/residents')->assertForbidden();
 });
 

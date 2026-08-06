@@ -83,7 +83,7 @@ const draftContinuable = ['draft', 'needs_revision'];
                 </p>
                 <Link
                     :href="`/submissions/${submission.ticket_no}/edit`"
-                    class="mt-3 inline-flex h-10 items-center rounded-md bg-cta-600 px-4 text-body-sm font-semibold text-cta-ink hover:bg-cta-700 hover:text-paper"
+                    class="mt-3 inline-flex h-11 items-center rounded-md bg-cta-600 px-4 text-body-sm font-semibold text-cta-ink hover:bg-cta-700 hover:text-paper sm:h-10"
                 >
                     Perbaiki & unggah ulang
                 </Link>
@@ -267,7 +267,7 @@ const draftContinuable = ['draft', 'needs_revision'];
             @click.self="confirmCancel = false"
         >
             <div
-                class="w-full max-w-sm rounded-card border border-line-200 bg-white p-6 shadow-md"
+                class="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-card border border-line-200 bg-white p-5 shadow-md sm:p-6"
             >
                 <h2 class="text-h3 text-ink-900">Batalkan pengajuan?</h2>
                 <p class="mt-2 text-body-sm text-ink-500">

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Dokumentasi API — Desa Biatan Ilir</title>
+    <title>Dokumentasi API — Kampung Biatan Ilir</title>
     <script>window.API_DOCS_SPEC_URL = "{{ $specUrl }}";</script>
 </head>
 <body>
@@ -154,7 +154,7 @@
         <aside class="sidebar">
             <div class="brand">
                 <span class="dot"></span>
-                <div><h1>API Desa Biatan Ilir</h1><small>Dokumentasi</small></div>
+                <div><h1>API Kampung Biatan Ilir</h1><small>Dokumentasi</small></div>
             </div>
             <span class="ver" id="version"></span>
             <nav id="nav"></nav>
@@ -191,7 +191,7 @@
             return node;
         };
 
-        // Minimal markdown → HTML for the intro description.
+        // minimal markdown to html, just enough for the intro description.
         function md(src) {
             const lines = src.split("\n");
             let out = "", inCode = false, inList = false;

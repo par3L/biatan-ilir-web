@@ -9,8 +9,8 @@ use App\Models\Resident;
 use Illuminate\Database\Seeder;
 
 /**
- * A sample population register so the staff screens have something to work
- * with. Real deployment loads this from the office's own data (SRS F-06.7).
+ * a sample population register so the staff screens have something to work
+ * with. real deployment loads this from the office's own data (srs f-06.7).
  */
 class PopulationSeeder extends Seeder
 {

@@ -45,7 +45,13 @@ return [
     |
     */
 
-    'username' => 'email',
+    // nobody signs in with an e-mail address. the single `login` field carries
+    // a nik for warga — the identifier they already know and the one the office
+    // records — or a username for staff and officials. named neutrally because
+    // it holds either. see FortifyServiceProvider::configureAuthentication()
+    // for the lookup, which has to go through the blind index for a nik because
+    // it is encrypted at rest.
+    'username' => 'login',
 
     'email' => 'email',
 
@@ -101,7 +107,11 @@ return [
     |
     */
 
-    'middleware' => ['web'],
+    // `throttle:auth` is a generous blanket limit over the whole authentication
+    // surface. Fortify only throttles login, two-factor and passkeys by itself,
+    // which would leave registration and password reset — unauthenticated
+    // endpoints that write rows and send mail — completely open.
+    'middleware' => ['web', 'throttle:auth'],
 
     /*
     |--------------------------------------------------------------------------
@@ -118,6 +128,8 @@ return [
         'login' => 'login',
         'two-factor' => 'two-factor',
         'passkeys' => 'passkeys',
+        // Resending a verification e-mail dispatches mail on demand.
+        'verification' => 'verification',
     ],
 
     /*

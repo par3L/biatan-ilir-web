@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A letter the office can issue (SRS F-04.1).
+ * a letter the office can issue (srs f-04.1).
  *
  * @mixin LetterType
  */
@@ -32,7 +32,7 @@ class LetterTypeResource extends JsonResource
             'fee_label' => $this->feeLabel(),
             'responsible_unit' => $this->responsible_unit,
             'icon' => $this->icon,
-            // Only expanded on the detail endpoint, where they are eager loaded.
+            // only expanded on the detail endpoint, where they are eager loaded.
             'requirements' => DocumentRequirementResource::collection($this->whenLoaded('requirements')),
             'fields' => FormFieldResource::collection($this->whenLoaded('fields')),
         ];

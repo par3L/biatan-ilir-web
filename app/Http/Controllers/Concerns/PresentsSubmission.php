@@ -11,9 +11,9 @@ use App\Models\Submission;
 use App\Support\PersonalData;
 
 /**
- * Shapes a request for the staff screens.
+ * shapes a request for the staff screens.
  *
- * Shared by the operator queue and the validator desk so both show exactly the
+ * shared by the operator queue and the validator desk so both show exactly the
  * same facts about a request — divergence between the two views is how an
  * officer ends up approving something different from what was checked.
  */
@@ -50,9 +50,9 @@ trait PresentsSubmission
 
             'applicant' => [
                 'name' => $resident?->name ?? $submission->applicant->name,
-                // Officers see the register entry, but the list view still
-                // masks the NIK; the full number is on the resident's detail
-                // page, where the read is logged (F-06.10).
+                // officers see the register entry, but the list view still
+                // masks the nik; the full number is on the resident's detail
+                // page, where the read is logged (f-06.10).
                 'nik' => PersonalData::maskNik($resident?->nik),
                 'resident_id' => $resident?->id,
                 'family_card_no' => $resident?->family?->maskedFamilyCardNo(),
@@ -106,7 +106,7 @@ trait PresentsSubmission
     }
 
     /**
-     * Compact row for the queue table.
+     * compact row for the queue table.
      *
      * @return array<string, mixed>
      */

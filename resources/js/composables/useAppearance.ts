@@ -11,14 +11,14 @@ export type UseAppearanceReturn = {
     updateAppearance: (value: Appearance) => void;
 };
 
-/** Re-exported so callers that only need to paint the theme need not know the store. */
+/** re-exported so callers that only need to paint the theme need not know the store. */
 export { applyTheme as updateTheme };
 
 /**
- * Paint the stored theme on first load and follow later OS theme changes.
+ * paint the stored theme on first load and follow later os theme changes.
  *
- * Runs before the Vue app exists (see `app.ts`), so it deliberately touches the
- * document directly instead of the Pinia store — the store reads the same
+ * runs before the vue app exists (see `app.ts`), so it deliberately touches the
+ * document directly instead of the pinia store — the store reads the same
  * `localStorage` key when it is first used, so the two agree.
  */
 export function initializeTheme(): void {
@@ -41,8 +41,8 @@ export function initializeTheme(): void {
 }
 
 /**
- * Thin wrapper over {@see useAppearanceStore}, kept so existing components keep
- * their current API while the preference itself lives in Pinia.
+ * thin wrapper over {@see useAppearanceStore}, kept so existing components keep
+ * their current api while the preference itself lives in pinia.
  */
 export function useAppearance(): UseAppearanceReturn {
     const store = useAppearanceStore();

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * The printable letter (SRS F-04.9).
+ * the printable letter (srs f-04.9).
  *
- * Rendered with no application chrome so print reproduces an official document:
- * kop surat, body, signature block and the verification QR. The citizen prints
- * or saves as PDF from the browser.
+ * rendered with no application chrome so print reproduces an official document:
+ * kop surat, body, signature block and the verification qr. the citizen prints
+ * or saves as pdf from the browser.
  */
 import { Head } from '@inertiajs/vue3';
 import { ArrowLeft, Printer } from '@lucide/vue';
@@ -82,7 +82,7 @@ function print(): void {
                     <p
                         class="font-heading text-[26px] font-extrabold uppercase"
                     >
-                        Desa {{ village.village_name }}
+                        Kampung {{ village.village_name }}
                     </p>
                     <p class="mt-1 text-[12px]">{{ village.office_address }}</p>
                     <p class="text-[12px]">

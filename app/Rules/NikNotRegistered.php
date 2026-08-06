@@ -13,10 +13,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Translation\PotentiallyTranslatedString;
 
 /**
- * Uniqueness for an encrypted identifier (SRS BR-04).
+ * uniqueness for an encrypted identifier (srs br-04).
  *
- * An encrypted column cannot back a `unique` rule, because the same number
- * encrypts to different ciphertext every time. Uniqueness is therefore checked
+ * an encrypted column cannot back a `unique` rule, because the same number
+ * encrypts to different ciphertext every time. uniqueness is therefore checked
  * against the blind index rather than the ciphertext.
  *
  * @see HasBlindIndex
@@ -41,7 +41,7 @@ final class NikNotRegistered implements ValidationRule
             return;
         }
 
-        // Matched through the blind index rather than the `nik` scope, so the
+        // matched through the blind index rather than the `nik` scope, so the
         // rule works on any model carrying a `nik_hash` column without PHPStan
         // needing to know each model's scopes.
         $exists = $this->model::query()

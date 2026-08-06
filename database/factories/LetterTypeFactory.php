@@ -35,7 +35,7 @@ class LetterTypeFactory extends Factory
             'responsible_unit' => 'Kaur Pelayanan',
             'signer_position' => OfficialPosition::VillageHead,
             'icon' => 'file-text',
-            'body_template' => 'Menerangkan bahwa {name} benar penduduk Desa Biatan Ilir.',
+            'body_template' => 'Menerangkan bahwa {name} benar penduduk Kampung Biatan Ilir.',
             'active' => true,
         ];
     }

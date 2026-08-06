@@ -8,8 +8,8 @@ use App\Enums\SubmissionStatus;
 use RuntimeException;
 
 /**
- * Raised when something tries to move a request into a state the workflow does
- * not allow from where it currently is (SRS §3.3).
+ * raised when something tries to move a request into a state the workflow does
+ * not allow from where it currently is (srs §3.3).
  */
 final class InvalidTransition extends RuntimeException
 {

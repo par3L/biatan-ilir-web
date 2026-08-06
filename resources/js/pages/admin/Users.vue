@@ -12,6 +12,9 @@ type UserRow = {
     id: number;
     name: string;
     email: string;
+    username: string | null;
+    /** staff sign in with a username, so only they have credentials to edit. */
+    manageable_credentials: boolean;
     role: string;
     role_label: string;
     position: string | null;
@@ -33,12 +36,21 @@ const props = defineProps<{
 
 const search = ref(props.filter.search ?? '');
 const editing = ref<UserRow | null>(null);
+const credentialing = ref<UserRow | null>(null);
 
 const form = useForm({
     role: '',
     account_status: '',
     position: '',
     official_position: '',
+});
+
+// a blank password means "keep the current one" — renaming an account and
+// resetting its password are separate jobs.
+const credentialForm = useForm({
+    username: '',
+    password: '',
+    password_confirmation: '',
 });
 
 function apply(patch: Record<string, string> = {}): void {
@@ -69,6 +81,27 @@ function save(): void {
     form.patch(`/admin/users/${editing.value.id}`, {
         preserveScroll: true,
         onSuccess: () => (editing.value = null),
+    });
+}
+
+function openCredentials(user: UserRow): void {
+    credentialing.value = user;
+    credentialForm.reset();
+    credentialForm.username = user.username ?? '';
+    credentialForm.clearErrors();
+}
+
+function saveCredentials(): void {
+    if (!credentialing.value) {
+        return;
+    }
+
+    credentialForm.patch(`/admin/users/${credentialing.value.id}/credentials`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            credentialing.value = null;
+            credentialForm.reset();
+        },
     });
 }
 </script>
@@ -168,6 +201,15 @@ function save(): void {
                                     · {{ u.position }}</span
                                 >
                             </p>
+                            <p
+                                v-if="u.username"
+                                class="mt-1 text-xs text-ink-400"
+                            >
+                                Masuk sebagai
+                                <span class="font-medium text-ink-700">{{
+                                    u.username
+                                }}</span>
+                            </p>
                         </td>
                         <td class="hidden px-4 py-3 md:table-cell">
                             <span
@@ -190,13 +232,25 @@ function save(): void {
                             />
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <button
-                                type="button"
-                                class="text-body-sm font-semibold text-brand-600 hover:underline"
-                                @click="openEdit(u)"
+                            <div
+                                class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1"
                             >
-                                Ubah
-                            </button>
+                                <button
+                                    type="button"
+                                    class="text-body-sm font-semibold text-brand-600 hover:underline"
+                                    @click="openEdit(u)"
+                                >
+                                    Ubah
+                                </button>
+                                <button
+                                    v-if="u.manageable_credentials"
+                                    type="button"
+                                    class="text-body-sm font-semibold text-brand-600 hover:underline"
+                                    @click="openCredentials(u)"
+                                >
+                                    Kredensial
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 </tbody>
@@ -223,7 +277,7 @@ function save(): void {
             @click.self="editing = null"
         >
             <div
-                class="w-full max-w-md rounded-card border border-line-200 bg-white p-6 shadow-md"
+                class="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-line-200 bg-white p-5 shadow-md sm:p-6"
             >
                 <h2 class="text-h3 text-ink-900">Ubah {{ editing.name }}</h2>
                 <p class="mt-1 text-body-sm text-ink-500">
@@ -287,7 +341,7 @@ function save(): void {
                             id="u-position"
                             v-model="form.position"
                             type="text"
-                            placeholder="Contoh: Kepala Desa Biatan Ilir"
+                            placeholder="Contoh: Kepala Kampung Biatan Ilir"
                             class="mt-1.5 h-11 w-full rounded-md border border-line-300 px-3 text-body focus:border-brand-500 focus:outline-none"
                         />
                         <p class="mt-1 text-xs text-ink-500">
@@ -348,6 +402,114 @@ function save(): void {
                         Simpan
                     </button>
                 </div>
+            </div>
+        </div>
+    </Teleport>
+
+    <!-- Credentials modal: sign-in name and password for staff accounts. -->
+    <Teleport to="body">
+        <div
+            v-if="credentialing"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-brand-900/40 p-4"
+            role="dialog"
+            aria-modal="true"
+            @click.self="credentialing = null"
+        >
+            <div
+                class="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-line-200 bg-white p-5 shadow-md sm:p-6"
+            >
+                <h2 class="text-h3 text-ink-900">Kredensial masuk</h2>
+                <p class="mt-1 text-body-sm text-ink-500">
+                    {{ credentialing.name }} · {{ credentialing.role_label }}
+                </p>
+
+                <form class="mt-5 space-y-4" @submit.prevent="saveCredentials">
+                    <div>
+                        <label
+                            for="u-username"
+                            class="block text-label text-ink-700 uppercase"
+                            >Nama pengguna</label
+                        >
+                        <input
+                            id="u-username"
+                            v-model="credentialForm.username"
+                            type="text"
+                            required
+                            autocomplete="off"
+                            spellcheck="false"
+                            autocapitalize="none"
+                            class="mt-1.5 h-11 w-full rounded-md border border-line-300 px-3 text-body focus:border-brand-500 focus:outline-none"
+                        />
+                        <p class="mt-1 text-xs text-ink-500">
+                            Diawali huruf, minimal 3 karakter. Hanya huruf
+                            kecil, angka, titik, garis bawah, atau strip.
+                        </p>
+                        <p
+                            v-if="credentialForm.errors.username"
+                            class="mt-1 text-body-sm text-destructive"
+                        >
+                            {{ credentialForm.errors.username }}
+                        </p>
+                    </div>
+
+                    <div class="border-t border-line-200 pt-4">
+                        <label
+                            for="u-password"
+                            class="block text-label text-ink-700 uppercase"
+                            >Kata sandi baru</label
+                        >
+                        <input
+                            id="u-password"
+                            v-model="credentialForm.password"
+                            type="password"
+                            autocomplete="new-password"
+                            placeholder="Kosongkan bila tidak diubah"
+                            class="mt-1.5 h-11 w-full rounded-md border border-line-300 px-3 text-body focus:border-brand-500 focus:outline-none"
+                        />
+                        <p
+                            v-if="credentialForm.errors.password"
+                            class="mt-1 text-body-sm text-destructive"
+                        >
+                            {{ credentialForm.errors.password }}
+                        </p>
+                    </div>
+
+                    <div v-if="credentialForm.password">
+                        <label
+                            for="u-password-confirm"
+                            class="block text-label text-ink-700 uppercase"
+                            >Ulangi kata sandi</label
+                        >
+                        <input
+                            id="u-password-confirm"
+                            v-model="credentialForm.password_confirmation"
+                            type="password"
+                            autocomplete="new-password"
+                            class="mt-1.5 h-11 w-full rounded-md border border-line-300 px-3 text-body focus:border-brand-500 focus:outline-none"
+                        />
+                        <p class="mt-2 text-xs text-ink-500">
+                            Mengubah kata sandi akan mengeluarkan semua sesi
+                            yang sedang aktif pada akun ini.
+                        </p>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button
+                            type="button"
+                            class="inline-flex h-11 items-center rounded-md border border-line-300 px-4 font-semibold text-ink-700 hover:bg-surface-50"
+                            @click="credentialing = null"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="credentialForm.processing"
+                            class="inline-flex h-11 items-center rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700 disabled:opacity-60"
+                        >
+                            Simpan
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </Teleport>

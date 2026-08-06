@@ -12,10 +12,10 @@ use App\Support\PersonalData;
 use Illuminate\Support\Carbon;
 
 /**
- * Turns an approved request into an issued letter (SRS F-08.5, BR-08, BR-10).
+ * turns an approved request into an issued letter (srs f-08.5, br-08, br-10).
  *
- * The rendered body is stored as a snapshot: once issued, a letter never
- * changes. A correction is made by revoking it and issuing a new letter that
+ * the rendered body is stored as a snapshot: once issued, a letter never
+ * changes. a correction is made by revoking it and issuing a new letter that
  * references the old number.
  */
 final class LetterIssuer
@@ -23,9 +23,9 @@ final class LetterIssuer
     public function __construct(private readonly LetterNumbering $numbering) {}
 
     /**
-     * Draw a number and write the archival record.
+     * draw a number and write the archival record.
      *
-     * Call inside the transaction that also moves the request to Issued, so a
+     * call inside the transaction that also moves the request to issued, so a
      * failure cannot consume a letter number.
      */
     public function issue(Submission $submission, User $signer): IssuedDocument
@@ -53,8 +53,8 @@ final class LetterIssuer
     }
 
     /**
-     * Render the letter without issuing it, so a validator can read exactly
-     * what they are about to sign (SRS F-08.4).
+     * render the letter without issuing it, so a validator can read exactly
+     * what they are about to sign (srs f-08.4).
      */
     public function preview(Submission $submission): string
     {
@@ -62,7 +62,7 @@ final class LetterIssuer
     }
 
     /**
-     * Fill the letter-type template with the applicant's data.
+     * fill the letter-type template with the applicant's data.
      */
     private function render(Submission $submission): string
     {
@@ -73,7 +73,7 @@ final class LetterIssuer
     }
 
     /**
-     * Values available to a `{placeholder}` in a letter template.
+     * values available to a `{placeholder}` in a letter template.
      *
      * @return array<string, string>
      */
@@ -112,7 +112,7 @@ final class LetterIssuer
             'today' => Carbon::today()->translatedFormat('d F Y'),
         ];
 
-        // Answers to the configurable form fields may add to, but never
+        // answers to the configurable form fields may add to, but never
         // silently override, the identity fields resolved above.
         foreach ($submission->form_data as $key => $value) {
             if (is_scalar($value) && ! array_key_exists($key, $base)) {

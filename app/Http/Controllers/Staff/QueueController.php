@@ -15,7 +15,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The operator work queue (SRS F-08.1).
+ * the operator work queue (srs f-08.1).
  */
 class QueueController extends Controller
 {
@@ -47,7 +47,7 @@ class QueueController extends Controller
                         ->orWhereHas('applicant', fn ($a) => $a->where('name', 'like', "%{$search}%"));
                 });
             })
-            // Oldest first: the queue is worked in the order people asked.
+            // oldest first: the queue is worked in the order people asked.
             ->orderByRaw('submitted_at is null')
             ->orderBy('submitted_at')
             ->paginate(15)
@@ -71,7 +71,7 @@ class QueueController extends Controller
     }
 
     /**
-     * The verification workspace for a single request.
+     * the verification workspace for a single request.
      */
     public function show(Request $request, Submission $submission): Response
     {

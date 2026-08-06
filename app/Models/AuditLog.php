@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use RuntimeException;
 
 /**
- * Append-only audit record (SRS NF-18).
+ * append-only audit record (srs nf-18).
  *
  * @property int $id
  * @property int|null $actor_id
@@ -36,7 +36,7 @@ use RuntimeException;
 class AuditLog extends Model
 {
     /**
-     * The trail records when something happened, never when the row was edited.
+     * the trail records when something happened, never when the row was edited.
      */
     public const UPDATED_AT = null;
 
@@ -53,7 +53,7 @@ class AuditLog extends Model
     }
 
     /**
-     * The audit trail must not be rewritable (SRS NF-18).
+     * the audit trail must not be rewritable (srs nf-18).
      */
     protected static function booted(): void
     {

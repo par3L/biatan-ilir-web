@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Support;
 
 /**
- * The machine-readable OpenAPI 3.1 description of the public + citizen JSON API.
+ * the machine-readable OpenAPI 3.1 description of the public + citizen json api.
  *
- * Kept in PHP rather than a static file so the server URL tracks configuration
+ * kept in php rather than a static file so the server url tracks configuration
  * and the document lives under version control beside the code it describes.
- * Served verbatim at `/api/openapi.json` and rendered by the docs page at
+ * served verbatim at `/api/openapi.json` and rendered by the docs page at
  * `/api/docs`.
  */
 final class OpenApi
@@ -43,18 +43,18 @@ final class OpenApi
     private static function info(): array
     {
         return [
-            'title' => 'API Desa Biatan Ilir',
+            'title' => 'API Kampung Biatan Ilir',
             'version' => '1.0.0',
-            'summary' => 'API publik dan warga untuk portal & layanan surat Desa Biatan Ilir.',
+            'summary' => 'API publik dan warga untuk portal & layanan surat Kampung Biatan Ilir.',
             'description' => <<<'MD'
-                API JSON resmi Desa Biatan Ilir, Kecamatan Biatan, Kabupaten Berau,
+                API JSON resmi Kampung Biatan Ilir, Kecamatan Biatan, Kabupaten Berau,
                 Kalimantan Timur.
 
                 API ini melengkapi aplikasi web (SPA) — bukan menggantikannya. Dua
                 cakupan tersedia:
 
-                - **Publik** — pembacaan data desa tanpa autentikasi: katalog layanan,
-                  berita, produk & wisata, statistik, perangkat desa, profil desa, dan
+                - **Publik** — pembacaan data kampung tanpa autentikasi: katalog layanan,
+                  berita, produk & wisata, statistik, perangkat kampung, profil kampung, dan
                   verifikasi keaslian surat.
                 - **Warga** — alur pengajuan surat milik warga sendiri, diamankan
                   dengan token Sanctum (Bearer). Petugas bekerja melalui dasbor web dan
@@ -84,10 +84,10 @@ final class OpenApi
                 `429` dikembalikan bila batas terlampaui.
                 MD,
             'contact' => [
-                'name' => 'Kantor Desa Biatan Ilir',
+                'name' => 'Kantor Kampung Biatan Ilir',
                 'email' => 'admin@biatanilir.desa.id',
             ],
-            'license' => ['name' => 'Penggunaan internal pemerintah desa'],
+            'license' => ['name' => 'Penggunaan internal pemerintah kampung'],
         ];
     }
 
@@ -99,10 +99,10 @@ final class OpenApi
         return [
             ['name' => 'Autentikasi', 'description' => 'Penerbitan dan pencabutan token warga.'],
             ['name' => 'Layanan', 'description' => 'Katalog jenis surat yang dapat diajukan.'],
-            ['name' => 'Konten', 'description' => 'Berita, produk desa, dan destinasi wisata.'],
-            ['name' => 'Statistik', 'description' => 'Statistik desa beserta sumber dan tanggal.'],
-            ['name' => 'Perangkat Desa', 'description' => 'Struktur dan kontak resmi perangkat desa.'],
-            ['name' => 'Profil Desa', 'description' => 'Identitas, profil naratif, dan lokasi desa.'],
+            ['name' => 'Konten', 'description' => 'Berita, produk kampung, dan destinasi wisata.'],
+            ['name' => 'Statistik', 'description' => 'Statistik kampung beserta sumber dan tanggal.'],
+            ['name' => 'Perangkat Kampung', 'description' => 'Struktur dan kontak resmi perangkat kampung.'],
+            ['name' => 'Profil Kampung', 'description' => 'Identitas, profil naratif, dan lokasi kampung.'],
             ['name' => 'Verifikasi', 'description' => 'Pemeriksaan keaslian surat melalui token QR.'],
             ['name' => 'Pengajuan', 'description' => 'Alur pengajuan surat milik warga.'],
             ['name' => 'Berkas', 'description' => 'Unggah, unduh, dan hapus berkas persyaratan.'],
@@ -161,7 +161,7 @@ final class OpenApi
                 ]],
             ],
             'Forbidden' => [
-                'description' => 'Terautentikasi, tetapi tidak berhak atas sumber daya ini.',
+                'description' => 'Terautentikasi, tetapi tidak berhak atas sumber daya ini — atau akun sudah tidak aktif (token otomatis dicabut).',
                 'content' => ['application/json' => [
                     'schema' => ['$ref' => '#/components/schemas/Error'],
                     'example' => ['message' => 'This action is unauthorized.'],
@@ -337,7 +337,7 @@ final class OpenApi
             '/v1/statistics' => [
                 'get' => [
                     'tags' => ['Statistik'],
-                    'summary' => 'Statistik desa',
+                    'summary' => 'Statistik kampung',
                     'security' => [],
                     'parameters' => [[
                         'name' => 'category', 'in' => 'query', 'required' => false,
@@ -349,20 +349,20 @@ final class OpenApi
             ],
             '/v1/officials' => [
                 'get' => [
-                    'tags' => ['Perangkat Desa'],
-                    'summary' => 'Struktur perangkat desa',
+                    'tags' => ['Perangkat Kampung'],
+                    'summary' => 'Struktur perangkat kampung',
                     'description' => 'Perangkat aktif; `supervisor_id` memungkinkan penyusunan bagan.',
                     'security' => [],
-                    'responses' => ['200' => self::collectionResponse('Official', 'Daftar perangkat desa.')],
+                    'responses' => ['200' => self::collectionResponse('Official', 'Daftar perangkat kampung.')],
                 ],
             ],
             '/v1/village' => [
                 'get' => [
-                    'tags' => ['Profil Desa'],
-                    'summary' => 'Profil & lokasi desa',
+                    'tags' => ['Profil Kampung'],
+                    'summary' => 'Profil & lokasi kampung',
                     'security' => [],
                     'responses' => ['200' => [
-                        'description' => 'Identitas, profil, dan lokasi desa.',
+                        'description' => 'Identitas, profil, dan lokasi kampung.',
                         'content' => ['application/json' => ['schema' => [
                             'type' => 'object',
                             'properties' => ['data' => ['$ref' => '#/components/schemas/Village']],
@@ -424,18 +424,16 @@ final class OpenApi
                         '401' => ['$ref' => '#/components/responses/Unauthorized'],
                     ],
                 ],
-            ],
-            '/v1/submissions/{slug}' => [
                 'post' => [
                     'tags' => ['Pengajuan'],
                     'summary' => 'Buat draf pengajuan',
-                    'description' => 'Membuat draf untuk sebuah jenis surat. Berkas diunggah terpisah, lalu draf dikirim.',
-                    'parameters' => [self::slugParam('Slug jenis surat yang diajukan.')],
+                    'description' => 'Membuat draf pengajuan. Jenis surat disebutkan pada kolom `letter_type` (slug layanan aktif). Berkas diunggah terpisah, lalu draf dikirim.',
                     'requestBody' => [
                         'required' => true,
                         'content' => ['application/json' => [
-                            'schema' => ['$ref' => '#/components/schemas/SubmissionRequest'],
+                            'schema' => ['$ref' => '#/components/schemas/SubmissionCreateRequest'],
                             'example' => [
+                                'letter_type' => 'surat-keterangan-usaha',
                                 'purpose' => 'Melamar pekerjaan',
                                 'form_data' => ['occupation' => 'Wiraswasta', 'destination' => 'PT Sejahtera'],
                             ],
@@ -445,7 +443,6 @@ final class OpenApi
                         '201' => self::itemResponse('SubmissionDetail', 'Draf dibuat.'),
                         '401' => ['$ref' => '#/components/responses/Unauthorized'],
                         '403' => ['$ref' => '#/components/responses/Forbidden'],
-                        '404' => ['$ref' => '#/components/responses/NotFound'],
                         '422' => ['$ref' => '#/components/responses/ValidationError'],
                     ],
                 ],
@@ -579,7 +576,7 @@ final class OpenApi
         ];
     }
 
-    // --- helpers -------------------------------------------------------------
+    // helpers
 
     /**
      * @return array<string, mixed>
@@ -812,7 +809,7 @@ final class OpenApi
             ],
             'Village' => [
                 'type' => 'object',
-                'description' => 'Kunci/nilai profil desa yang dikelola operator.',
+                'description' => 'Kunci/nilai profil kampung yang dikelola operator.',
                 'properties' => [
                     'identity' => ['type' => 'object', 'additionalProperties' => true],
                     'profile' => ['type' => 'object', 'additionalProperties' => true],
@@ -846,6 +843,21 @@ final class OpenApi
                 'properties' => [
                     'purpose' => ['type' => 'string', 'minLength' => 5, 'maxLength' => 500, 'description' => 'Keperluan surat.'],
                     'form_data' => ['type' => 'object', 'additionalProperties' => true, 'description' => 'Jawaban formulir; kunci sesuai `fields[].key` layanan.'],
+                ],
+            ],
+            'SubmissionCreateRequest' => [
+                'allOf' => [
+                    ['$ref' => '#/components/schemas/SubmissionRequest'],
+                    [
+                        'type' => 'object',
+                        'required' => ['letter_type'],
+                        'properties' => [
+                            'letter_type' => [
+                                'type' => 'string',
+                                'description' => 'Slug jenis surat yang aktif, mis. `surat-keterangan-domisili` (lihat `GET /v1/services`).',
+                            ],
+                        ],
+                    ],
                 ],
             ],
             'SubmissionSummary' => [

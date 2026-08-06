@@ -11,7 +11,7 @@ use App\Services\SubmissionWorkflow;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Per-position routing and signing (SRS F-08.3). A request is routed to the
+ * per-position routing and signing (srs f-08.3). a request is routed to the
  * office named by its letter type, and only an official holding that office may
  * sign it or see it in their queue.
  */
@@ -23,7 +23,7 @@ beforeEach(function (): void {
     $this->sekdes = User::factory()->official(OfficialPosition::VillageSecretary)->create();
 });
 
-/** Walk a fresh request to the "awaiting validation" state. */
+/** walk a fresh request to the "awaiting validation" state. */
 function forwardTo(OfficialPosition $office): Submission
 {
     $type = LetterType::factory()->create(['signer_position' => $office]);
@@ -53,12 +53,12 @@ it('snapshots the routing office onto the request when forwarded', function (): 
 it('lets only the official of the routed office sign', function (): void {
     $submission = forwardTo(OfficialPosition::VillageSecretary);
 
-    // The village head may not sign a letter addressed to the secretary.
+    // the village head may not sign a letter addressed to the secretary.
     Auth::login($this->kepdes);
     expect(fn () => $this->workflow->approveAndSign($submission, $this->kepdes))
         ->toThrow(InvalidArgumentException::class);
 
-    // The secretary signs it.
+    // the secretary signs it.
     Auth::login($this->sekdes);
     $document = $this->workflow->approveAndSign($submission->fresh(), $this->sekdes);
 
@@ -69,7 +69,7 @@ it('lets only the official of the routed office sign', function (): void {
 it('forbids the wrong official at the policy layer too', function (): void {
     $submission = forwardTo(OfficialPosition::VillageSecretary);
 
-    // The signing-desk detail is gated by the validate policy.
+    // the signing-desk detail is gated by the validate policy.
     $this->actingAs($this->kepdes)->get("/validation/{$submission->ticket_no}")->assertForbidden();
     $this->actingAs($this->sekdes)->get("/validation/{$submission->ticket_no}")->assertOk();
 });
@@ -95,7 +95,7 @@ it('shows an official only the queue for the office they hold', function (): voi
         ->get('/validation')
         ->assertInertia(fn ($page) => $page
             ->component('validation/Index')
-            ->where('position', 'Sekretaris Desa')
+            ->where('position', 'Sekretaris Kampung')
             ->has('queue.data', 1)
             ->where('queue.data.0.ticket_no', $toSekdes->ticket_no));
 

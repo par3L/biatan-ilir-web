@@ -16,12 +16,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Token issuance for the citizen API (SRS §6.4).
+ * token issuance for the citizen api (srs §6.4).
  *
- * The API is stateless: a citizen exchanges their credentials for a Sanctum
- * personal access token and sends it as a Bearer token on every subsequent
- * call. Only citizen-side accounts (Warga and Ketua RT) are served; staff roles
- * work through the web dashboard and are refused a token here, keeping the API
+ * the api is stateless: a citizen exchanges their credentials for a sanctum
+ * personal access token and sends it as a bearer token on every subsequent
+ * call. only citizen-side accounts (warga and ketua rt) are served; staff roles
+ * work through the web dashboard and are refused a token here, keeping the api
  * surface to the confirmed public + citizen scope.
  */
 class AuthController extends Controller
@@ -29,7 +29,7 @@ class AuthController extends Controller
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
-     * Exchange email + password for a personal access token.
+     * exchange email + password for a personal access token.
      */
     public function token(Request $request): JsonResponse
     {
@@ -41,7 +41,7 @@ class AuthController extends Controller
 
         $user = User::query()->where('email', $credentials['email'])->first();
 
-        // One generic error for a bad email, a bad password or a staff account,
+        // one generic error for a bad email, a bad password or a staff account,
         // so the endpoint cannot be used to enumerate registered users.
         if ($user === null
             || ! Hash::check($credentials['password'], $user->password)
@@ -56,7 +56,7 @@ class AuthController extends Controller
             || $user->account_status === AccountStatus::Inactive
         ) {
             throw ValidationException::withMessages([
-                'email' => 'Akun ini tidak dapat digunakan. Hubungi kantor desa.',
+                'email' => 'Akun ini tidak dapat digunakan. Hubungi kantor kampung.',
             ]);
         }
 
@@ -75,7 +75,7 @@ class AuthController extends Controller
     }
 
     /**
-     * The authenticated citizen's own profile.
+     * the authenticated citizen's own profile.
      */
     public function me(Request $request): UserResource
     {
@@ -83,11 +83,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Revoke the token used for the current request (single-device logout).
+     * revoke the token used for the current request (single-device logout).
      */
     public function logout(Request $request): JsonResponse
     {
-        // The API is token-only (no first-party session on the api group), so
+        // the api is token-only (no first-party session on the api group), so
         // the current token is always a persisted, deletable access token.
         $request->user()->currentAccessToken()->delete();
 

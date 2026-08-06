@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Reusable confirmation dialog that collects a mandatory reason.
+ * reusable confirmation dialog that collects a mandatory reason.
  *
- * Rejections and revision requests must always carry a reason of a minimum
- * length (SRS BR-09); this dialog enforces that on the client before the server
+ * rejections and revision requests must always carry a reason of a minimum
+ * length (srs br-09); this dialog enforces that on the client before the server
  * checks it again.
  */
 import { ref, watch } from 'vue';

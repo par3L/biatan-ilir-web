@@ -16,7 +16,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The signing officer's desk (SRS F-08.3, F-08.4, F-08.5).
+ * the signing officer's desk (srs f-08.3, f-08.4, f-08.5).
  */
 class ValidationController extends Controller
 {
@@ -29,8 +29,8 @@ class ValidationController extends Controller
 
     public function index(Request $request): Response
     {
-        // An official only sees the queue for the office they hold; a Kepala
-        // Desa never sees what is addressed to the Sekretaris Desa (SRS F-08.3).
+        // an official only sees the queue for the office they hold; a kepala
+        // kampung never sees what is addressed to the sekretaris kampung (srs f-08.3).
         $position = $request->user()->official_position;
 
         $queue = Submission::query()
@@ -39,7 +39,7 @@ class ValidationController extends Controller
             ->when(
                 $position !== null,
                 fn ($query) => $query->forPosition($position),
-                // A misconfigured official with no office signs nothing.
+                // a misconfigured official with no office signs nothing.
                 fn ($query) => $query->whereRaw('1 = 0'),
             )
             ->orderBy('submitted_at')
@@ -53,7 +53,7 @@ class ValidationController extends Controller
     }
 
     /**
-     * Preview exactly what will be signed before signing it (SRS F-08.4).
+     * preview exactly what will be signed before signing it (srs f-08.4).
      */
     public function show(Submission $submission): Response
     {
@@ -68,7 +68,7 @@ class ValidationController extends Controller
     }
 
     /**
-     * Approve, sign and issue. The letter number is drawn here (BR-08).
+     * approve, sign and issue. the letter number is drawn here (br-08).
      */
     public function approve(Request $request, Submission $submission): RedirectResponse
     {

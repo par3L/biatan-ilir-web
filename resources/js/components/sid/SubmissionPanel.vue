@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Read-only presentation of a request for staff: applicant, form answers,
- * attachments and timeline. The action controls live on the page, so this
+ * read-only presentation of a request for staff: applicant, form answers,
+ * attachments and timeline. the action controls live on the page, so this
  * panel is shared between the operator and validator screens unchanged.
  */
 import { FileText } from '@lucide/vue';

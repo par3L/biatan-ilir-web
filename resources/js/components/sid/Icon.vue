@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Renders a Lucide icon from a name supplied by the server.
+ * renders a lucide icon from a name supplied by the server.
  *
- * The map is explicit rather than a dynamic import so the bundle only carries
+ * the map is explicit rather than a dynamic import so the bundle only carries
  * icons the site actually uses, and an unknown name degrades to a neutral
- * placeholder instead of breaking the page. One outline set, 1.5px stroke
+ * placeholder instead of breaking the page. one outline set, 1.5px stroke
  * (design system §5).
  */
 import {

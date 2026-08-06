@@ -7,15 +7,15 @@ namespace App\Enums;
 use App\Policies\SubmissionPolicy;
 
 /**
- * System roles (SRS §3.1 — RBAC access matrix).
+ * system roles (srs §3.1 — rbac access matrix).
  *
- * Two families of role:
+ * two families of role:
  *
- *   Citizen-side (work in the warga area)
+ *   citizen-side (work in the warga area)
  *     - {@see self::Citizen}  a resident who requests letters and edits their own data
- *     - {@see self::Rt}       a citizen additionally trusted to view their own RT's residents
+ *     - {@see self::Rt}       a citizen additionally trusted to view their own rt's residents
  *
- *   Staff (work in the service dashboard)
+ *   staff (work in the service dashboard)
  *     - {@see self::Publikasi}    edits public content: news, products, tourism, and the
  *                                 front-page copy (visi/misi/profil)
  *     - {@see self::Verification} checks citizen submissions and forwards them to the
@@ -24,7 +24,7 @@ use App\Policies\SubmissionPolicy;
  *                                 an issued letter returns to the citizen's dashboard
  *     - {@see self::SuperAdmin}   full administrative access: users, content, register, audit
  *
- * Signing is deliberately NOT granted to {@see self::SuperAdmin}. A signature is
+ * signing is deliberately not granted to {@see self::SuperAdmin}. a signature is
  * a legal act tied to a named office-holder, so it stays with {@see self::Official}
  * alone — separation of duties, the same principle behind {@see SubmissionPolicy}
  * having no blanket administrator override.
@@ -51,8 +51,8 @@ enum Role: string
     }
 
     /**
-     * Roles that work inside the service dashboard rather than the citizen area.
-     * A Ketua RT is a citizen with an extra view, so they stay citizen-side.
+     * roles that work inside the service dashboard rather than the citizen area.
+     * a ketua rt is a citizen with an extra view, so they stay citizen-side.
      */
     public function isStaff(): bool
     {
@@ -60,7 +60,7 @@ enum Role: string
     }
 
     /**
-     * A Ketua RT may see the residents of their own RT (SRS §3.1 — RT scope).
+     * a ketua rt may see the residents of their own rt (srs §3.1 — rt scope).
      */
     public function isRtLeader(): bool
     {
@@ -68,8 +68,8 @@ enum Role: string
     }
 
     /**
-     * Roles that read and maintain the whole population register (SRS §3.1).
-     * The RT scope is a narrower, read-only view handled separately.
+     * roles that read and maintain the whole population register (srs §3.1).
+     * the rt scope is a narrower, read-only view handled separately.
      */
     public function canManageResidents(): bool
     {
@@ -77,7 +77,7 @@ enum Role: string
     }
 
     /**
-     * Roles that edit public content and front-page copy (SRS F-01.7).
+     * roles that edit public content and front-page copy (srs f-01.7).
      */
     public function canManageContent(): bool
     {
@@ -85,7 +85,7 @@ enum Role: string
     }
 
     /**
-     * Roles that work the verification queue.
+     * roles that work the verification queue.
      */
     public function canVerify(): bool
     {
@@ -93,7 +93,7 @@ enum Role: string
     }
 
     /**
-     * Only an official signs and issues a letter — see the class note on why
+     * only an official signs and issues a letter — see the class note on why
      * this excludes the super administrator.
      */
     public function canValidate(): bool
@@ -102,7 +102,7 @@ enum Role: string
     }
 
     /**
-     * Full user and role administration (SRS F-03.6).
+     * full user and role administration (srs f-03.6).
      */
     public function canManageUsers(): bool
     {
@@ -110,9 +110,9 @@ enum Role: string
     }
 
     /**
-     * Roles that may grant or revoke the Ketua RT role on a citizen account.
-     * Broader than {@see self::canManageUsers()} because the office trusts its
-     * verification staff and officials to appoint RT leaders.
+     * roles that may grant or revoke the ketua rt role on a citizen account.
+     * broader than {@see self::canManageUsers()} because the office trusts its
+     * verification staff and officials to appoint rt leaders.
      */
     public function canAssignRt(): bool
     {

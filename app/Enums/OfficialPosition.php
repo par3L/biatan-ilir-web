@@ -7,15 +7,15 @@ namespace App\Enums;
 use App\Models\LetterType;
 
 /**
- * The signing offices a letter can be routed to (SRS §3.3, F-08.3).
+ * the signing offices a letter can be routed to (srs §3.3, f-08.3).
  *
- * Each {@see LetterType} names the office expected to sign it, and
+ * each {@see LetterType} names the office expected to sign it, and
  * only an official ({@see Role::Official}) who holds that office may sign — this
- * is what "diteruskan ke pejabat terkait (Sekdes, Kepdes)" means in practice.
+ * is what "diteruskan ke pejabat terkait (sekdes, kepdes)" means in practice.
  *
- * A village has two signing offices: the village head (Kepala Desa) signs most
- * letters, and the secretary (Sekretaris Desa) signs routine letters delegated
- * to them. Add a case here to introduce a new signing office — the routing and
+ * a village has two signing offices: the village head (kepala kampung) signs most
+ * letters, and the secretary (sekretaris kampung) signs routine letters delegated
+ * to them. add a case here to introduce a new signing office — the routing and
  * queues pick it up automatically.
  */
 enum OfficialPosition: string
@@ -26,14 +26,14 @@ enum OfficialPosition: string
     public function label(): string
     {
         return match ($this) {
-            self::VillageHead => 'Kepala Desa',
-            self::VillageSecretary => 'Sekretaris Desa',
+            self::VillageHead => 'Kepala Kampung',
+            self::VillageSecretary => 'Sekretaris Kampung',
         };
     }
 
     /**
-     * Title printed beneath the signature block on an issued letter, e.g.
-     * "Kepala Desa Biatan Ilir".
+     * title printed beneath the signature block on an issued letter, e.g.
+     * "kepala kampung biatan ilir".
      */
     public function signatureTitle(string $villageName): string
     {
@@ -41,7 +41,7 @@ enum OfficialPosition: string
     }
 
     /**
-     * Plain array for building select inputs on the client.
+     * plain array for building select inputs on the client.
      *
      * @return list<array{value: string, label: string}>
      */

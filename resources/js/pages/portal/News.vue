@@ -27,8 +27,8 @@ function runSearch(): void {
     <Head title="Berita & Pengumuman" />
 
     <PageHeading
-        title="Berita & pengumuman desa"
-        description="Kabar terbaru dari Pemerintah Desa Biatan Ilir."
+        title="Berita & pengumuman kampung"
+        description="Kabar terbaru dari Pemerintah Kampung Biatan Ilir."
         :breadcrumbs="[{ label: 'Berita' }]"
     >
         <form class="mt-6 flex max-w-md gap-2" @submit.prevent="runSearch">

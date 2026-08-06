@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Sequence counter per year and classification code.
+ * sequence counter per year and classification code.
  *
- * Only {@see LetterNumbering} touches this table, and always
+ * only {@see LetterNumbering} touches this table, and always
  * inside a locked transaction.
  *
  * @property int $id

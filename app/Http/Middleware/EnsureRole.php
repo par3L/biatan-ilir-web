@@ -10,9 +10,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Restricts a route group to specific roles (SRS §3.1).
+ * restricts a route group to specific roles (srs §3.1).
  *
- * Used as a coarse first gate on the staff areas; per-record decisions still go
+ * used as a coarse first gate on the staff areas; per-record decisions still go
  * through the policies, so a role check here never replaces authorisation.
  */
 final class EnsureRole

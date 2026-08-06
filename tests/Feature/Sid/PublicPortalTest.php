@@ -11,7 +11,7 @@ use Database\Seeders\LetterTypeSeeder;
 use Database\Seeders\VillageSettingsSeeder;
 
 /**
- * Public portal and letter verification (SRS M-01, F-04.13).
+ * public portal and letter verification (srs m-01, f-04.13).
  */
 beforeEach(function (): void {
     $this->seed([VillageSettingsSeeder::class, LetterTypeSeeder::class]);
@@ -48,7 +48,7 @@ it('confirms a genuine letter through its QR token without leaking full data', f
         'document_hash' => str_repeat('a', 64),
         'qr_token' => 'token-uji-verifikasi',
         'signer_name' => 'Sudirman',
-        'signer_position' => 'Kepala Desa Biatan Ilir',
+        'signer_position' => 'Kepala Kampung Biatan Ilir',
         'issued_date' => now(),
         'valid_until' => now()->addMonths(6),
     ]);
@@ -59,7 +59,7 @@ it('confirms a genuine letter through its QR token without leaking full data', f
             ->component('verify/Result')
             ->where('result.letter_no', '470/001/BI/VII/2026')
             ->where('result.valid', true)
-            // The full name is masked on the public verification page.
+            // the full name is masked on the public verification page.
             ->whereNot('result.on_behalf_of', 'Ahmad Ridwan'));
 });
 

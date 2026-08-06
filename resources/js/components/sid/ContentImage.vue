@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Photograph slot for content cards.
+ * photograph slot for content cards.
  *
- * The design system asks for real, locally shot photography. Until the office
+ * the design system asks for real, locally shot photography. until the office
  * supplies it, this falls back to the village motif over a teal duotone rather
  * than a stock photo or a broken image — an honest placeholder that still looks
  * deliberate (design system §5).

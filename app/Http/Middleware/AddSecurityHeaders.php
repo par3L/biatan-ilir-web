@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Baseline response hardening (OWASP ASVS 4.0 §14.4, SRS NF-07/NF-10).
+ * baseline response hardening (owasp asvs 4.0 §14.4, srs nf-07/nf-10).
  */
 final class AddSecurityHeaders
 {
@@ -29,7 +29,7 @@ final class AddSecurityHeaders
             'X-Permitted-Cross-Domain-Policies' => 'none',
         ];
 
-        // HSTS only makes sense once the site is actually served over TLS.
+        // hsts only makes sense once the site is actually served over tls.
         if ($request->secure()) {
             $headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
         }

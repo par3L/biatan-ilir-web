@@ -24,9 +24,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * A citizen's request for a letter.
+ * a citizen's request for a letter.
  *
- * Status is only ever changed through {@see SubmissionWorkflow} so
+ * status is only ever changed through {@see SubmissionWorkflow} so
  * the state machine, the timeline and the audit trail stay consistent.
  *
  * @property int $id
@@ -66,7 +66,7 @@ class Submission extends Model
     use HasFactory;
 
     /**
-     * A new request starts as an unsent draft. `status` is deliberately absent
+     * a new request starts as an unsent draft. `status` is deliberately absent
      * from the fillable list: it may only change through the workflow service.
      *
      * @var array<string, string>
@@ -97,8 +97,8 @@ class Submission extends Model
     }
 
     /**
-     * Every request carries a ticket number from the moment it exists, so no
-     * caller can create one the citizen cannot refer to (SRS F-04.6).
+     * every request carries a ticket number from the moment it exists, so no
+     * caller can create one the citizen cannot refer to (srs f-04.6).
      */
     protected static function booted(): void
     {
@@ -108,7 +108,7 @@ class Submission extends Model
     }
 
     /**
-     * Human-readable ticket number, unique per request.
+     * human-readable ticket number, unique per request.
      */
     public static function generateTicketNo(): string
     {
@@ -168,7 +168,7 @@ class Submission extends Model
     }
 
     /**
-     * Required attachments that are still missing (SRS F-05.3).
+     * required attachments that are still missing (srs f-05.3).
      *
      * @return list<string>
      */
@@ -191,8 +191,8 @@ class Submission extends Model
     }
 
     /**
-     * Working days elapsed since submission, used to flag SLA breaches
-     * (SRS F-08.1, BR-11).
+     * working days elapsed since submission, used to flag sla breaches
+     * (srs f-08.1, br-11).
      */
     public function ageInDays(): ?int
     {
@@ -218,8 +218,8 @@ class Submission extends Model
     }
 
     /**
-     * Requests routed to a specific signing office, so an official only sees
-     * their own validation queue (SRS F-08.3).
+     * requests routed to a specific signing office, so an official only sees
+     * their own validation queue (srs f-08.3).
      *
      * @param  Builder<$this>  $query
      */

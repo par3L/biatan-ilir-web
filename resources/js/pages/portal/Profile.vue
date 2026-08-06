@@ -22,21 +22,21 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Profil Desa" />
+    <Head title="Profil Kampung" />
 
     <PageHeading
-        title="Profil Desa Biatan Ilir"
-        description="Sejarah, visi dan misi, serta gambaran kondisi masyarakat Desa Biatan Ilir."
-        :breadcrumbs="[{ label: 'Profil Desa' }]"
+        title="Profil Kampung Biatan Ilir"
+        description="Sejarah, visi dan misi, serta gambaran kondisi masyarakat Kampung Biatan Ilir."
+        :breadcrumbs="[{ label: 'Profil Kampung' }]"
     />
 
     <div
-        class="mx-auto screen-section max-w-[1200px] px-4 py-16 sm:px-6 md:py-20"
+        class="mx-auto screen-section max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
     >
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
             <article>
                 <h2 class="text-h2 text-ink-900">Sejarah singkat</h2>
-                <div class="prose-desa mt-5">
+                <div class="prose-kampung mt-5">
                     <p
                         v-for="(paragraph, index) in (
                             profile.history ?? ''
@@ -77,7 +77,7 @@ defineProps<{
                 </ul>
 
                 <h2 class="mt-14 text-h2 text-ink-900">Kondisi demografi</h2>
-                <div class="prose-desa mt-5">
+                <div class="prose-kampung mt-5">
                     <p
                         v-for="(paragraph, index) in (
                             profile.demographics ?? ''
@@ -125,8 +125,8 @@ defineProps<{
 
         <section class="mt-20">
             <SectionHeading
-                eyebrow="Data desa"
-                title="Statistik Desa Biatan Ilir"
+                eyebrow="Data kampung"
+                title="Statistik Kampung Biatan Ilir"
                 description="Angka berikut disajikan lengkap dengan sumber dan tanggal pembaruan."
             />
 

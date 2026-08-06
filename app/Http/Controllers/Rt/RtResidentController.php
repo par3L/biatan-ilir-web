@@ -14,11 +14,11 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * A Ketua RT's read-only view of their own RT (SRS §3.1 — RT scope).
+ * a ketua rt's read-only view of their own rt (srs §3.1 — rt scope).
  *
- * The scope is derived from the leader's own register entry — their hamlet and
- * RT number — never from a request parameter, so a leader can only ever see
- * their own RT. NIK stays masked here: a Ketua RT sees who lives in the RT and
+ * the scope is derived from the leader's own register entry — their hamlet and
+ * rt number — never from a request parameter, so a leader can only ever see
+ * their own rt. nik stays masked here: a ketua rt sees who lives in the rt and
  * their household, not the full confidential identifiers the office holds.
  */
 class RtResidentController extends Controller
@@ -30,8 +30,8 @@ class RtResidentController extends Controller
         $leader = $request->user()->loadMissing('resident');
         $resident = $leader->resident;
 
-        // A leader with no register entry, or one without an RT, has no scope.
-        // The page renders a clear notice instead of an empty table.
+        // a leader with no register entry, or one without an rt, has no scope.
+        // the page renders a clear notice instead of an empty table.
         if ($resident === null || $resident->rt === null || $resident->rt === '') {
             return Inertia::render('rt/Residents', [
                 'ready' => false,
@@ -72,7 +72,7 @@ class RtResidentController extends Controller
         $leader = $request->user()->loadMissing('resident');
         $scope = $leader->resident;
 
-        // The resident must fall inside the leader's own RT, or it is a 404 —
+        // the resident must fall inside the leader's own rt, or it is a 404 —
         // not a 403, so the existence of out-of-scope records is not leaked.
         abort_if(
             $scope === null
@@ -115,7 +115,7 @@ class RtResidentController extends Controller
     }
 
     /**
-     * Base query for every resident living in the given RT.
+     * base query for every resident living in the given rt.
      *
      * @return Builder<Resident>
      */
@@ -128,7 +128,7 @@ class RtResidentController extends Controller
     }
 
     /**
-     * Head-count figures for the RT dashboard cards.
+     * head-count figures for the rt dashboard cards.
      *
      * @return array<string, int>
      */

@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A published statistic. Its source and last-updated date always travel with
- * it — a number without provenance is not published (SRS BR-02).
+ * a published statistic. its source and last-updated date always travel with
+ * it — a number without provenance is not published (srs br-02).
  *
  * @mixin VillageStatistic
  */

@@ -10,7 +10,7 @@ export const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground hover:bg-brand-700",
-        // One per screen, reserved for the primary conversion action.
+        // one per screen, reserved for the primary conversion action.
         accent:
           "bg-cta-600 text-cta-ink hover:bg-cta-700 hover:text-paper",
         destructive:

@@ -102,141 +102,149 @@ function apply(patch: Record<string, string>): void {
             v-if="log.data.length"
             class="overflow-hidden rounded-card border border-line-200 bg-white"
         >
-            <table class="w-full border-collapse text-body-sm">
-                <thead>
-                    <tr
-                        class="border-b border-line-200 bg-surface-50 text-left"
-                    >
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Waktu
-                        </th>
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Aktor
-                        </th>
-                        <th
-                            scope="col"
-                            class="hidden px-4 py-3 font-semibold text-ink-900 sm:table-cell"
-                        >
-                            Aksi
-                        </th>
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Keterangan
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template v-for="row in log.data" :key="row.id">
+            <!-- inner scroller: the timestamp column is nowrap, so on a narrow
+                 screen the table cannot shrink and the outer overflow-hidden
+                 (which is there to clip the rounded corners) would silently cut
+                 the audit entries off with no way to reach them. -->
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-body-sm">
+                    <thead>
                         <tr
-                            class="cursor-pointer border-b border-line-200 last:border-0 hover:bg-surface-50"
-                            @click="
-                                openRow = openRow === row.id ? null : row.id
-                            "
+                            class="border-b border-line-200 bg-surface-50 text-left"
                         >
-                            <td
-                                class="px-4 py-3 whitespace-nowrap text-ink-500 tabular"
+                            <th
+                                scope="col"
+                                class="px-4 py-3 font-semibold text-ink-900"
                             >
-                                {{ row.time }}
-                            </td>
-                            <td class="px-4 py-3">
-                                <p class="font-medium text-ink-900">
-                                    {{ row.actor }}
-                                </p>
-                                <p class="text-xs text-ink-500">
-                                    {{ row.role ?? '—' }}
-                                </p>
-                            </td>
-                            <td class="hidden px-4 py-3 sm:table-cell">
-                                <code
-                                    class="rounded bg-surface-100 px-1.5 py-0.5 text-xs text-ink-700"
-                                    >{{ row.action }}</code
-                                >
-                            </td>
-                            <td class="px-4 py-3 text-ink-700">
-                                {{ row.description ?? '—' }}
-                            </td>
+                                Waktu
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-4 py-3 font-semibold text-ink-900"
+                            >
+                                Aktor
+                            </th>
+                            <th
+                                scope="col"
+                                class="hidden px-4 py-3 font-semibold text-ink-900 sm:table-cell"
+                            >
+                                Aksi
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-4 py-3 font-semibold text-ink-900"
+                            >
+                                Keterangan
+                            </th>
                         </tr>
-                        <tr
-                            v-if="openRow === row.id"
-                            class="border-b border-line-200 bg-surface-50"
-                        >
-                            <td colspan="4" class="px-4 py-3">
-                                <dl
-                                    class="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2"
+                    </thead>
+                    <tbody>
+                        <template v-for="row in log.data" :key="row.id">
+                            <tr
+                                class="cursor-pointer border-b border-line-200 last:border-0 hover:bg-surface-50"
+                                @click="
+                                    openRow = openRow === row.id ? null : row.id
+                                "
+                            >
+                                <td
+                                    class="px-4 py-3 whitespace-nowrap text-ink-500 tabular"
                                 >
-                                    <div>
-                                        <dt class="inline text-ink-500">
-                                            Entitas:
-                                        </dt>
-                                        <dd class="inline text-ink-900">
-                                            {{ row.entity ?? '—' }}
-                                            {{
-                                                row.entity_id
-                                                    ? `#${row.entity_id}`
-                                                    : ''
-                                            }}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt class="inline text-ink-500">
-                                            Alamat IP:
-                                        </dt>
-                                        <dd class="inline text-ink-900 tabular">
-                                            {{ row.ip ?? '—' }}
-                                        </dd>
-                                    </div>
-                                    <div
-                                        v-if="row.old_values"
-                                        class="sm:col-span-2"
+                                    {{ row.time }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <p class="font-medium text-ink-900">
+                                        {{ row.actor }}
+                                    </p>
+                                    <p class="text-xs text-ink-500">
+                                        {{ row.role ?? '—' }}
+                                    </p>
+                                </td>
+                                <td class="hidden px-4 py-3 sm:table-cell">
+                                    <code
+                                        class="rounded bg-surface-100 px-1.5 py-0.5 text-xs text-ink-700"
+                                        >{{ row.action }}</code
                                     >
-                                        <dt class="text-ink-500">
-                                            Nilai lama:
-                                        </dt>
-                                        <dd class="mt-0.5">
-                                            <pre
-                                                class="overflow-x-auto rounded bg-white p-2 text-ink-700"
-                                                >{{
-                                                    JSON.stringify(
-                                                        row.old_values,
-                                                        null,
-                                                        2,
-                                                    )
-                                                }}</pre>
-                                        </dd>
-                                    </div>
-                                    <div
-                                        v-if="row.new_values"
-                                        class="sm:col-span-2"
+                                </td>
+                                <td class="px-4 py-3 text-ink-700">
+                                    {{ row.description ?? '—' }}
+                                </td>
+                            </tr>
+                            <tr
+                                v-if="openRow === row.id"
+                                class="border-b border-line-200 bg-surface-50"
+                            >
+                                <td colspan="4" class="px-4 py-3">
+                                    <dl
+                                        class="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2"
                                     >
-                                        <dt class="text-ink-500">
-                                            Nilai baru:
-                                        </dt>
-                                        <dd class="mt-0.5">
-                                            <pre
-                                                class="overflow-x-auto rounded bg-white p-2 text-ink-700"
-                                                >{{
-                                                    JSON.stringify(
-                                                        row.new_values,
-                                                        null,
-                                                        2,
-                                                    )
-                                                }}</pre>
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </td>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
+                                        <div>
+                                            <dt class="inline text-ink-500">
+                                                Entitas:
+                                            </dt>
+                                            <dd class="inline text-ink-900">
+                                                {{ row.entity ?? '—' }}
+                                                {{
+                                                    row.entity_id
+                                                        ? `#${row.entity_id}`
+                                                        : ''
+                                                }}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt class="inline text-ink-500">
+                                                Alamat IP:
+                                            </dt>
+                                            <dd
+                                                class="inline text-ink-900 tabular"
+                                            >
+                                                {{ row.ip ?? '—' }}
+                                            </dd>
+                                        </div>
+                                        <div
+                                            v-if="row.old_values"
+                                            class="sm:col-span-2"
+                                        >
+                                            <dt class="text-ink-500">
+                                                Nilai lama:
+                                            </dt>
+                                            <dd class="mt-0.5">
+                                                <pre
+                                                    class="overflow-x-auto rounded bg-white p-2 text-ink-700"
+                                                    >{{
+                                                        JSON.stringify(
+                                                            row.old_values,
+                                                            null,
+                                                            2,
+                                                        )
+                                                    }}</pre>
+                                            </dd>
+                                        </div>
+                                        <div
+                                            v-if="row.new_values"
+                                            class="sm:col-span-2"
+                                        >
+                                            <dt class="text-ink-500">
+                                                Nilai baru:
+                                            </dt>
+                                            <dd class="mt-0.5">
+                                                <pre
+                                                    class="overflow-x-auto rounded bg-white p-2 text-ink-700"
+                                                    >{{
+                                                        JSON.stringify(
+                                                            row.new_values,
+                                                            null,
+                                                            2,
+                                                        )
+                                                    }}</pre>
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <EmptyState v-else title="Belum ada catatan audit" icon="file-text" />

@@ -10,18 +10,18 @@ use App\Models\Submission;
 use App\Models\User;
 
 /**
- * Authorisation for requests, following the RBAC matrix in SRS §3.1.
+ * authorisation for requests, following the rbac matrix in srs §3.1.
  *
- * There is deliberately no `before()` override granting the super administrator
+ * there is deliberately no `before()` override granting the super administrator
  * everything: they configure the system but must not be able to sign a letter.
- * Separation of duties is the point of the matrix — signing stays with the
+ * separation of duties is the point of the matrix — signing stays with the
  * official holding the office the request was routed to.
  */
 final class SubmissionPolicy
 {
     public function viewAny(User $user): bool
     {
-        // Citizens see their own history; officers see the work queue.
+        // citizens see their own history; officers see the work queue.
         return true;
     }
 
@@ -31,8 +31,8 @@ final class SubmissionPolicy
     }
 
     /**
-     * A citizen files for themselves; an operator may file on behalf of
-     * someone who came to the office (SRS BR-12).
+     * a citizen files for themselves; an operator may file on behalf of
+     * someone who came to the office (srs br-12).
      */
     public function create(User $user): bool
     {
@@ -51,8 +51,8 @@ final class SubmissionPolicy
     }
 
     /**
-     * An account still awaiting operator verification may keep drafts but
-     * cannot submit them (SRS BR-05).
+     * an account still awaiting operator verification may keep drafts but
+     * cannot submit them (srs br-05).
      */
     public function submit(User $user, Submission $submission): bool
     {
@@ -68,7 +68,7 @@ final class SubmissionPolicy
     }
 
     /**
-     * Operators (and validators, who may also verify) work the queue.
+     * operators (and validators, who may also verify) work the queue.
      */
     public function verify(User $user, Submission $submission): bool
     {
@@ -77,8 +77,8 @@ final class SubmissionPolicy
     }
 
     /**
-     * Only the official holding the office a request was routed to signs it,
-     * and only while it is waiting for signature (SRS F-08.3).
+     * only the official holding the office a request was routed to signs it,
+     * and only while it is waiting for signature (srs f-08.3).
      */
     public function validate(User $user, Submission $submission): bool
     {

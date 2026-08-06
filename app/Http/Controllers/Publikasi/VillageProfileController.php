@@ -13,11 +13,11 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Editing of the village's front-page copy by Staff Publikasi (SRS F-01.1).
+ * editing of the village's front-page copy by staff publikasi (srs f-01.1).
  *
- * These are the narrative texts a citizen reads on the public portal — the
+ * these are the narrative texts a citizen reads on the public portal — the
  * welcome greeting, history, vision & mission, demographics — plus the office
- * contact details. Edits are merged into the existing settings so unrelated
+ * contact details. edits are merged into the existing settings so unrelated
  * keys (map coordinates, letter-number pattern, social links) are never lost.
  */
 class VillageProfileController extends Controller
@@ -63,7 +63,7 @@ class VillageProfileController extends Controller
             'identity.service_hours.*.hours' => ['required', 'string', 'max:120'],
         ]);
 
-        // Merge over the current values so keys not shown on this form survive.
+        // merge over the current values so keys not shown on this form survive.
         Setting::set('village_profile', [
             ...Setting::get('village_profile'),
             'head_greeting' => $data['profile']['head_greeting'] ?? '',
@@ -81,8 +81,8 @@ class VillageProfileController extends Controller
             'service_hours' => array_values($data['identity']['service_hours'] ?? []),
         ]);
 
-        $this->audit->log('settings.update', description: 'Profil dan identitas desa diperbarui oleh Staff Publikasi.');
-        $this->toast('Profil desa diperbarui.');
+        $this->audit->log('settings.update', description: 'Profil dan identitas kampung diperbarui oleh Staff Publikasi.');
+        $this->toast('Profil kampung diperbarui.');
 
         return back();
     }

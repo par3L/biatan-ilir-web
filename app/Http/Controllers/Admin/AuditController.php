@@ -11,7 +11,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Read-only view of the audit trail (SRS NF-18).
+ * read-only view of the audit trail (srs nf-18).
  */
 class AuditController extends Controller
 {

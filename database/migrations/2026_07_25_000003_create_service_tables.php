@@ -7,11 +7,11 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Service catalogue (SRS §5.1 — letter_types, form_fields, document_requirements).
+ * service catalogue (srs §5.1 — letter_types, form_fields, document_requirements).
  *
- * A new letter type is added by inserting rows here: its form fields, its
+ * a new letter type is added by inserting rows here: its form fields, its
  * required attachments and its body template are all data, so no redeploy is
- * needed (SRS F-04.2, NF-21).
+ * needed (srs f-04.2, nf-21).
  */
 return new class extends Migration
 {
@@ -29,13 +29,13 @@ return new class extends Migration
             $table->unsignedInteger('fee')->default(0)->comment('0 berarti Gratis');
             $table->string('responsible_unit')->nullable();
 
-            // Which signing office this letter is routed to (App\Enums\OfficialPosition).
-            // Verification staff forward here; only officials of this office sign.
+            // which signing office this letter is routed to (App\Enums\OfficialPosition).
+            // verification staff forward here; only officials of this office sign.
             $table->string('signer_position', 30)->default('kepala_desa');
 
             $table->string('icon', 40)->default('file-text');
 
-            // Body of the letter. `{placeholder}` tokens are replaced with form
+            // body of the letter. `{placeholder}` tokens are replaced with form
             // answers and applicant data when the letter is issued.
             $table->text('body_template');
 

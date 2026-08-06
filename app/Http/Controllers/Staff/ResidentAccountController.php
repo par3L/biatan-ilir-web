@@ -16,10 +16,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Identity verification of citizen registrations (SRS F-03.3).
+ * identity verification of citizen registrations (srs f-03.3).
  *
- * The operator matches the registrant against the population register before
- * the account may submit anything (BR-05).
+ * the operator matches the registrant against the population register before
+ * the account may submit anything (br-05).
  */
 class ResidentAccountController extends Controller
 {
@@ -29,7 +29,7 @@ class ResidentAccountController extends Controller
     {
         $status = $request->string('status')->toString() ?: AccountStatus::PendingVerification->value;
 
-        // Both plain citizens and Ketua RT are listed: appointing an RT leader,
+        // both plain citizens and ketua rt are listed: appointing an rt leader,
         // and dismissing one, both happen from this screen.
         $accounts = User::query()
             ->with('resident:id,name,hamlet,rt')
@@ -51,14 +51,14 @@ class ResidentAccountController extends Controller
                 'tone' => $user->account_status->tone(),
                 'linked' => $user->resident_id !== null,
                 'resident' => $user->resident?->name,
-                // The RT area a leader would oversee, derived from their own
-                // register entry. Null means they cannot yet lead an RT.
+                // the rt area a leader would oversee, derived from their own
+                // register entry. null means they cannot yet lead an rt.
                 'rt_area' => $user->resident === null
                     ? null
                     : trim("{$user->resident->rt} {$user->resident->hamlet}"),
                 'has_id_card' => $user->id_card_path !== null,
                 'registered' => $user->created_at?->translatedFormat('d F Y'),
-                // Shown so the operator can see whether the NIK exists in the
+                // shown so the operator can see whether the nik exists in the
                 // register before approving.
                 'matches_register' => $user->nik !== null
                     && Resident::query()->nik($user->nik)->exists(),
@@ -75,7 +75,7 @@ class ResidentAccountController extends Controller
     }
 
     /**
-     * Approve, linking the account to its register entry.
+     * approve, linking the account to its register entry.
      */
     public function verify(Request $request, User $user): RedirectResponse
     {
@@ -85,7 +85,7 @@ class ResidentAccountController extends Controller
 
         if ($resident === null) {
             return back()->withErrors([
-                'account' => 'NIK pendaftar tidak ditemukan pada data kependudukan desa. Tambahkan data warga terlebih dahulu, atau tolak pendaftaran dengan alasan.',
+                'account' => 'NIK pendaftar tidak ditemukan pada data kependudukan kampung. Tambahkan data warga terlebih dahulu, atau tolak pendaftaran dengan alasan.',
             ]);
         }
 
@@ -138,9 +138,9 @@ class ResidentAccountController extends Controller
     }
 
     /**
-     * Appoint a citizen as Ketua RT, or dismiss one back to a plain citizen
-     * (SRS §3.1). The RT scope is derived from the account's own register entry,
-     * so an unlinked account — or one whose resident has no RT — cannot lead.
+     * appoint a citizen as ketua rt, or dismiss one back to a plain citizen
+     * (srs §3.1). the rt scope is derived from the account's own register entry,
+     * so an unlinked account — or one whose resident has no rt — cannot lead.
      */
     public function toggleRtRole(Request $request, User $user): RedirectResponse
     {
@@ -154,7 +154,7 @@ class ResidentAccountController extends Controller
         $user->loadMissing('resident');
 
         if ($user->role === Role::Citizen) {
-            // An RT leader holds elevated read access to their RT's residents,
+            // an rt leader holds elevated read access to their rt's residents,
             // so only a verified (active) account may be appointed.
             if (! $user->isActive()) {
                 return back()->withErrors([
@@ -195,7 +195,7 @@ class ResidentAccountController extends Controller
     }
 
     /**
-     * Staff accounts are managed by the administrator, not from this screen.
+     * staff accounts are managed by the administrator, not from this screen.
      */
     private function ensureCitizenAccount(User $user): void
     {

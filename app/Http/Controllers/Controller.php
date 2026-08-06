@@ -10,10 +10,10 @@ abstract class Controller
     use AuthorizesRequests;
 
     /**
-     * Flash a toast for the next Inertia response.
+     * flash a toast for the next inertia response.
      *
-     * Status changes are announced to assistive technology through an
-     * `aria-live` region on the client (SRS NF-14).
+     * status changes are announced to assistive technology through an
+     * `aria-live` region on the client (srs nf-14).
      */
     protected function toast(string $message, string $type = 'success'): void
     {

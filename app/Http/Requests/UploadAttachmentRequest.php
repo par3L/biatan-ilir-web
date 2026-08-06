@@ -10,12 +10,12 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 
 /**
- * Validates an uploaded supporting document (SRS F-05.1, F-05.7).
+ * validates an uploaded supporting document (srs f-05.1, f-05.7).
  */
 class UploadAttachmentRequest extends FormRequest
 {
     /**
-     * Maximum size per file, in kilobytes.
+     * maximum size per file, in kilobytes.
      */
     public const MAX_KB = 5120;
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Service dashboard shell.
+ * service dashboard shell.
  *
- * The sidebar is built from the signed-in role, so an operator never sees a
- * link they would be refused at. The server still authorises every request —
+ * the sidebar is built from the signed-in role, so an operator never sees a
+ * link they would be refused at. the server still authorises every request —
  * hiding a link is a courtesy, not a control.
  */
 import { Link, router, usePage } from '@inertiajs/vue3';
@@ -43,21 +43,21 @@ type MenuItem = {
 };
 
 type MenuGroup = {
-    /** Section heading; omitted for the top (unlabelled) group. */
+    /** section heading; omitted for the top (unlabelled) group. */
     label?: string;
     items: MenuItem[];
 };
 
 const page = usePage();
 
-// Identity and permissions come from the session store, which derives them from
+// identity and permissions come from the session store, which derives them from
 // the server-shared props; the drawers are local interface state.
 const session = useSessionStore();
 const ui = useUiStore();
 
 const url = computed(() => page.url);
 
-// Close any open drawer when the user navigates to another page.
+// close any open drawer when the user navigates to another page.
 watch(url, () => ui.closeAll());
 
 const menu = computed<MenuGroup[]>(() => {
@@ -175,7 +175,7 @@ const menu = computed<MenuGroup[]>(() => {
         },
     ];
 
-    // Drop hidden items, then any group left empty.
+    // drop hidden items, then any group left empty.
     return groups
         .map((group) => ({
             ...group,
@@ -227,11 +227,11 @@ function logout(): void {
                     <span
                         class="block font-heading text-body-sm font-bold text-ink-900"
                     >
-                        SID Desa
+                        SID Kampung
                         {{ session.village?.village_name ?? 'Biatan Ilir' }}
                     </span>
                     <span class="block text-xs text-ink-500"
-                        >Sistem Informasi Desa</span
+                        >Sistem Informasi Kampung</span
                     >
                 </span>
             </Link>

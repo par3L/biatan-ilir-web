@@ -31,7 +31,7 @@ defineProps<{
                     v-if="link.url"
                     :href="link.url"
                     preserve-scroll
-                    class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-body-sm font-medium transition-colors duration-150"
+                    class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border px-3 text-body-sm font-medium transition-colors duration-150 sm:h-9 sm:min-w-9"
                     :class="
                         link.active
                             ? 'border-brand-600 bg-brand-600 text-paper'
@@ -44,7 +44,7 @@ defineProps<{
                 </Link>
                 <span
                     v-else
-                    class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-line-200 px-3 text-body-sm text-ink-400"
+                    class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-line-200 px-3 text-body-sm text-ink-400 sm:h-9 sm:min-w-9"
                     v-html="link.label"
                 />
             </li>

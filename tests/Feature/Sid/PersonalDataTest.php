@@ -10,16 +10,16 @@ use App\Support\PersonalData;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Confidential-data handling (SRS NF-09, F-06.10, BR-05).
+ * confidential-data handling (srs nf-09, f-06.10, br-05).
  */
 it('stores the NIK encrypted but keeps it searchable through the blind index', function (): void {
     $resident = Resident::factory()->create(['nik' => '6405010203040001']);
 
-    // The raw column is ciphertext, not the number.
+    // the raw column is ciphertext, not the number.
     $raw = DB::table('residents')->where('id', $resident->id)->value('nik');
     expect($raw)->not->toContain('6405010203040001');
 
-    // Exact-match lookup still works, ignoring formatting.
+    // exact-match lookup still works, ignoring formatting.
     expect(Resident::query()->nik('6405 0102 0304 0001')->value('id'))->toBe($resident->id)
         ->and($resident->fresh()->nik)->toBe('6405010203040001');
 });
@@ -67,10 +67,10 @@ it('streams an attachment only to its owner or staff', function (): void {
         'size' => 1024,
     ]);
 
-    // Another citizen must not read someone else's identity document.
+    // another citizen must not read someone else's identity document.
     $this->actingAs($intruder)->get("/attachments/{$attachment->id}")->assertForbidden();
 
-    // The owner and staff are authorised (404 here only because the demo file
+    // the owner and staff are authorised (404 here only because the demo file
     // does not exist on disk — the policy check has already passed).
     $this->actingAs($owner)->get("/attachments/{$attachment->id}")->assertNotFound();
     $this->actingAs($operator)->get("/attachments/{$attachment->id}")->assertNotFound();

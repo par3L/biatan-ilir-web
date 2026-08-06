@@ -12,7 +12,7 @@ use Inertia\Middleware;
 class HandleInertiaRequests extends Middleware
 {
     /**
-     * The root template that's loaded on the first page visit.
+     * the root template that's loaded on the first page visit.
      *
      * @see https://inertiajs.com/server-side-setup#root-template
      *
@@ -21,7 +21,7 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
-     * Determines the current asset version.
+     * determines the current asset version.
      *
      * @see https://inertiajs.com/asset-versioning
      */
@@ -31,7 +31,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Define the props that are shared by default.
+     * define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data
      *
@@ -48,8 +48,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user,
                 'permissions' => $this->permissions($user),
             ],
-            // Office identity drives the header, footer and letterhead, and is
-            // cached so public pages stay within the LCP budget (NF-01).
+            // office identity drives the header, footer and letterhead, and is
+            // cached so public pages stay within the lcp budget (nf-01).
             'village' => fn (): array => Setting::get('village_identity'),
             'queue' => fn (): array => $this->queueCounts($user),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
@@ -57,8 +57,8 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * A compact permission summary so the client can hide actions the server
-     * would refuse anyway. The server remains the authority.
+     * a compact permission summary so the client can hide actions the server
+     * would refuse anyway. the server remains the authority.
      *
      * @return array<string, bool|string>|null
      */
@@ -85,7 +85,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Outstanding work counts for the dashboard sidebar badges. Each staff role
+     * outstanding work counts for the dashboard sidebar badges. each staff role
      * only receives the counts relevant to it — an official sees the queue for
      * the office they hold, not every pending signature.
      *

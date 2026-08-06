@@ -24,7 +24,7 @@ class ResidentFactory extends Factory
 
         return [
             'family_id' => Family::factory(),
-            'nik' => fake()->unique()->numerify('6405##########'),
+            'nik' => fake()->unique()->numerify('6405############'),
             'name' => fake()->name($gender === 'L' ? 'male' : 'female'),
             'birth_place' => fake()->randomElement(['Biatan Ilir', 'Tanjung Redeb', 'Talisayan', 'Biatan Lempake']),
             'birth_date' => fake()->dateTimeBetween('-70 years', '-17 years'),

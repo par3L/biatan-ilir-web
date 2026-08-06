@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -28,6 +29,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $username
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property Role $role
@@ -50,7 +52,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property Carbon|null $updated_at
  * @property-read Resident|null $resident
  */
-#[Fillable(['name', 'email', 'password', 'nik', 'phone', 'role', 'account_status', 'position', 'official_position', 'resident_id', 'id_card_path'])]
+#[Fillable(['name', 'email', 'username', 'password', 'nik', 'phone', 'role', 'account_status', 'position', 'official_position', 'resident_id', 'id_card_path'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'nik', 'nik_hash'])]
 class User extends Authenticatable implements PasskeyUser, WithBlindIndex
 {
@@ -66,7 +68,7 @@ class User extends Authenticatable implements PasskeyUser, WithBlindIndex
     }
 
     /**
-     * Get the attributes that should be cast.
+     * get the attributes that should be cast.
      *
      * @return array<string, string>
      */
@@ -111,8 +113,8 @@ class User extends Authenticatable implements PasskeyUser, WithBlindIndex
     }
 
     /**
-     * Whether this user may sign letters routed to the given office — an
-     * official holding that exact position (SRS F-08.3).
+     * whether this user may sign letters routed to the given office — an
+     * official holding that exact position (srs f-08.3).
      */
     public function signsFor(OfficialPosition $position): bool
     {
@@ -120,7 +122,7 @@ class User extends Authenticatable implements PasskeyUser, WithBlindIndex
     }
 
     /**
-     * An unverified account may keep drafts but cannot submit them (BR-05).
+     * an unverified account may keep drafts but cannot submit them (br-05).
      */
     public function isActive(): bool
     {
@@ -128,7 +130,7 @@ class User extends Authenticatable implements PasskeyUser, WithBlindIndex
     }
 
     /**
-     * Printed beneath the signature block on an issued letter.
+     * printed beneath the signature block on an issued letter.
      */
     public function positionLabel(): string
     {
@@ -146,5 +148,36 @@ class User extends Authenticatable implements PasskeyUser, WithBlindIndex
     public function scopeNik(Builder $query, string $nik): void
     {
         $query->where('nik_hash', PersonalData::index($nik));
+    }
+
+    /**
+     * the shape a username must take.
+     *
+     * it has to start with a letter, which is what keeps it from ever colliding
+     * with a nik: a nik is sixteen digits, so no valid username can be mistaken
+     * for one. that is what lets the sign-in form accept either identifier in a
+     * single field without guessing (see {@see self::looksLikeNik()}).
+     *
+     * kept here rather than inline in a form request so the rule the
+     * administrator is validated against and the rule the login resolver relies
+     * on can never drift apart.
+     */
+    public const USERNAME_REGEX = '/^[a-z][a-z0-9._-]{2,31}$/';
+
+    /**
+     * whether an identifier typed into the sign-in form is a nik rather than a
+     * username. sixteen digits is the fixed, legally defined nik length.
+     */
+    public static function looksLikeNik(string $identifier): bool
+    {
+        return preg_match('/^\d{16}$/', $identifier) === 1;
+    }
+
+    /**
+     * @param  Builder<$this>  $query
+     */
+    public function scopeUsername(Builder $query, string $username): void
+    {
+        $query->where('username', Str::lower(trim($username)));
     }
 }

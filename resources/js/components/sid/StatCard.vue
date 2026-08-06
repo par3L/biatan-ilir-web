@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * Statistic card: label, value, delta, and — crucially — the source and the
+ * statistic card: label, value, delta, and — crucially — the source and the
  * date it was last updated.
  *
- * That last line is the single highest-value trust element on the site; the
+ * that last line is the single highest-value trust element on the site; the
  * component requires it rather than treating it as optional (design system §4,
- * SRS BR-02).
+ * srs br-02).
  */
 import type { Statistic } from '@/types/sid';
 

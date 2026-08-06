@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Key/value store for village profile copy, office contact and office hours —
+ * key/value store for village profile copy, office contact and office hours —
  * the parts of the portal an operator edits without touching code.
  *
  * @property string $key

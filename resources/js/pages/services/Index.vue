@@ -13,7 +13,7 @@ defineProps<{ services: Service[] }>();
 
     <PageHeading
         title="Katalog layanan surat"
-        description="Semua layanan surat yang dapat diajukan warga Desa Biatan Ilir. Setiap layanan menampilkan persyaratan, perkiraan waktu, dan biaya."
+        description="Semua layanan surat yang dapat diajukan warga Kampung Biatan Ilir. Setiap layanan menampilkan persyaratan, perkiraan waktu, dan biaya."
         :breadcrumbs="[{ label: 'Layanan Surat' }]"
     />
 
@@ -63,7 +63,7 @@ defineProps<{ services: Service[] }>();
                 class="shrink-0 text-brand-600"
                 aria-hidden="true"
             />
-            Belum menemukan layanan yang Anda butuhkan? Hubungi kantor desa
+            Belum menemukan layanan yang Anda butuhkan? Hubungi kantor kampung
             melalui halaman
             <a
                 href="/structure#kontak"

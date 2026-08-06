@@ -7,15 +7,15 @@ namespace App\Enums;
 use App\Services\SubmissionWorkflow;
 
 /**
- * The request state machine (SRS §3.3).
+ * the request state machine (srs §3.3).
  *
- *   DRAFT ──submit──▶ SUBMITTED ──review──▶ VERIFYING DOCUMENTS
- *                                            ├─ incomplete ─▶ NEEDS REVISION ─┐
- *                                            └─ complete ───▶ AWAITING VALIDATION │
- *   AWAITING VALIDATION ─ approve ─▶ ISSUED ─▶ ARCHIVED                          │
- *                        └─ reject ──▶ REJECTED                 SUBMITTED ◀──────┘
+ *   draft ──submit──▶ submitted ──review──▶ verifying documents
+ *                                            ├─ incomplete ─▶ needs revision ─┐
+ *                                            └─ complete ───▶ awaiting validation │
+ *   awaiting validation ─ approve ─▶ issued ─▶ archived                          │
+ *                        └─ reject ──▶ rejected                 submitted ◀──────┘
  *
- * Transitions are enforced centrally by {@see SubmissionWorkflow}
+ * transitions are enforced centrally by {@see SubmissionWorkflow}
  * so no controller can move a request into a state the workflow does not allow.
  */
 enum SubmissionStatus: string
@@ -46,26 +46,26 @@ enum SubmissionStatus: string
     }
 
     /**
-     * Plain-language explanation of what happens next, shown to the citizen.
+     * plain-language explanation of what happens next, shown to the citizen.
      */
     public function description(): string
     {
         return match ($this) {
             self::Draft => 'Belum dikirim. Lengkapi lalu kirim agar diproses.',
-            self::Submitted => 'Sudah masuk ke kantor desa dan menunggu diperiksa operator.',
+            self::Submitted => 'Sudah masuk ke kantor kampung dan menunggu diperiksa operator.',
             self::VerifyingDocuments => 'Operator sedang memeriksa kelengkapan berkas Anda.',
             self::NeedsRevision => 'Ada berkas yang perlu Anda unggah ulang. Lihat catatan di bawah.',
-            self::AwaitingValidation => 'Berkas lengkap. Menunggu tanda tangan pejabat desa.',
+            self::AwaitingValidation => 'Berkas lengkap. Menunggu tanda tangan pejabat kampung.',
             self::Issued => 'Surat sudah terbit dan dapat Anda unduh.',
             self::Rejected => 'Pengajuan ditolak. Alasannya tertulis di bawah.',
             self::Cancelled => 'Pengajuan dibatalkan.',
-            self::Archived => 'Surat sudah diarsipkan oleh kantor desa.',
+            self::Archived => 'Surat sudah diarsipkan oleh kantor kampung.',
         };
     }
 
     /**
-     * Status chip tone. Every chip also carries an icon — status is never
-     * communicated by colour alone (design system §4, WCAG 1.4.1).
+     * status chip tone. every chip also carries an icon — status is never
+     * communicated by colour alone (design system §4, wcag 1.4.1).
      */
     public function tone(): string
     {
@@ -80,7 +80,7 @@ enum SubmissionStatus: string
     }
 
     /**
-     * Lucide icon name paired with the chip.
+     * lucide icon name paired with the chip.
      */
     public function icon(): string
     {
@@ -96,7 +96,7 @@ enum SubmissionStatus: string
     }
 
     /**
-     * States the request may legally move to next.
+     * states the request may legally move to next.
      *
      * @return list<self>
      */
@@ -119,7 +119,7 @@ enum SubmissionStatus: string
     }
 
     /**
-     * Terminal states no longer move on their own.
+     * terminal states no longer move on their own.
      */
     public function isFinal(): bool
     {
@@ -127,8 +127,8 @@ enum SubmissionStatus: string
     }
 
     /**
-     * While a request is being processed the citizen may no longer edit the
-     * form or swap attachments (SRS F-05.4).
+     * while a request is being processed the citizen may no longer edit the
+     * form or swap attachments (srs f-05.4).
      */
     public function isLocked(): bool
     {
@@ -136,7 +136,7 @@ enum SubmissionStatus: string
     }
 
     /**
-     * Statuses that occupy the operator work queue (SRS F-08.1).
+     * statuses that occupy the operator work queue (srs f-08.1).
      *
      * @return list<self>
      */
@@ -154,7 +154,7 @@ enum SubmissionStatus: string
     }
 
     /**
-     * Every status as a plain array, for building filter dropdowns.
+     * every status as a plain array, for building filter dropdowns.
      *
      * @return list<array{value: string, label: string, tone: string, icon: string}>
      */

@@ -21,11 +21,11 @@ class CreateNewUser implements CreatesNewUsers
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
-     * Validate and create a newly registered citizen account (SRS F-03.1).
+     * validate and create a newly registered citizen account (srs f-03.1).
      *
-     * The account is created in `pending_verification`: it may hold drafts but
+     * the account is created in `pending_verification`: it may hold drafts but
      * cannot submit anything until an operator has matched the registrant
-     * against the population register (F-03.3, BR-05).
+     * against the population register (f-03.3, br-05).
      *
      * @param  array<string, mixed>  $input
      */
@@ -46,7 +46,7 @@ class CreateNewUser implements CreatesNewUsers
 
         $nik = (string) $input['nik'];
 
-        // Identity documents are never web-accessible: the private disk sits
+        // identity documents are never web-accessible: the private disk sits
         // outside the document root and is only served through an authorised
         // controller.
         $idCard = ($input['id_card'] ?? null) instanceof UploadedFile
@@ -62,7 +62,7 @@ class CreateNewUser implements CreatesNewUsers
             'role' => Role::Citizen,
             'account_status' => AccountStatus::PendingVerification,
             'id_card_path' => $idCard === false ? null : $idCard,
-            // Link to the register when the NIK is already known, so the
+            // link to the register when the nik is already known, so the
             // operator only has to confirm rather than search.
             'resident_id' => Resident::query()->nik($nik)->value('id'),
         ]);

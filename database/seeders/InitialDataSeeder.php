@@ -12,31 +12,31 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Production initial data — the baseline a real deployment needs on first
+ * production initial data — the baseline a real deployment needs on first
  * install, and nothing more:
  *
  *   - village identity, profile copy and location  (VillageSettingsSeeder)
  *   - the leadership structure                      (VillageOfficialSeeder)
  *   - published statistics                          (VillageStatisticSeeder)
  *   - the letter service catalogue                  (LetterTypeSeeder)
- *   - a single Super Admin account to log in with
+ *   - a single super admin account to log in with
  *
- * It deliberately EXCLUDES all demonstration data — no sample citizens, no
- * population-register rows, no editorial content, no submissions. Those belong
- * to {@see DatabaseSeeder}, which is for local development only. The office adds
+ * it deliberately excludes all demonstration data — no sample citizens, no
+ * population-register rows, no editorial content, no submissions. those belong
+ * to {@see DatabaseSeeder}, which is for local development only. the office adds
  * its own residents (via the register screens), news and products (via the
- * Publikasi CMS), and staff accounts (via user administration) after install.
+ * publikasi cms), and staff accounts (via user administration) after install.
  *
- * Run:  php artisan db:seed --class=InitialDataSeeder
- * Idempotent — safe to re-run; existing rows are updated, not duplicated, and an
+ * run:  php artisan db:seed --class=InitialDataSeeder
+ * idempotent — safe to re-run; existing rows are updated, not duplicated, and an
  * existing admin is left untouched.
  */
 class InitialDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // Reference data. Each of these is already idempotent
-        // (updateOrCreate / Setting::set), so re-running only refreshes values.
+        // reference data. each of these is already idempotent
+        // (updateorcreate / Setting::set), so re-running only refreshes values.
         $this->call([
             VillageSettingsSeeder::class,
             VillageOfficialSeeder::class,
@@ -48,8 +48,8 @@ class InitialDataSeeder extends Seeder
     }
 
     /**
-     * Create the first Super Admin so the office can log in and configure the
-     * rest. Credentials come from the environment; when no password is set a
+     * create the first super admin so the office can log in and configure the
+     * rest. credentials come from the environment; when no password is set a
      * strong one is generated and printed once — never a hard-coded default.
      */
     private function createInitialAdmin(): void
@@ -63,7 +63,7 @@ class InitialDataSeeder extends Seeder
             return;
         }
 
-        // A configured password supports automated installs; otherwise a strong
+        // a configured password supports automated installs; otherwise a strong
         // random one is generated and shown once below.
         $configured = config('install.admin.password');
         $generated = $configured === null || $configured === '';

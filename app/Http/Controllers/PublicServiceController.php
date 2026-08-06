@@ -9,9 +9,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The public service catalogue (SRS F-04.1).
+ * the public service catalogue (srs f-04.1).
  *
- * Every service states its requirements, processing time, cost — "Gratis" in
+ * every service states its requirements, processing time, cost — "gratis" in
  * so many words when nothing is charged — and the office responsible.
  */
 class PublicServiceController extends Controller

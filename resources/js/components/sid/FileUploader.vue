@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Single-requirement uploader with client-side image compression.
+ * single-requirement uploader with client-side image compression.
  *
- * Photos of documents from a phone camera are often several megabytes; on a
+ * photos of documents from a phone camera are often several megabytes; on a
  * slow rural connection that is painful and wasteful, so images are downscaled
- * and re-encoded before upload (SRS F-05.2, NF-23). PDFs are sent as-is.
+ * and re-encoded before upload (srs f-05.2, nf-23). PDFs are sent as-is.
  */
 import { router } from '@inertiajs/vue3';
 import { FileText, Trash2, TriangleAlert, Upload } from '@lucide/vue';
@@ -91,7 +91,7 @@ function remove(): void {
     });
 }
 
-/** Downscale and re-encode an image to keep uploads within the quota. */
+/** downscale and re-encode an image to keep uploads within the quota. */
 function compress(file: File): Promise<Blob> {
     return new Promise((resolve, reject) => {
         const image = new Image();
@@ -193,7 +193,7 @@ function compress(file: File): Promise<Blob> {
             <button
                 v-if="!locked"
                 type="button"
-                class="inline-flex size-9 items-center justify-center rounded-md text-ink-500 hover:bg-state-reject-bg hover:text-state-reject-fg"
+                class="inline-flex size-11 items-center justify-center rounded-md text-ink-500 hover:bg-state-reject-bg hover:text-state-reject-fg sm:size-9"
                 @click="remove"
             >
                 <span class="sr-only">Hapus berkas</span>
@@ -218,7 +218,7 @@ function compress(file: File): Promise<Blob> {
         <!-- Upload control -->
         <div v-if="!locked" class="mt-3">
             <label
-                class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-line-300 px-4 text-body-sm font-semibold text-brand-700 transition-colors duration-150 hover:bg-brand-50"
+                class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md border border-line-300 px-4 text-body-sm font-semibold text-brand-700 transition-colors duration-150 hover:bg-brand-50 sm:h-10"
                 :class="{ 'pointer-events-none opacity-60': processing }"
             >
                 <Upload :size="16" :stroke-width="1.5" aria-hidden="true" />

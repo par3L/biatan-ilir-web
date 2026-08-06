@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Public portal content (SRS §5.1 — contents, village_officials, statistics,
+ * public portal content (srs §5.1 — contents, village_officials, statistics,
  * settings and the public message inbox).
  */
 return new class extends Migration
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('image')->nullable();
             $table->json('gallery')->nullable();
 
-            // Type-specific fields: pelaku usaha and kontak for a product,
+            // type-specific fields: pelaku usaha and kontak for a product,
             // koordinat, fasilitas and jam operasional for a destination.
             $table->json('meta')->nullable();
 
@@ -45,7 +45,7 @@ return new class extends Migration
             $table->text('main_duties')->nullable();
             $table->string('term', 40)->nullable();
 
-            // Official service contact only — never a personal number (BR-03).
+            // official service contact only — never a personal number (br-03).
             $table->string('office_contact', 60)->nullable();
             $table->string('office_email')->nullable();
             $table->boolean('active')->default(true);
@@ -53,8 +53,8 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Every published statistic carries its source and last-updated date —
-        // no number ships without them (design system §4, SRS BR-02).
+        // every published statistic carries its source and last-updated date —
+        // no number ships without them (design system §4, srs br-02).
         Schema::create('village_statistics', function (Blueprint $table): void {
             $table->id();
             $table->string('label');

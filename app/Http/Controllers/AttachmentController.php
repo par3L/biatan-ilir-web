@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Upload, preview and removal of supporting documents (SRS M-05).
+ * upload, preview and removal of supporting documents (srs m-05).
  *
- * Files are written to the private disk (`storage/app/private`), which is
- * outside the web root. There is no public URL to a KTP scan: every read is
+ * files are written to the private disk (`storage/app/private`), which is
+ * outside the web root. there is no public url to a ktp scan: every read is
  * streamed through {@see self::show()} after a policy check, and the response
  * is marked no-store so it does not linger in a shared browser cache.
  */
@@ -40,7 +40,7 @@ class AttachmentController extends Controller
             return back()->withErrors(['file' => 'Berkas gagal disimpan. Coba unggah kembali.']);
         }
 
-        // Replacing a requirement removes the previous file, so an old rejected
+        // replacing a requirement removes the previous file, so an old rejected
         // scan is not left behind on disk.
         $submission->attachments()
             ->where('requirement_id', $requirementId)
@@ -65,7 +65,7 @@ class AttachmentController extends Controller
     }
 
     /**
-     * Stream a document to someone entitled to see it.
+     * stream a document to someone entitled to see it.
      */
     public function show(Attachment $attachment): StreamedResponse
     {
@@ -81,7 +81,7 @@ class AttachmentController extends Controller
         return Storage::disk($attachment->disk)->response($attachment->path, $attachment->original_name, [
             'Content-Type' => $attachment->mime_type,
             'Cache-Control' => 'no-store, private',
-            // Never let a browser render an upload as an inline document in our
+            // never let a browser render an upload as an inline document in our
             // own origin unless we are certain of the type.
             'X-Content-Type-Options' => 'nosniff',
         ]);
@@ -100,7 +100,7 @@ class AttachmentController extends Controller
     }
 
     /**
-     * Mark an attachment as acceptable or in need of replacement (F-05.6).
+     * mark an attachment as acceptable or in need of replacement (f-05.6).
      */
     public function mark(Attachment $attachment, AttachmentStatus $status, ?string $note = null): void
     {

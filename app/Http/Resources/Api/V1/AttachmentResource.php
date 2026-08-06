@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Metadata for an uploaded document. The file itself is never inlined — it is
- * streamed through a separate, policy-checked download endpoint (SRS M-05).
+ * metadata for an uploaded document. the file itself is never inlined — it is
+ * streamed through a separate, policy-checked download endpoint (srs m-05).
  *
  * @mixin Attachment
  */

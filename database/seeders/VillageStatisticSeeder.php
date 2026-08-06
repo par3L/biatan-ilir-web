@@ -9,9 +9,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 /**
- * Statistics for the profile page (SRS F-01.5, BR-02).
+ * statistics for the profile page (srs f-01.5, br-02).
  *
- * Every figure carries its source and the date it was last updated. The sample
+ * every figure carries its source and the date it was last updated. the sample
  * rows below are development placeholders and say so in `source` — publishing a
  * number that looks official but is not is worse than publishing nothing.
  */
@@ -19,7 +19,7 @@ class VillageStatisticSeeder extends Seeder
 {
     public function run(): void
     {
-        $source = 'Data contoh pengembangan sistem — belum diverifikasi kantor desa';
+        $source = 'Data contoh pengembangan sistem — belum diverifikasi kantor kampung';
         $date = Carbon::create(2026, 7, 1);
 
         $statistics = [

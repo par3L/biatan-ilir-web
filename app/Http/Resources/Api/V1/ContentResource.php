@@ -9,9 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Editorial content: news, local products, destinations (SRS F-01.3, F-01.4).
+ * editorial content: news, local products, destinations (srs f-01.3, f-01.4).
  *
- * The heavy `body`/`gallery` fields only travel on the detail endpoint; the
+ * the heavy `body`/`gallery` fields only travel on the detail endpoint; the
  * listing keeps to the summary so a feed stays light.
  *
  * @mixin Content
@@ -34,7 +34,7 @@ class ContentResource extends JsonResource
             'published_label' => $this->published_at?->translatedFormat('d F Y'),
         ];
 
-        // Body, gallery and meta only travel on the single-item detail
+        // body, gallery and meta only travel on the single-item detail
         // endpoint, keeping the listing feed lightweight.
         if ($request->routeIs('api.v1.content.show')) {
             $data['body'] = $this->body;

@@ -1,6 +1,6 @@
-# API Desa Biatan Ilir
+# API Kampung Biatan Ilir
 
-API JSON resmi untuk portal desa dan layanan surat warga Desa Biatan Ilir
+API JSON resmi untuk portal kampung dan layanan surat warga Kampung Biatan Ilir
 (Kec. Biatan, Kab. Berau, Kalimantan Timur).
 
 API ini **melengkapi** aplikasi web (SPA berbasis Inertia + Vue), bukan
@@ -21,7 +21,7 @@ Dua audiens, sesuai SRS §6.4:
 
 | Cakupan | Autentikasi | Contoh |
 | --- | --- | --- |
-| **Publik** | Tidak | katalog layanan, berita/produk/wisata, statistik, perangkat desa, profil desa, verifikasi surat |
+| **Publik** | Tidak | katalog layanan, berita/produk/wisata, statistik, perangkat kampung, profil kampung, verifikasi surat |
 | **Warga** | Token Bearer | pengajuan surat milik sendiri, unggah/unduh berkas |
 
 Akun sisi warga mencakup **Warga** dan **Ketua RT** (keduanya boleh memperoleh
@@ -75,6 +75,14 @@ Accept: application/json
 - `GET /api/v1/auth/me` — profil warga saat ini.
 - `DELETE /api/v1/auth/token` — cabut token yang sedang dipakai (logout satu perangkat).
 
+### Status akun
+
+Token hanya membuktikan bahwa ia pernah diterbitkan, bukan bahwa akunnya masih
+berlaku. Karena itu setiap permintaan terautentikasi juga memeriksa status akun:
+bila akun sudah dinonaktifkan atau ditolak, permintaan dijawab `403` **dan token
+tersebut langsung dicabut**. Klien sebaiknya menangani `403` dengan meminta warga
+masuk kembali.
+
 ---
 
 ## Endpoint
@@ -87,9 +95,9 @@ Accept: application/json
 | GET | `/v1/services/{slug}` | Detail layanan + persyaratan + skema formulir |
 | GET | `/v1/content/{type}` | Feed konten (`news`, `product`, `tourism`), berpaginasi |
 | GET | `/v1/content/{type}/{slug}` | Detail satu konten |
-| GET | `/v1/statistics` | Statistik desa (dengan sumber & tanggal) |
-| GET | `/v1/officials` | Struktur perangkat desa |
-| GET | `/v1/village` | Identitas, profil, dan lokasi desa |
+| GET | `/v1/statistics` | Statistik kampung (dengan sumber & tanggal) |
+| GET | `/v1/officials` | Struktur perangkat kampung |
+| GET | `/v1/village` | Identitas, profil, dan lokasi kampung |
 | GET | `/v1/verify/{token}` | Verifikasi keaslian surat dari token QR |
 
 ### Warga (perlu token)
@@ -97,7 +105,7 @@ Accept: application/json
 | Metode | Path | Keterangan |
 | --- | --- | --- |
 | GET | `/v1/submissions` | Riwayat pengajuan sendiri (saring status/periode) |
-| POST | `/v1/submissions/{slug}` | Buat draf untuk sebuah layanan |
+| POST | `/v1/submissions` | Buat draf (jenis surat pada kolom `letter_type`) |
 | GET | `/v1/submissions/{ticket_no}` | Detail pengajuan |
 | PATCH | `/v1/submissions/{ticket_no}` | Perbarui isian draf |
 | DELETE | `/v1/submissions/{ticket_no}` | Hapus draf |
@@ -116,9 +124,9 @@ otorisasi, mesin keadaan `SubmissionWorkflow`, dan jejak audit dipakai bersama.
 
 1. **Pilih layanan** — `GET /v1/services/{slug}` untuk membaca `fields`
    (skema formulir) dan `requirements` (berkas wajib, lengkap dengan `id`-nya).
-2. **Buat draf** — `POST /v1/submissions/{slug}` dengan `purpose` dan `form_data`
-   (kunci `form_data` sesuai `fields[].key`). Mengembalikan pengajuan dengan
-   `ticket_no`.
+2. **Buat draf** — `POST /v1/submissions` dengan `letter_type` (slug layanan),
+   `purpose`, dan `form_data` (kunci `form_data` sesuai `fields[].key`).
+   Mengembalikan pengajuan dengan `ticket_no`.
 3. **Unggah berkas** — `POST /v1/submissions/{ticket_no}/attachments`
    (`multipart/form-data`: `file` + `requirement_id`) untuk tiap persyaratan.
    Cek `missing_requirements` pada detail pengajuan.

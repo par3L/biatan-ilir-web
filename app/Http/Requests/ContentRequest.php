@@ -10,14 +10,14 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Validates a piece of public content authored by Staff Publikasi
- * (SRS F-01.7). Used for both creation and editing.
+ * validates a piece of public content authored by staff publikasi
+ * (srs f-01.7). used for both creation and editing.
  */
 class ContentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // The /publikasi routes are already gated to publishing staff.
+        // the /publikasi routes are already gated to publishing staff.
         return true;
     }
 
@@ -32,8 +32,8 @@ class ContentRequest extends FormRequest
         return [
             'type' => ['required', Rule::enum(ContentType::class)],
             'title' => ['required', 'string', 'max:200'],
-            // Optional: derived from the title when left blank. Must stay unique
-            // because it is the public URL of the article.
+            // optional: derived from the title when left blank. must stay unique
+            // because it is the public url of the article.
             'slug' => ['nullable', 'string', 'max:220', Rule::unique('contents', 'slug')->ignore($ignoreId)],
             'summary' => ['required', 'string', 'max:500'],
             'body' => ['required', 'string'],
@@ -42,8 +42,8 @@ class ContentRequest extends FormRequest
             'published_at' => ['nullable', 'date'],
             'image' => ['nullable', 'image', 'max:4096'],
             'remove_image' => ['boolean'],
-            // Free-form key/value facts shown on product & tourism detail pages
-            // (producer, price, opening hours…). News rarely uses these.
+            // free-form key/value facts shown on product & tourism detail pages
+            // (producer, price, opening hours…). news rarely uses these.
             'meta' => ['array'],
             'meta.*.key' => ['required_with:meta.*.value', 'nullable', 'string', 'max:60'],
             'meta.*.value' => ['nullable', 'string', 'max:2000'],
@@ -66,8 +66,8 @@ class ContentRequest extends FormRequest
     }
 
     /**
-     * Collapse the key/value repeater into the stored `meta` map, dropping any
-     * blank rows. Returns null when nothing meaningful was entered.
+     * collapse the key/value repeater into the stored `meta` map, dropping any
+     * blank rows. returns null when nothing meaningful was entered.
      *
      * @return array<string, string>|null
      */

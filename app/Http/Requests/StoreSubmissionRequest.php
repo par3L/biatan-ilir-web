@@ -9,11 +9,13 @@ use App\Models\LetterType;
 use App\Models\Resident;
 use App\Models\Submission;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use InvalidArgumentException;
 
 /**
- * Validates a request form against its configured schema (SRS F-04.5).
+ * validates a request form against its configured schema (srs f-04.5).
  *
- * The client mirrors these rules for immediate feedback, but the server builds
+ * the client mirrors these rules for immediate feedback, but the server builds
  * them from the same `form_fields` rows that generated the form, so a tampered
  * payload cannot slip past.
  */
@@ -21,7 +23,7 @@ class StoreSubmissionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Route-level policies handle authorisation; see SubmissionController.
+        // route-level policies handle authorisation; see SubmissionController.
         return true;
     }
 
@@ -35,24 +37,44 @@ class StoreSubmissionRequest extends FormRequest
             'form_data' => ['array'],
         ];
 
-        foreach ($this->letterType()->fields as $field) {
-            $rules['form_data.'.$field->key] = $field->rules();
+        // the json api creates against the collection, so the service is named
+        // in the body. the web flow puts it in the url, and an update reads it
+        // from the submission itself — in those cases the field is absent.
+        if ($this->route('letterType') === null && $this->route('submission') === null) {
+            $rules['letter_type'] = [
+                'required',
+                'string',
+                Rule::exists('letter_types', 'slug')->where('active', true),
+            ];
+        }
+
+        $letterType = $this->resolveLetterType();
+
+        if ($letterType !== null) {
+            foreach ($letterType->fields as $field) {
+                $rules['form_data.'.$field->key] = $field->rules();
+            }
         }
 
         return $rules;
     }
 
     /**
-     * Field labels come from the schema, so error messages name the field the
+     * field labels come from the schema, so error messages name the field the
      * citizen actually sees rather than `form_data.business_name`.
      *
      * @return array<string, string>
      */
     public function attributes(): array
     {
-        $labels = ['purpose' => 'keperluan'];
+        $labels = ['purpose' => 'keperluan', 'letter_type' => 'jenis surat'];
+        $letterType = $this->resolveLetterType();
 
-        foreach ($this->letterType()->fields as $field) {
+        if ($letterType === null) {
+            return $labels;
+        }
+
+        foreach ($letterType->fields as $field) {
             $labels['form_data.'.$field->key] = mb_strtolower($field->label);
         }
 
@@ -71,7 +93,7 @@ class StoreSubmissionRequest extends FormRequest
     }
 
     /**
-     * Only answers to configured fields are kept — anything else in the payload
+     * only answers to configured fields are kept — anything else in the payload
      * is discarded rather than stored.
      *
      * @return array<string, mixed>
@@ -86,7 +108,31 @@ class StoreSubmissionRequest extends FormRequest
         return array_intersect_key($filled, array_flip($keys));
     }
 
+    /**
+     * the service this request is for. only call once validation has passed —
+     * {@see self::resolveLetterType()} is the nullable form used while the rules
+     * are still being built.
+     */
     public function letterType(): LetterType
+    {
+        $type = $this->resolveLetterType();
+
+        if ($type === null) {
+            // unreachable after validation: `letter_type` is required and must
+            // match an active service whenever it is not already in the route.
+            throw new InvalidArgumentException('Jenis surat tidak dapat ditentukan dari permintaan ini.');
+        }
+
+        return $type;
+    }
+
+    /**
+     * resolve the service from, in order: the route (web flow), the submission
+     * being edited, or the `letter_type` slug in the body (json api create).
+     * returns null when it cannot be determined, so validation can report it
+     * instead of the request failing with a 500.
+     */
+    public function resolveLetterType(): ?LetterType
     {
         $type = $this->route('letterType');
 
@@ -94,14 +140,27 @@ class StoreSubmissionRequest extends FormRequest
             return $type->loadMissing('fields');
         }
 
-        /** @var Submission $submission */
         $submission = $this->route('submission');
 
-        return $submission->letterType->loadMissing('fields');
+        if ($submission instanceof Submission) {
+            return $submission->letterType->loadMissing('fields');
+        }
+
+        $slug = $this->input('letter_type');
+
+        if (! is_string($slug) || $slug === '') {
+            return null;
+        }
+
+        return LetterType::query()
+            ->active()
+            ->with('fields')
+            ->where('slug', $slug)
+            ->first();
     }
 
     /**
-     * Trim every submitted answer so stray whitespace never reaches a letter.
+     * trim every submitted answer so stray whitespace never reaches a letter.
      */
     protected function prepareForValidation(): void
     {
@@ -118,7 +177,7 @@ class StoreSubmissionRequest extends FormRequest
     }
 
     /**
-     * Values used to pre-fill the form from the population register (F-04.3).
+     * values used to pre-fill the form from the population register (f-04.3).
      *
      * @return array<string, string>
      */

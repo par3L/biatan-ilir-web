@@ -10,16 +10,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 
 /**
- * Writes the audit trail (SRS NF-18).
+ * writes the audit trail (srs nf-18).
  *
- * Every CRUD action on personal data, every status change and every export
+ * every crud action on personal data, every status change and every export
  * passes through here so the trail cannot be forgotten at a call site.
  */
 final class AuditLogger
 {
     /**
-     * Attribute names that must never reach the audit trail in the clear.
-     * The point of the trail is accountability, not a second copy of the
+     * attribute names that must never reach the audit trail in the clear.
+     * the point of the trail is accountability, not a second copy of the
      * confidential data it protects.
      */
     private const REDACTED = [
@@ -56,7 +56,7 @@ final class AuditLogger
     }
 
     /**
-     * Record that a full confidential identifier was displayed (SRS F-06.10).
+     * record that a full confidential identifier was displayed (srs f-06.10).
      */
     public function logDataAccess(Model $entity, string $description): AuditLog
     {
@@ -64,7 +64,7 @@ final class AuditLogger
     }
 
     /**
-     * Record a personal-data export together with its stated purpose (BR-07).
+     * record a personal-data export together with its stated purpose (br-07).
      */
     public function logExport(string $entity, int $rows, string $purpose): AuditLog
     {

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Public portal shell: sticky white header, content, dark teal footer.
+ * public portal shell: sticky white header, content, dark teal footer.
  *
- * Layout is deliberately conventional — logo left, navigation right, footer
- * sitemap. Nobody should have to learn the interface (design system §1).
+ * layout is deliberately conventional — logo left, navigation right, footer
+ * sitemap. nobody should have to learn the interface (design system §1).
  */
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, Menu, X } from '@lucide/vue';
@@ -21,7 +21,7 @@ type Nav = {
 
 const page = usePage();
 
-// Identity comes from the session store (derived from the server-shared props);
+// identity comes from the session store (derived from the server-shared props);
 // the drawers and dropdowns are client-only interface state.
 const session = useSessionStore();
 const ui = useUiStore();
@@ -31,7 +31,7 @@ const url = computed(() => page.url);
 const navigation: Nav[] = [
     { label: 'Beranda', href: '/' },
     {
-        label: 'Profil Desa',
+        label: 'Profil Kampung',
         href: '/profile',
         children: [
             { label: 'Tentang & sejarah', href: '/profile' },
@@ -51,7 +51,7 @@ const navigation: Nav[] = [
     { label: 'Berita', href: '/news' },
 ];
 
-// Close the mobile drawer and any dropdown when the user navigates away.
+// close the mobile drawer and any dropdown when the user navigates away.
 watch(url, () => ui.closeAll());
 
 function active(href: string): boolean {
@@ -76,16 +76,22 @@ const currentYear = new Date().getFullYear();
             <div
                 class="mx-auto flex h-[72px] max-w-[1200px] items-center gap-4 px-4 sm:px-6"
             >
-                <Link href="/" class="flex items-center gap-3">
+                <!-- min-w-0 lets the wordmark shrink instead of pushing the
+                     menu button off-screen on a narrow phone; the lines then
+                     truncate rather than wrapping out of the 72px header. -->
+                <Link
+                    href="/"
+                    class="flex min-w-0 items-center gap-2.5 sm:gap-3"
+                >
                     <BrandMark :size="44" />
-                    <span class="leading-tight">
+                    <span class="min-w-0 leading-tight">
                         <span
-                            class="block font-heading text-body font-bold text-ink-900"
+                            class="block truncate font-heading text-body-sm font-bold text-ink-900 sm:text-body"
                         >
-                            Desa
+                            Kampung
                             {{ session.village?.village_name ?? 'Biatan Ilir' }}
                         </span>
-                        <span class="block text-xs text-ink-500">
+                        <span class="block truncate text-xs text-ink-500">
                             Kec. {{ session.village?.district }} · Kab.
                             {{ session.village?.regency }}
                         </span>
@@ -151,20 +157,15 @@ const currentYear = new Date().getFullYear();
                         {{ session.isStaff ? 'Dasbor petugas' : 'Dasbor saya' }}
                     </Link>
 
-                    <template v-else>
-                        <Link
-                            href="/login"
-                            class="hidden h-11 items-center rounded-md border border-line-300 px-4 text-body-sm font-semibold text-brand-700 transition-colors duration-150 hover:bg-brand-50 sm:inline-flex"
-                        >
-                            Masuk
-                        </Link>
-                        <Link
-                            href="/register"
-                            class="hidden h-11 items-center rounded-md bg-cta-600 px-4 text-body-sm font-semibold text-cta-ink transition-colors duration-150 hover:bg-cta-700 hover:text-paper sm:inline-flex"
-                        >
-                            Daftar
-                        </Link>
-                    </template>
+                    <!-- no sign-up link: accounts are not self-registered. the
+                         office adds a resident's data and issues the account. -->
+                    <Link
+                        v-else
+                        href="/login"
+                        class="hidden h-11 items-center rounded-md bg-brand-600 px-4 text-body-sm font-semibold text-paper transition-colors duration-150 hover:bg-brand-700 sm:inline-flex"
+                    >
+                        Masuk
+                    </Link>
 
                     <button
                         type="button"
@@ -187,10 +188,13 @@ const currentYear = new Date().getFullYear();
             </div>
 
             <!-- Mobile navigation -->
+            <!-- the open drawer is taller than a phone screen once every child
+                 link is listed, and it lives inside a sticky header, so it gets
+                 its own scroll area capped to the space below the bar. -->
             <nav
                 v-if="ui.portalMenuOpen"
                 id="mobile-menu"
-                class="border-t border-line-200 bg-white px-4 py-3 lg:hidden"
+                class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line-200 bg-white px-4 py-3 lg:hidden"
                 aria-label="Navigasi seluler"
             >
                 <template v-for="item in navigation" :key="item.href">
@@ -209,7 +213,7 @@ const currentYear = new Date().getFullYear();
                         v-for="child in item.children ?? []"
                         :key="child.href"
                         :href="child.href"
-                        class="block rounded-md py-2 pr-3 pl-7 text-body-sm text-ink-500"
+                        class="flex min-h-11 items-center rounded-md py-2 pr-3 pl-7 text-body-sm text-ink-500"
                     >
                         {{ child.label }}
                     </Link>
@@ -223,20 +227,13 @@ const currentYear = new Date().getFullYear();
                     >
                         Buka dasbor
                     </Link>
-                    <template v-else>
-                        <Link
-                            href="/login"
-                            class="inline-flex h-11 items-center justify-center rounded-md border border-line-300 px-4 font-semibold text-brand-700"
-                        >
-                            Masuk
-                        </Link>
-                        <Link
-                            href="/register"
-                            class="inline-flex h-11 items-center justify-center rounded-md bg-cta-600 px-4 font-semibold text-cta-ink"
-                        >
-                            Daftar akun warga
-                        </Link>
-                    </template>
+                    <Link
+                        v-else
+                        href="/login"
+                        class="inline-flex h-11 items-center justify-center rounded-md bg-brand-600 px-4 font-semibold text-paper"
+                    >
+                        Masuk
+                    </Link>
                 </div>
             </nav>
         </header>
@@ -245,12 +242,18 @@ const currentYear = new Date().getFullYear();
             <slot />
         </main>
 
-        <footer class="mt-24 bg-brand-900 text-paper">
-            <div class="mx-auto max-w-[1200px] px-4 py-14 sm:px-6">
-                <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <!-- no top margin: every page section already fills the screen and
+             carries its own padding, so an extra gap here just reads as a hole
+             between the content and the footer. -->
+        <footer class="bg-brand-900 text-paper">
+            <div class="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-14">
+                <!-- two columns as early as 40rem: stacking all four on a phone
+                     made the footer longer than the page it belongs to. -->
+                <div class="grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
                     <div>
                         <p class="font-heading text-h4 text-paper">
-                            Pemerintah Desa {{ session.village?.village_name }}
+                            Pemerintah Kampung
+                            {{ session.village?.village_name }}
                         </p>
                         <p
                             class="mt-3 text-body-sm leading-relaxed text-brand-100"
@@ -358,16 +361,33 @@ const currentYear = new Date().getFullYear();
                 </div>
 
                 <div
-                    class="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-body-sm text-brand-100 sm:flex-row sm:items-center sm:justify-between"
+                    class="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-body-sm text-brand-100 sm:mt-12 sm:flex-row sm:items-center sm:justify-between"
                 >
                     <p>
-                        © {{ currentYear }} Pemerintah Desa
+                        © {{ currentYear }} Pemerintah Kampung
                         {{ session.village?.village_name }}. Seluruh hak cipta
                         dilindungi.
                     </p>
                     <p id="privacy-policy">
                         Data pribadi warga dilindungi sesuai UU No. 27 Tahun
                         2022 tentang Pelindungan Data Pribadi.
+                    </p>
+                </div>
+
+                <!-- builder credit. deliberately the quietest line in the
+                     footer: smaller type and a lower-contrast colour than the
+                     copyright above it, because this is a reference only and
+                     must not compete with the village's own identity. -->
+                <div class="mt-5 flex items-center gap-2">
+                    <img
+                        src="/logo_KKN.svg"
+                        alt=""
+                        class="size-5 shrink-0 object-contain opacity-80"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <p class="text-xs text-brand-100/70">
+                        Dikembangkan oleh KKN 52 Biatan Ilir
                     </p>
                 </div>
             </div>

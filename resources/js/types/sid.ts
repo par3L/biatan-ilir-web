@@ -1,12 +1,12 @@
 /**
- * Shared shapes for the village information system.
+ * shared shapes for the village information system.
  *
- * These mirror what the Inertia controllers send; keeping them in one place
+ * these mirror what the inertia controllers send; keeping them in one place
  * means a change to a payload surfaces as a type error rather than a blank
  * area on a page.
  */
 
-/** Status chip tone. Always rendered together with an icon — never colour alone. */
+/** status chip tone. always rendered together with an icon — never colour alone. */
 export type Tone = 'draft' | 'sent' | 'review' | 'valid' | 'reject';
 
 export type VillageIdentity = {
@@ -232,7 +232,7 @@ export type QueueRow = {
     overdue: boolean;
 };
 
-/** Laravel's length-aware paginator payload. */
+/** laravel's length-aware paginator payload. */
 export type Paginated<T> = {
     data: T[];
     current_page: number;

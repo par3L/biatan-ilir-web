@@ -8,7 +8,6 @@ use App\Enums\SubmissionChannel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSubmissionRequest;
 use App\Http\Resources\Api\V1\SubmissionResource;
-use App\Models\LetterType;
 use App\Models\Submission;
 use App\Services\AuditLogger;
 use App\Services\SubmissionWorkflow;
@@ -19,11 +18,11 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * The citizen request flow over JSON (SRS M-04).
+ * the citizen request flow over json (srs m-04).
  *
- * This is a thin transport over the same domain the web dashboard uses: the
+ * this is a thin transport over the same domain the web dashboard uses: the
  * policy checks, the {@see SubmissionWorkflow} state machine and the audit trail
- * are shared, so the API can never move a request into a state the web app
+ * are shared, so the api can never move a request into a state the web app
  * could not.
  */
 class SubmissionController extends Controller
@@ -34,8 +33,8 @@ class SubmissionController extends Controller
     ) {}
 
     /**
-     * The authenticated citizen's own request history, with status and period
-     * filters (SRS F-04.10).
+     * the authenticated citizen's own request history, with status and period
+     * filters (srs f-04.10).
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -76,13 +75,16 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Create a draft for a chosen service (SRS F-04.4). Attachments are added
-     * separately, then the draft is submitted.
+     * create a draft for a chosen service (srs f-04.4). the service is named by
+     * its slug in the `letter_type` field; attachments are added separately,
+     * then the draft is submitted.
      */
-    public function store(StoreSubmissionRequest $request, LetterType $letterType): JsonResponse
+    public function store(StoreSubmissionRequest $request): JsonResponse
     {
         $this->authorize('create', Submission::class);
-        abort_unless($letterType->active, 404);
+
+        // validation has already confirmed the slug matches an active service.
+        $letterType = $request->letterType();
 
         $user = $request->user();
 
@@ -105,7 +107,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Update a draft's answers before it is submitted.
+     * update a draft's answers before it is submitted.
      */
     public function update(StoreSubmissionRequest $request, Submission $submission): SubmissionResource
     {
@@ -122,7 +124,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Submit a draft for processing (SRS F-04.6). Requires every mandatory
+     * submit a draft for processing (srs f-04.6). requires every mandatory
      * attachment to be present, and an active (verified) account.
      */
     public function submit(Request $request, Submission $submission): JsonResponse|SubmissionResource
@@ -164,7 +166,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Reload the detail-shaped relations and wrap in the resource.
+     * reload the detail-shaped relations and wrap in the resource.
      */
     private function resource(Submission $submission): SubmissionResource
     {

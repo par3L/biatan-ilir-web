@@ -10,16 +10,16 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 /**
- * Self-hosted API documentation (SRS NF-07 — no third-party CDN).
+ * self-hosted api documentation (srs nf-07 — no third-party cdn).
  *
- * The OpenAPI document is served as JSON for tooling (Postman, Insomnia, code
+ * the OpenAPI document is served as json for tooling (postman, insomnia, code
  * generators), and rendered by a fully self-contained interactive page — no
  * external scripts, styles or fonts — at `/api/docs`.
  */
 class DocsController extends Controller
 {
     /**
-     * The OpenAPI 3.1 document.
+     * the OpenAPI 3.1 document.
      */
     public function spec(): JsonResponse
     {
@@ -27,7 +27,7 @@ class DocsController extends Controller
     }
 
     /**
-     * The interactive documentation page.
+     * the interactive documentation page.
      */
     public function page(): View
     {

@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
- * A resident in the village population register.
+ * a resident in the village population register.
  *
  * @property int $id
  * @property int|null $family_id
@@ -116,8 +116,8 @@ class Resident extends Model implements WithBlindIndex
     }
 
     /**
-     * Exact-match lookup through the blind index. Encrypted columns cannot be
-     * searched with LIKE, so partial NIK search is deliberately unsupported.
+     * exact-match lookup through the blind index. encrypted columns cannot be
+     * searched with like, so partial nik search is deliberately unsupported.
      *
      * @param  Builder<$this>  $query
      */

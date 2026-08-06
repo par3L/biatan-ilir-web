@@ -53,7 +53,7 @@ const coordinates = computed(
                     ratio="aspect-[16/9]"
                 />
 
-                <div class="prose-desa mt-8">
+                <div class="prose-kampung mt-8">
                     <p v-for="(p, index) in paragraphs" :key="index">{{ p }}</p>
                 </div>
 

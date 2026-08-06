@@ -12,13 +12,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * Public editorial content: news, local products and destinations
- * (SRS F-01.3, F-01.4, F-01.6). Only published items are ever exposed.
+ * public editorial content: news, local products and destinations
+ * (srs f-01.3, f-01.4, f-01.6). only published items are ever exposed.
  */
 class ContentController extends Controller
 {
     /**
-     * A paginated feed for one content type, newest first, optionally filtered
+     * a paginated feed for one content type, newest first, optionally filtered
      * by category.
      */
     public function index(Request $request, ContentType $type): AnonymousResourceCollection
@@ -39,7 +39,7 @@ class ContentController extends Controller
     }
 
     /**
-     * A single published article, product or destination by slug. Drafts must
+     * a single published article, product or destination by slug. drafts must
      * never be reachable by guessing a slug.
      */
     public function show(ContentType $type, Content $content): ContentResource

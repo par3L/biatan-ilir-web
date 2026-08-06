@@ -9,10 +9,10 @@ use App\Models\Submission;
 use App\Models\User;
 
 /**
- * Authorisation for uploaded identity documents.
+ * authorisation for uploaded identity documents.
  *
- * Attachments are scans of KTP and KK — the most sensitive data in the system.
- * They are stored on a private disk and every read passes through here.
+ * attachments are scans of ktp and kk — the most sensitive data in the system.
+ * they are stored on a private disk and every read passes through here.
  */
 final class AttachmentPolicy
 {
@@ -27,8 +27,8 @@ final class AttachmentPolicy
     }
 
     /**
-     * A citizen may swap a file out only while the request is unlocked
-     * (SRS F-05.4).
+     * a citizen may swap a file out only while the request is unlocked
+     * (srs f-05.4).
      */
     public function delete(User $user, Attachment $attachment): bool
     {
@@ -37,7 +37,7 @@ final class AttachmentPolicy
     }
 
     /**
-     * Marking a file as acceptable or not is the operator's job.
+     * marking a file as acceptable or not is the operator's job.
      */
     public function verify(User $user, Attachment $attachment): bool
     {

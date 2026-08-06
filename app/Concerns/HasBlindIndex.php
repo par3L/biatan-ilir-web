@@ -8,10 +8,10 @@ use App\Support\PersonalData;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Keeps the blind-index column of an encrypted identifier in sync.
+ * keeps the blind-index column of an encrypted identifier in sync.
  *
- * Encrypted columns cannot be searched or constrained, so each one is paired
- * with a keyed hash. Maintaining that pairing here means no caller can forget
+ * encrypted columns cannot be searched or constrained, so each one is paired
+ * with a keyed hash. maintaining that pairing here means no caller can forget
  * it and write a row that is impossible to look up.
  */
 trait HasBlindIndex
@@ -39,7 +39,7 @@ trait HasBlindIndex
     }
 
     /**
-     * Plaintext column => blind-index column.
+     * plaintext column => blind-index column.
      *
      * @return array<string, string>
      */

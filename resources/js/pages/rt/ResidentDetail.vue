@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * A single resident's profile within the Ketua RT's own RT (SRS §3.1).
+ * a single resident's profile within the ketua rt's own rt (srs §3.1).
  *
- * View-only, NIK masked. The server has already confirmed this resident falls
- * inside the leader's RT before rendering.
+ * view-only, nik masked. the server has already confirmed this resident falls
+ * inside the leader's rt before rendering.
  */
 import { Head, Link } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';

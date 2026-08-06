@@ -9,7 +9,7 @@ use App\Models\Resident;
 use App\Models\User;
 
 /**
- * Authorisation for the population register (SRS §3.1, BR-06, BR-07).
+ * authorisation for the population register (srs §3.1, br-06, br-07).
  */
 final class ResidentPolicy
 {
@@ -19,8 +19,8 @@ final class ResidentPolicy
     }
 
     /**
-     * Officers see the register; a citizen sees only their own record
-     * (SRS §3.1 footnote **).
+     * officers see the register; a citizen sees only their own record
+     * (srs §3.1 footnote **).
      */
     public function view(User $user, Resident $resident): bool
     {
@@ -38,7 +38,7 @@ final class ResidentPolicy
     }
 
     /**
-     * Removal is a soft delete and must carry a reason (BR-06).
+     * removal is a soft delete and must carry a reason (br-06).
      */
     public function delete(User $user, Resident $resident): bool
     {
@@ -46,8 +46,8 @@ final class ResidentPolicy
     }
 
     /**
-     * Revealing an unmasked NIK is logged as a personal-data access
-     * (SRS F-06.10).
+     * revealing an unmasked nik is logged as a personal-data access
+     * (srs f-06.10).
      */
     public function viewFullNik(User $user, Resident $resident): bool
     {
@@ -55,7 +55,7 @@ final class ResidentPolicy
     }
 
     /**
-     * Exporting personal data requires a stated purpose (BR-07).
+     * exporting personal data requires a stated purpose (br-07).
      */
     public function export(User $user): bool
     {

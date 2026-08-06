@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Account lifecycle (SRS F-03.3).
+ * account lifecycle (srs f-03.3).
  */
 enum AccountStatus: string
 {

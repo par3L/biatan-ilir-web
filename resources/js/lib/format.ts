@@ -1,7 +1,7 @@
 /**
- * Indonesian number and date formatting (SRS NF-22).
+ * indonesian number and date formatting (srs nf-22).
  *
- * Dates read `21 Juli 2026` and numbers `1.250.000`. The server already
+ * dates read `21 Juli 2026` and numbers `1.250.000`. the server already
  * formats most values; these helpers cover what the client computes itself.
  */
 

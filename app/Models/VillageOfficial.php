@@ -13,10 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A village officer shown on the public leadership page (SRS F-02.1, F-02.2).
+ * a village officer shown on the public leadership page (srs f-02.1, f-02.2).
  *
- * Only official service contacts are stored here — publishing a personal
- * number would breach data minimisation (BR-03).
+ * only official service contacts are stored here — publishing a personal
+ * number would breach data minimisation (br-03).
  *
  * @property int $id
  * @property string $name

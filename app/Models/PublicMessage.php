@@ -12,8 +12,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * A public aspiration or enquiry submitted from the contact page, with a
- * ticket number so the sender can be answered (SRS F-02.4).
+ * a public aspiration or enquiry submitted from the contact page, with a
+ * ticket number so the sender can be answered (srs f-02.4).
  *
  * @property int $id
  * @property string $name

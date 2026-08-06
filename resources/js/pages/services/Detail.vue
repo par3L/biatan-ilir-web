@@ -35,7 +35,7 @@ const props = defineProps<{
 
 const session = useSessionStore();
 
-// A guest is sent to sign in first; the service they wanted is one click away
+// a guest is sent to sign in first; the service they wanted is one click away
 // again afterwards.
 const applyLink = computed(() =>
     session.isAuthenticated
@@ -248,16 +248,15 @@ const applyLink = computed(() =>
                         />
                     </Link>
 
+                    <!-- accounts are issued by the office, so a visitor without
+                         one is pointed to the village office rather than a
+                         sign-up form. -->
                     <p
                         v-if="!session.isAuthenticated"
                         class="mt-3 text-center text-body-sm text-ink-500"
                     >
-                        Belum punya akun?
-                        <Link
-                            href="/register"
-                            class="font-semibold text-brand-600 hover:underline"
-                            >Daftar di sini</Link
-                        >
+                        Belum punya akun? Hubungi kantor kampung untuk pembuatan
+                        akun warga.
                     </p>
                 </div>
             </aside>

@@ -8,25 +8,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ==========================================================================
-   1. PALETTE  —  neutrals carry the page, colour carries meaning.
-   Teal = navigation & action · orange = the single main CTA ·
-   green = validated · red = rejected.
-   ========================================================================== */
+/*
+  palette. neutrals carry the page, colour carries meaning:
+  teal = navigation and action, orange = the single main cta,
+  green = validated, red = rejected.
+*/
 @theme {
-    /* Teal — navigation and action */
+    /* teal: navigation and action */
     --color-brand-50: #eef7f9;
     --color-brand-100: #d3eef5;
     --color-brand-200: #a9dde9;
     --color-brand-300: #6bc9dd;
     --color-brand-400: #35bcd8;
     --color-brand-500: #10aac9;
-    --color-brand-600: #0b7d94; /* AA-safe fill for normal-size label text */
+    --color-brand-600: #0b7d94; /* aa-safe fill for normal-size label text */
     --color-brand-700: #0a6577;
     --color-brand-800: #094e5d;
     --color-brand-900: #0b3948; /* footer, hero gradient origin */
 
-    /* Orange — reserved for the primary conversion action, one per screen */
+    /* orange: reserved for the primary conversion action, one per screen */
     --color-cta-50: #fef4e9;
     --color-cta-100: #fde7cc;
     --color-cta-500: #f2801f;
@@ -34,18 +34,32 @@
     --color-cta-700: #b85209;
     --color-cta-ink: #1a0a00; /* text on an orange fill */
 
-    /* Neutrals */
-    --color-ink-900: #12262e;
-    --color-ink-700: #33474e;
-    --color-ink-500: #55676d;
-    --color-ink-400: #7d8c91;
+    /*
+      neutrals. every step is checked against white and against surface-50,
+      the two backgrounds body text ever sits on, and each one clears wcag aa
+      for normal text (4.5:1).
+
+      ink-400 used to be #7d8c91, which measured 3.48:1 on white and 3.26:1 on
+      surface-50 — below aa, and it is the step used for meta lines, table
+      captions and sidebar group labels, so the failure showed up on nearly
+      every dashboard. 800 and 600 are new: both were referenced by templates
+      that had no token behind them, so `text-ink-800` and `text-ink-600`
+      compiled to nothing at all and those elements silently fell back to
+      inherited colour.
+    */
+    --color-ink-900: #12262e; /* 15.6:1 on white */
+    --color-ink-800: #22363e; /* 12.4:1 */
+    --color-ink-700: #33474e; /*  9.8:1 */
+    --color-ink-600: #44575e; /*  7.5:1 */
+    --color-ink-500: #55676d; /*  5.9:1 */
+    --color-ink-400: #63737a; /*  4.9:1 — the lightest text tone allowed */
     --color-line-200: #e3eaec;
     --color-line-300: #c9d6da;
     --color-surface-50: #f4f8f9;
     --color-surface-100: #eef2f3;
     --color-paper: #fafafa;
 
-    /* Status — always paired with an icon, never colour alone */
+    /* status. always paired with an icon, never colour alone */
     --color-state-draft-bg: #eef2f3;
     --color-state-draft-fg: #55676d;
     --color-state-sent-bg: #d3eef5;
@@ -58,7 +72,7 @@
     --color-state-reject-fg: #a93120;
     --color-danger: #e0442e;
 
-    /* ---- Typography (1.25 ratio, 16px base) ---- */
+    /* typography, 1.25 ratio on a 16px base */
     --font-heading:
         'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --font-body:
@@ -106,12 +120,12 @@
     --text-data--line-height: 1.5rem;
     --text-data--font-weight: 500;
 
-    /* ---- Shape & elevation — prefer 1px borders over shadows ---- */
+    /* shape and elevation. prefer 1px borders over shadows */
     --radius-card: 0.75rem;
     --shadow-sm: 0 1px 2px rgba(11, 57, 72, 0.06);
     --shadow-md: 0 8px 24px rgba(11, 57, 72, 0.1);
 
-    /* ---- Motion ---- */
+    /* motion */
     --ease-civic: cubic-bezier(0.2, 0, 0.2, 1);
 }
 
@@ -165,9 +179,8 @@
 }
 
 /*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+  tailwind v4 changed the default border colour to `currentColor`; this keeps
+  borders looking the way they did under v3.
 */
 @layer base {
     *,
@@ -179,9 +192,7 @@
     }
 }
 
-/* ==========================================================================
-   2. SEMANTIC TOKENS
-   ========================================================================== */
+/* semantic tokens: what a colour means, not what it looks like. */
 :root {
     --background: #ffffff;
     --foreground: var(--color-ink-900);
@@ -273,7 +284,7 @@
         @apply font-heading;
     }
 
-    /* A visible focus path on every interactive element (WCAG 2.4.7). */
+    /* a visible focus path on every interactive element (wcag 2.4.7). */
     :focus-visible {
         outline: 2px solid transparent;
         outline-offset: 2px;
@@ -281,22 +292,93 @@
             0 0 0 2px var(--background),
             0 0 0 5px rgba(16, 170, 201, 0.35);
     }
+
+    /*
+      one motion curve for every interactive element. without this only the
+      components that happened to declare `transition-colors` eased, so most
+      links, buttons, rows and inputs snapped between states while the cards
+      next to them faded — the interface felt inconsistent rather than calm.
+
+      only colour, border, shadow and opacity are transitioned. layout
+      properties are left alone so nothing shifts unexpectedly, and any
+      component that declares its own transition still wins.
+    */
+    a,
+    button,
+    summary,
+    [role='button'],
+    [role='tab'],
+    input,
+    select,
+    textarea {
+        transition-property:
+            color, background-color, border-color, text-decoration-color,
+            box-shadow, opacity;
+        transition-duration: 150ms;
+        transition-timing-function: var(--ease-civic);
+    }
+
+    /*
+      a pressed state, so a tap reads as received on touch devices where there
+      is no hover. kept to 1px: enough to feel, too small to disturb the layout.
+    */
+    button:not(:disabled):active,
+    [role='button']:not([aria-disabled='true']):active {
+        transform: translateY(1px);
+    }
+
+    /*
+      readable placeholders.
+
+      tailwind v4 defaults a placeholder to `color-mix(in oklab, currentColor
+      50%, transparent)` — half-strength body text, which measures 3.14:1 on
+      white and fails wcag aa. every form in the app inherited that, so the hint
+      inside each field (the nik format on the sign-in screen, the search hints
+      across the dashboards) was the least legible text on the page.
+
+      ink-500 is the lightest tone that still clears aa at 5.9:1, and it stays
+      visibly quieter than the ink-900 the user types, so a filled field is
+      still easy to tell apart from an empty one.
+    */
+    ::placeholder {
+        color: var(--color-ink-500);
+        opacity: 1;
+    }
 }
 
-/* ==========================================================================
-   3. UTILITIES
-   ========================================================================== */
+/*
+  ios safari zooms the entire page in when a focused form control renders text
+  below 16px, and it does not zoom back out afterwards — the citizen is left
+  scrolling a magnified, half-visible layout. a lot of our filter and search
+  fields are labelled `text-body-sm` (14px) because that reads better on a dense
+  desktop table, so on phones we lift every control back to 16px.
+
+  deliberately written unlayered: tailwind puts its utilities in a cascade layer,
+  and unlayered rules outrank every layer, so this beats the `text-body-sm` on
+  the element without needing `!important` or edits in twenty files. scoped below
+  the sm breakpoint so desktop density is untouched.
+*/
+@media (width < 40rem) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+}
+
+/* utilities */
 @utility tabular {
     font-variant-numeric: tabular-nums;
 }
 
-/* Reading measure: 65–75 characters. Never full-bleed paragraphs. */
+/* reading measure: 65-75 characters. never full-bleed paragraphs. */
 @utility measure {
     max-width: 42.5rem;
 }
 
 /*
-  The artistic layer: one local motif (Berau/Dayak weaving) abstracted to a
+  the artistic layer: one local motif (berau/dayak weaving) reduced to a
   single-weight line pattern, used only as a low-opacity backdrop.
 */
 @utility bg-motif {
@@ -305,19 +387,66 @@
 }
 
 /*
-  Full-viewport sections. Every major section fills at least one desktop screen
-  and centres its content, so the page reads as a sequence of full screens.
-  `min-height` (not a fixed height) is deliberate: content taller than one
-  screen — a long table, an article, a printed letter — extends and scrolls
+  drifting glow behind the sign-in card.
+
+  deliberately slow, blurred and low-contrast: it should make the page feel
+  alive without pulling attention away from the form or hurting the contrast of
+  the text on top of it. the reduced-motion block further down already halts it
+  for anyone who has asked the system for less movement.
+*/
+@keyframes auth-drift {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(4%, -5%, 0) scale(1.18);
+    }
+}
+
+@utility auth-glow {
+    animation: auth-drift 18s var(--ease-civic) infinite alternate;
+    will-change: transform;
+}
+
+/* a second, slower pass so the two blobs never move in lockstep. */
+@utility auth-glow-slow {
+    animation: auth-drift 26s var(--ease-civic) infinite alternate-reverse;
+    will-change: transform;
+}
+
+/*
+  full-viewport sections, from tablet up only.
+
+  on a wide screen every major section fills one screen, so the page reads as a
+  sequence of full screens. the height subtracts the sticky portal header
+  (72px = 4.5rem), otherwise a 100vh section is taller than the area actually
+  visible below the header and every section lands a little lower than the one
+  before it. content is aligned to the top, not centred: centring pushes a short
+  section's heading into the middle of the screen, which reads as an unexplained
+  gap above the heading.
+
+  the floor is deliberately NOT applied on phones. a page heading is only a
+  breadcrumb, a title and one line of description — roughly 200px — so forcing
+  it to fill a ~730px phone screen left half a screen of blank space above the
+  content on every page, and turned the home page into seven mostly-empty
+  screens of scrolling. below 48rem each section is left to hug its own content
+  and rely on its own padding, which is the normal mobile reading rhythm.
+
+  `min-height` rather than a fixed `height` is deliberate: content taller than
+  one screen — a long table, an article, a printed letter — extends and scrolls
   normally instead of being clipped, so no citizen data or letter text is ever
   hidden behind an overflow.
 */
 @utility screen-section {
     display: flex;
-    min-height: 100vh;
-    min-height: 100dvh;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    scroll-margin-top: 4.5rem;
+
+    @media (width >= 48rem) {
+        min-height: calc(100vh - 4.5rem);
+        min-height: calc(100dvh - 4.5rem);
+    }
 }
 
 /*
@@ -332,17 +461,17 @@
 }
 
 @layer components {
-    /* Long-read body copy on the region-profile pages. */
-    .prose-desa {
+    /* long-read body copy on the region-profile pages. */
+    .prose-kampung {
         @apply space-y-6 text-body-lg text-ink-700;
     }
 
-    .prose-desa strong {
+    .prose-kampung strong {
         @apply font-semibold text-ink-900;
     }
 }
 
-/* Honour a reduced-motion preference. */
+/* honour a reduced-motion preference. */
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -354,9 +483,7 @@
     }
 }
 
-/* ==========================================================================
-   4. PRINT — issued letters must come off the printer as official documents.
-   ========================================================================== */
+/* print. an issued letter must come off the printer as an official document. */
 @media print {
     @page {
         size: A4;

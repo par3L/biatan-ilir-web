@@ -21,7 +21,7 @@ use Inertia\Response;
 use InvalidArgumentException;
 
 /**
- * The citizen's request flow (SRS M-04).
+ * the citizen's request flow (srs m-04).
  */
 class SubmissionController extends Controller
 {
@@ -31,7 +31,7 @@ class SubmissionController extends Controller
     ) {}
 
     /**
-     * Request history with status and period filters (SRS F-04.10).
+     * request history with status and period filters (srs f-04.10).
      */
     public function index(Request $request): Response
     {
@@ -69,7 +69,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Step one: the request form for a chosen service.
+     * step one: the request form for a chosen service.
      */
     public function create(Request $request, LetterType $letterType): Response
     {
@@ -85,7 +85,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Save as a draft and continue to the attachments step (SRS F-04.4).
+     * save as a draft and continue to the attachments step (srs f-04.4).
      */
     public function store(StoreSubmissionRequest $request, LetterType $letterType): RedirectResponse
     {
@@ -115,7 +115,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Step two: attachments checklist plus a last look at the answers.
+     * step two: attachments checklist plus a last look at the answers.
      */
     public function edit(Request $request, Submission $submission): Response
     {
@@ -154,7 +154,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Submit for processing (SRS F-04.6).
+     * submit for processing (srs f-04.6).
      */
     public function submit(Request $request, Submission $submission): RedirectResponse
     {
@@ -240,8 +240,8 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Identity shown at the top of the form, so the applicant can check the
-     * office has the right person before submitting (SRS F-04.3).
+     * identity shown at the top of the form, so the applicant can check the
+     * office has the right person before submitting (srs f-04.3).
      *
      * @return array<string, string|bool|null>
      */

@@ -7,8 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Requests, attachments, the status trail and issued letters
- * (SRS §5.1 — submissions, attachments, status_histories, issued_documents, number_sequences).
+ * requests, attachments, the status trail and issued letters
+ * (srs §5.1 — submissions, attachments, status_histories, issued_documents, number_sequences).
  */
 return new class extends Migration
 {
@@ -27,14 +27,14 @@ return new class extends Migration
             $table->string('status', 30)->default('draft')->index();
             $table->string('channel', 20)->default('online');
 
-            // Set when an operator files on behalf of a walk-in citizen (BR-12).
+            // set when an operator files on behalf of a walk-in citizen (br-12).
             $table->foreignId('created_by_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('verifier_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('validator_id')->nullable()->constrained('users')->nullOnDelete();
 
-            // Signing office this request is routed to, snapshotted from the
+            // signing office this request is routed to, snapshotted from the
             // letter type when a verifier forwards it (App\Enums\OfficialPosition).
-            // Only an official holding this office sees it in their queue and may sign.
+            // only an official holding this office sees it in their queue and may sign.
             $table->string('assigned_position', 30)->nullable()->index();
 
             $table->timestamp('submitted_at')->nullable();
@@ -53,7 +53,7 @@ return new class extends Migration
             $table->foreignId('requirement_id')->nullable()->constrained('document_requirements')->nullOnDelete();
             $table->string('original_name');
 
-            // Stored on a private disk; never served by a public URL.
+            // stored on a private disk; never served by a public url.
             $table->string('path');
             $table->string('disk', 30)->default('local');
             $table->string('mime_type', 100);
@@ -73,7 +73,7 @@ return new class extends Migration
             $table->string('to_status', 30);
             $table->foreignId('actor_id')->nullable()->constrained('users')->nullOnDelete();
 
-            // The timeline shows the role, never the officer's personal name.
+            // the timeline shows the role, never the officer's personal name.
             $table->string('actor_role', 30)->nullable();
             $table->string('actor_position', 120)->nullable();
             $table->text('note')->nullable();
@@ -90,7 +90,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('year');
             $table->unsignedInteger('sequence');
 
-            // Snapshot of the rendered letter: an issued letter never changes (BR-10).
+            // snapshot of the rendered letter: an issued letter never changes (br-10).
             $table->text('letter_body');
             $table->string('document_hash', 64);
             $table->string('qr_token', 64)->unique();
@@ -109,9 +109,9 @@ return new class extends Migration
             $table->index(['year', 'classification_code']);
         });
 
-        // Sequence counter per year and classification code. Rows are locked for
+        // sequence counter per year and classification code. rows are locked for
         // update while a number is drawn, so a number can never be issued twice
-        // (SRS BR-08, NF-16).
+        // (srs br-08, nf-16).
         Schema::create('number_sequences', function (Blueprint $table): void {
             $table->id();
             $table->unsignedSmallInteger('year');

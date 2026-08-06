@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Service card: icon in a teal-50 rounded square, title, one-line description,
- * arrow affordance. Hover lifts by 1px and turns the border teal
+ * service card: icon in a teal-50 rounded square, title, one-line description,
+ * arrow affordance. hover lifts by 1px and turns the border teal
  * (design system §4).
  */
 import { Link } from '@inertiajs/vue3';

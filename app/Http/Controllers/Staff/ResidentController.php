@@ -18,10 +18,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The population register (SRS M-06).
+ * the population register (srs m-06).
  *
- * List views show a masked NIK; the full number appears only on the detail
- * page and that read is written to the audit trail (F-06.10, NF-18).
+ * list views show a masked nik; the full number appears only on the detail
+ * page and that read is written to the audit trail (f-06.10, nf-18).
  */
 class ResidentController extends Controller
 {
@@ -38,8 +38,8 @@ class ResidentController extends Controller
         $residents = Resident::query()
             ->with('family:id,family_card_no,hamlet')
             ->when($search !== '', function ($query) use ($search): void {
-                // A NIK or KK number is encrypted, so it can only be matched
-                // exactly through the blind index. Names use a LIKE search.
+                // a nik or kk number is encrypted, so it can only be matched
+                // exactly through the blind index. names use a like search.
                 $digits = PersonalData::normalize($search);
 
                 if (preg_match('/^\d{16}$/', $digits) === 1) {
@@ -107,8 +107,8 @@ class ResidentController extends Controller
     }
 
     /**
-     * Resident detail, including family members and their service history
-     * (SRS F-06.4).
+     * resident detail, including family members and their service history
+     * (srs f-06.4).
      */
     public function show(Resident $resident): Response
     {
@@ -116,7 +116,7 @@ class ResidentController extends Controller
 
         $resident->load('family.members', 'user:id,resident_id,email,account_status');
 
-        // Revealing the full identifier is itself a recorded event.
+        // revealing the full identifier is itself a recorded event.
         $this->audit->logDataAccess($resident, "Membuka data lengkap warga {$resident->name}.");
 
         $history = Submission::query()
@@ -214,7 +214,7 @@ class ResidentController extends Controller
     }
 
     /**
-     * Soft delete with a mandatory reason (SRS BR-06).
+     * soft delete with a mandatory reason (srs br-06).
      */
     public function destroy(Request $request, Resident $resident): RedirectResponse
     {
@@ -236,8 +236,8 @@ class ResidentController extends Controller
     }
 
     /**
-     * Personal-data export must state its purpose, and the export is logged
-     * (SRS F-06.8, BR-07).
+     * personal-data export must state its purpose, and the export is logged
+     * (srs f-06.8, br-07).
      */
     public function export(Request $request): RedirectResponse
     {
@@ -341,7 +341,7 @@ class ResidentController extends Controller
     }
 
     /**
-     * Aggregate figures for the register dashboard (SRS F-06.9).
+     * aggregate figures for the register dashboard (srs f-06.9).
      *
      * @return array<string, mixed>
      */

@@ -7,7 +7,7 @@ use App\Models\Resident;
 use App\Models\User;
 
 /**
- * The Ketua RT scope (SRS §3.1). A leader sees only their own RT, and the RT
+ * the ketua rt scope (srs §3.1). a leader sees only their own rt, and the rt
  * role is granted through the accounts screen.
  */
 it('shows a Ketua RT only the residents of their own RT', function (): void {
@@ -22,17 +22,17 @@ it('shows a Ketua RT only the residents of their own RT', function (): void {
         ->assertInertia(fn ($page) => $page
             ->component('rt/Residents')
             ->where('ready', true)
-            // The leader's own record plus the one in-scope resident.
+            // the leader's own record plus the one in-scope resident.
             ->where('summary.residents', 2));
 
-    // A resident in another RT is invisible — 404, not 403, so the existence of
+    // a resident in another rt is invisible — 404, not 403, so the existence of
     // out-of-scope records is not revealed.
     $this->actingAs($leader)->get("/rt/residents/{$outScope->id}")->assertNotFound();
     $this->actingAs($leader)->get("/rt/residents/{$inScope->id}")->assertOk();
 });
 
 it('shows a clear notice when the leader has no RT scope', function (): void {
-    // An RT account not linked to a register entry has no scope to show.
+    // an rt account not linked to a register entry has no scope to show.
     $leader = User::factory()->create(['role' => Role::Rt]);
 
     $this->actingAs($leader)
@@ -55,7 +55,7 @@ it('lets verification staff appoint and dismiss a Ketua RT', function (): void {
 
 it('refuses to appoint a Ketua RT with no RT on their register entry', function (): void {
     $staff = User::factory()->official()->create();
-    // Plain factory: a citizen account with no linked resident.
+    // plain factory: a citizen account with no linked resident.
     $citizen = User::factory()->create();
 
     $this->actingAs($staff)
@@ -69,7 +69,7 @@ it('forbids a plain citizen from appointing a Ketua RT', function (): void {
     $citizen = User::factory()->citizen()->create();
     $target = User::factory()->citizen()->create();
 
-    // Not in the staff route group at all.
+    // not in the staff route group at all.
     $this->actingAs($citizen)
         ->post("/staff/accounts/{$target->id}/rt-role")
         ->assertForbidden();

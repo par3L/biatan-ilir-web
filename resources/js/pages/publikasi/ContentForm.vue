@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Create / edit form for public content (SRS F-01.7).
+ * create / edit form for public content (srs f-01.7).
  *
- * One form serves every editorial type. A cover image is optional and uploaded
+ * one form serves every editorial type. a cover image is optional and uploaded
  * to the public disk; the free-form key/value facts feed the product and
- * tourism detail pages. Submits as multipart so the image rides along.
+ * tourism detail pages. submits as multipart so the image rides along.
  */
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Plus, X } from '@lucide/vue';
@@ -77,7 +77,7 @@ function submit(): void {
         ? `/publikasi/content/${props.content!.id}`
         : '/publikasi/content';
 
-    // Always POST (Laravel route). Inertia sends multipart when a File is set.
+    // always post (laravel route). inertia sends multipart when a file is set.
     form.post(url, { forceFormData: true });
 }
 </script>
@@ -273,7 +273,7 @@ function submit(): void {
                     </div>
                     <button
                         type="button"
-                        class="inline-flex h-9 items-center gap-1.5 rounded-md border border-line-300 px-3 text-body-sm font-medium text-ink-700 hover:border-brand-500"
+                        class="inline-flex h-11 items-center gap-1.5 rounded-md border border-line-300 px-3 text-body-sm font-medium text-ink-700 hover:border-brand-500 sm:h-9"
                         @click="addMeta"
                     >
                         <Plus :size="16" :stroke-width="2" aria-hidden="true" />
@@ -291,17 +291,17 @@ function submit(): void {
                             v-model="row.key"
                             type="text"
                             placeholder="Label"
-                            class="h-10 w-1/3 rounded-md border border-line-300 px-3 text-body-sm"
+                            class="h-11 w-1/3 rounded-md border border-line-300 px-3 text-body-sm sm:h-10"
                         />
                         <input
                             v-model="row.value"
                             type="text"
                             placeholder="Nilai"
-                            class="h-10 flex-1 rounded-md border border-line-300 px-3 text-body-sm"
+                            class="h-11 flex-1 rounded-md border border-line-300 px-3 text-body-sm sm:h-10"
                         />
                         <button
                             type="button"
-                            class="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-line-300 text-ink-500 hover:text-destructive"
+                            class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line-300 text-ink-500 hover:text-destructive sm:size-10"
                             @click="removeMeta(index)"
                         >
                             <X

@@ -253,7 +253,7 @@ const bio: { label: string; value: string | number | null }[] = [
             @click.self="confirmDelete = false"
         >
             <div
-                class="w-full max-w-md rounded-card border border-line-200 bg-white p-6 shadow-md"
+                class="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-line-200 bg-white p-5 shadow-md sm:p-6"
             >
                 <h2 class="text-h3 text-ink-900">Hapus data warga?</h2>
                 <p class="mt-2 text-body-sm text-ink-500">
@@ -272,7 +272,7 @@ const bio: { label: string; value: string | number | null }[] = [
                         v-model="deleteReason"
                         rows="3"
                         class="mt-1.5 w-full rounded-md border border-line-300 bg-white px-3 py-2 text-body focus:border-brand-500 focus:outline-none"
-                        placeholder="Contoh: data ganda, sudah pindah ke luar desa"
+                        placeholder="Contoh: data ganda, sudah pindah ke luar kampung"
                     />
                 </div>
                 <div class="mt-5 flex justify-end gap-2">

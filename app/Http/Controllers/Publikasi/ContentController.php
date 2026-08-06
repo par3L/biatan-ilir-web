@@ -18,14 +18,14 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The content management screen for Staff Publikasi (SRS F-01.7).
+ * the content management screen for staff publikasi (srs f-01.7).
  *
- * Covers every editorial type — news, products and tourism — as configurable
- * data. Drafts are invisible on the public portal until published, so an item
+ * covers every editorial type — news, products and tourism — as configurable
+ * data. drafts are invisible on the public portal until published, so an item
  * can be prepared in advance and released with a single toggle.
  *
- * Cover images live on the public disk (`storage/app/public`, exposed at
- * `/storage`). Run `php artisan storage:link` once so uploads are reachable.
+ * cover images live on the public disk (`storage/app/public`, exposed at
+ * `/storage`). run `php artisan storage:link` once so uploads are reachable.
  */
 class ContentController extends Controller
 {
@@ -125,7 +125,7 @@ class ContentController extends Controller
                 'status' => $content->status,
                 'published_at' => $content->published_at?->format('Y-m-d\TH:i'),
                 'image' => $content->image,
-                // Only the flat key/value facts are editable here. Structured
+                // only the flat key/value facts are editable here. structured
                 // meta (arrays/objects such as a tourism `facilities` list) is
                 // hidden from the simple editor and preserved untouched on save,
                 // so editing a product or destination never flattens it.
@@ -146,7 +146,7 @@ class ContentController extends Controller
     {
         $data = $request->validated();
 
-        // Merge the edited flat facts over any structured meta we hid from the
+        // merge the edited flat facts over any structured meta we hid from the
         // editor, so richer product/tourism fields survive an edit.
         $mergedMeta = $this->mergeMeta($content->meta, $request->metaMap());
 
@@ -176,7 +176,7 @@ class ContentController extends Controller
     }
 
     /**
-     * Flip an item between published and draft in one click (SRS F-01.7).
+     * flip an item between published and draft in one click (srs f-01.7).
      */
     public function togglePublish(Content $content): RedirectResponse
     {
@@ -212,8 +212,8 @@ class ContentController extends Controller
     }
 
     /**
-     * Set status and keep `published_at` consistent: a published item always has
-     * a date, a draft never carries a stale one. The value goes through
+     * set status and keep `published_at` consistent: a published item always has
+     * a date, a draft never carries a stale one. the value goes through
      * `setAttribute` so the model's datetime cast parses the incoming string.
      */
     private function applyStatus(Content $content, string $status, ?string $publishedAt): void
@@ -230,9 +230,9 @@ class ContentController extends Controller
     }
 
     /**
-     * Overlay the editor's flat key/value facts on top of any structured meta
+     * overlay the editor's flat key/value facts on top of any structured meta
      * (arrays/objects) the simple editor cannot represent, keeping the latter
-     * intact. Returns null when nothing remains.
+     * intact. returns null when nothing remains.
      *
      * @param  array<string, mixed>|null  $existing
      * @param  array<string, string>|null  $edited
@@ -247,7 +247,7 @@ class ContentController extends Controller
     }
 
     /**
-     * A slug unique across content, derived from the title when none is given.
+     * a slug unique across content, derived from the title when none is given.
      */
     private function uniqueSlug(?string $slug, string $title, ?Content $ignore = null): string
     {
@@ -267,7 +267,7 @@ class ContentController extends Controller
     }
 
     /**
-     * Store a cover image on the public disk and return its public URL, or null.
+     * store a cover image on the public disk and return its public url, or null.
      */
     private function storeImage(?UploadedFile $file): ?string
     {
@@ -281,7 +281,7 @@ class ContentController extends Controller
     }
 
     /**
-     * Remove a previously uploaded cover image. Externally-set URLs (not on our
+     * remove a previously uploaded cover image. externally-set URLs (not on our
      * public disk) are left untouched.
      */
     private function deleteImage(?string $url): void

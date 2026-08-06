@@ -8,10 +8,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Append-only audit trail (SRS NF-18).
+ * append-only audit trail (srs nf-18).
  *
- * Every CRUD action on personal data, every status change and every export is
- * recorded with actor, time, IP and before/after values. Rows are never updated
+ * every crud action on personal data, every status change and every export is
+ * recorded with actor, time, ip and before/after values. rows are never updated
  * or deleted by application code — {@see AuditLog} enforces this.
  */
 return new class extends Migration
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('actor_id')->nullable()->constrained('users')->nullOnDelete();
 
-            // Kept denormalised so the trail survives account deletion.
+            // kept denormalised so the trail survives account deletion.
             $table->string('actor_name')->nullable();
             $table->string('actor_role', 30)->nullable();
 

@@ -13,10 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * An issued letter — the archival record (SRS §5.1, F-07.1).
+ * an issued letter — the archival record (srs §5.1, f-07.1).
  *
- * An issued letter is immutable: a correction is made by revoking it and
- * issuing a new letter that references the old number (BR-10).
+ * an issued letter is immutable: a correction is made by revoking it and
+ * issuing a new letter that references the old number (br-10).
  *
  * @property int $id
  * @property int $submission_id
@@ -86,8 +86,8 @@ class IssuedDocument extends Model
     }
 
     /**
-     * Absolute URL encoded in the QR code, resolving to the public
-     * verification page (SRS F-04.13).
+     * absolute url encoded in the qr code, resolving to the public
+     * verification page (srs f-04.13).
      */
     public function verificationUrl(): string
     {

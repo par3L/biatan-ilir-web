@@ -11,7 +11,7 @@ use Database\Seeders\LetterTypeSeeder;
 use Database\Seeders\VillageSettingsSeeder;
 
 /**
- * The public (unauthenticated) surface of the JSON API (SRS §6.4).
+ * the public (unauthenticated) surface of the json api (srs §6.4).
  */
 beforeEach(function (): void {
     $this->seed([VillageSettingsSeeder::class, LetterTypeSeeder::class]);
@@ -21,7 +21,7 @@ it('serves the OpenAPI document and the docs page', function (): void {
     $this->getJson('/api/openapi.json')
         ->assertOk()
         ->assertJsonPath('openapi', '3.1.0')
-        ->assertJsonPath('info.title', 'API Desa Biatan Ilir');
+        ->assertJsonPath('info.title', 'API Kampung Biatan Ilir');
 
     $this->get('/api/docs')->assertOk();
 });
@@ -80,7 +80,7 @@ it('verifies a genuine letter through its QR token without leaking the full name
         'document_hash' => str_repeat('a', 64),
         'qr_token' => 'token-uji-api',
         'signer_name' => 'Sudirman',
-        'signer_position' => 'Kepala Desa Biatan Ilir',
+        'signer_position' => 'Kepala Kampung Biatan Ilir',
         'issued_date' => now(),
         'valid_until' => now()->addMonths(6),
     ]);
@@ -92,7 +92,7 @@ it('verifies a genuine letter through its QR token without leaking the full name
         ->assertJsonPath('data.status', 'Berlaku')
         ->assertJsonMissingPath('data.qr_token');
 
-    // The full applicant name must not appear anywhere in the response.
+    // the full applicant name must not appear anywhere in the response.
     $this->getJson("/api/v1/verify/{$document->qr_token}")
         ->assertDontSee('Ahmad Ridwan');
 });

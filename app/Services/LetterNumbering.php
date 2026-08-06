@@ -9,18 +9,18 @@ use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Draws official letter numbers (SRS F-07.7, BR-08, NF-16).
+ * draws official letter numbers (srs f-07.7, br-08, nf-16).
  *
- * A number is only ever drawn at the moment a letter is issued, so the
- * register never contains gaps for requests that were rejected. The counter row
+ * a number is only ever drawn at the moment a letter is issued, so the
+ * register never contains gaps for requests that were rejected. the counter row
  * is locked for update while it is incremented, which is what guarantees two
  * concurrent approvals cannot receive the same number.
  */
 final class LetterNumbering
 {
     /**
-     * Default pattern, confirmed against Kabupaten Berau's tata naskah dinas
-     * before construction (SRS Lampiran B).
+     * default pattern, confirmed against kabupaten berau's tata naskah dinas
+     * before construction (srs lampiran b).
      */
     public const DEFAULT_PATTERN = '{classification_code}/{sequence}/{village_code}/{roman_month}/{year}';
 
@@ -30,9 +30,9 @@ final class LetterNumbering
     ];
 
     /**
-     * Reserve the next sequence number for a classification code.
+     * reserve the next sequence number for a classification code.
      *
-     * Must be called inside a transaction — the caller writes the issued
+     * must be called inside a transaction — the caller writes the issued
      * document in the same transaction, so a crash cannot burn a number.
      *
      * @return array{letter_no: string, sequence: int, year: int}
@@ -42,7 +42,7 @@ final class LetterNumbering
         $year ??= (int) now()->year;
 
         return DB::transaction(function () use ($classificationCode, $year): array {
-            // The counter resets at the start of each year, per classification.
+            // the counter resets at the start of each year, per classification.
             NumberSequence::firstOrCreate(
                 ['year' => $year, 'classification_code' => $classificationCode],
                 ['last_sequence' => 0],
@@ -66,7 +66,7 @@ final class LetterNumbering
     }
 
     /**
-     * Render a number against the configured pattern.
+     * render a number against the configured pattern.
      */
     public function format(string $classificationCode, int $sequence, int $year): string
     {

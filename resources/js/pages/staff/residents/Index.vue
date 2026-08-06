@@ -64,7 +64,7 @@ function submitExport(): void {
     <div class="space-y-6">
         <DashboardHeader
             title="Data warga"
-            description="Basis data kependudukan Desa Biatan Ilir."
+            description="Basis data kependudukan Kampung Biatan Ilir."
         >
             <template #actions>
                 <button
@@ -379,7 +379,7 @@ function submitExport(): void {
             @click.self="exportModal = false"
         >
             <div
-                class="w-full max-w-md rounded-card border border-line-200 bg-white p-6 shadow-md"
+                class="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-line-200 bg-white p-5 shadow-md sm:p-6"
             >
                 <h2 class="text-h3 text-ink-900">Ekspor data warga</h2>
                 <p class="mt-2 text-body-sm text-ink-500">

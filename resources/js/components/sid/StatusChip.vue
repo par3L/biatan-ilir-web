@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Status chip: background, icon and text together.
+ * status chip: background, icon and text together.
  *
- * The icon is not decoration — status must never be conveyed by colour alone
- * (design system §4, WCAG 1.4.1).
+ * the icon is not decoration — status must never be conveyed by colour alone
+ * (design system §4, wcag 1.4.1).
  */
 import { computed } from 'vue';
 import Icon from '@/components/sid/Icon.vue';

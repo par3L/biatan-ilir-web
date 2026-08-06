@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Editor for the village's front-page copy and office contact (SRS F-01.1).
+ * editor for the village's front-page copy and office contact (srs f-01.1).
  *
- * Covers the narrative texts a citizen reads on the portal — greeting, history,
- * vision & mission, demographics — plus the office contact block. Saved by
+ * covers the narrative texts a citizen reads on the portal — greeting, history,
+ * vision & mission, demographics — plus the office contact block. saved by
  * merging into existing settings, so map/social keys are never disturbed.
  */
 import { Head, useForm } from '@inertiajs/vue3';
@@ -53,7 +53,7 @@ function submit(): void {
 
     <div class="mx-auto max-w-3xl space-y-6">
         <DashboardHeader
-            title="Profil & teks depan desa"
+            title="Profil & teks depan kampung"
             description="Teks yang tampil pada halaman profil dan beranda portal publik."
         />
 
@@ -62,7 +62,7 @@ function submit(): void {
             <div
                 class="space-y-5 rounded-card border border-line-200 bg-white p-6"
             >
-                <h2 class="text-h4 text-ink-900">Profil desa</h2>
+                <h2 class="text-h4 text-ink-900">Profil kampung</h2>
 
                 <div>
                     <label
@@ -130,11 +130,11 @@ function submit(): void {
                             <input
                                 v-model="form.profile.mission[index]"
                                 type="text"
-                                class="h-10 flex-1 rounded-md border border-line-300 px-3 text-body-sm"
+                                class="h-11 flex-1 rounded-md border border-line-300 px-3 text-body-sm sm:h-10"
                             />
                             <button
                                 type="button"
-                                class="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-line-300 text-ink-500 hover:text-destructive"
+                                class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line-300 text-ink-500 hover:text-destructive sm:size-10"
                                 @click="form.profile.mission.splice(index, 1)"
                             >
                                 <X
@@ -186,7 +186,7 @@ function submit(): void {
             <div
                 class="space-y-5 rounded-card border border-line-200 bg-white p-6"
             >
-                <h2 class="text-h4 text-ink-900">Kontak kantor desa</h2>
+                <h2 class="text-h4 text-ink-900">Kontak kantor kampung</h2>
 
                 <div>
                     <label
@@ -270,17 +270,17 @@ function submit(): void {
                                 v-model="row.day"
                                 type="text"
                                 placeholder="Hari, mis. Senin – Kamis"
-                                class="h-10 flex-1 rounded-md border border-line-300 px-3 text-body-sm"
+                                class="h-11 flex-1 rounded-md border border-line-300 px-3 text-body-sm sm:h-10"
                             />
                             <input
                                 v-model="row.hours"
                                 type="text"
                                 placeholder="Jam, mis. 08.00 – 15.00 WITA"
-                                class="h-10 flex-1 rounded-md border border-line-300 px-3 text-body-sm"
+                                class="h-11 flex-1 rounded-md border border-line-300 px-3 text-body-sm sm:h-10"
                             />
                             <button
                                 type="button"
-                                class="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-line-300 text-ink-500 hover:text-destructive"
+                                class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line-300 text-ink-500 hover:text-destructive sm:size-10"
                                 @click="
                                     form.identity.service_hours.splice(index, 1)
                                 "

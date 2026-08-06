@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One configurable field on a request form.
+ * one configurable field on a request form.
  *
  * @property int $id
  * @property int $letter_type_id
@@ -51,8 +51,8 @@ class FormField extends Model
     }
 
     /**
-     * Server-side validation rules for this field. Client-side rules mirror
-     * these, but the server is the authority (SRS F-04.5).
+     * server-side validation rules for this field. client-side rules mirror
+     * these, but the server is the authority (srs f-04.5).
      *
      * @return list<string>
      */
@@ -60,7 +60,7 @@ class FormField extends Model
     {
         $rules = [$this->required ? 'required' : 'nullable'];
 
-        // Each constraint is its own array element: Laravel only splits a
+        // each constraint is its own array element: laravel only splits a
         // pipe-delimited string when rules are given as a single string, not
         // when they arrive in array form, so `'string|max:255'` as one element
         // would be read as a bogus `string|max` rule.

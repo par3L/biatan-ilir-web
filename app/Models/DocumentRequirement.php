@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A document a citizen must attach for a given letter type.
+ * a document a citizen must attach for a given letter type.
  *
  * @property int $id
  * @property int $letter_type_id

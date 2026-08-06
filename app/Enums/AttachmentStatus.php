@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Per-attachment verification outcome (SRS F-05.6).
+ * per-attachment verification outcome (srs f-05.6).
  */
 enum AttachmentStatus: string
 {

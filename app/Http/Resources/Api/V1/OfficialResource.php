@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A village officer on the public leadership page. Only official service
- * contacts are exposed — never a personal number (SRS BR-03).
+ * a village officer on the public leadership page. only official service
+ * contacts are exposed — never a personal number (srs br-03).
  *
  * @mixin VillageOfficial
  */

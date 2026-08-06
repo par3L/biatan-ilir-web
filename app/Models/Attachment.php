@@ -14,11 +14,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * An uploaded supporting document.
+ * an uploaded supporting document.
  *
- * Files live on a private disk and are only ever streamed through
+ * files live on a private disk and are only ever streamed through
  * {@see AttachmentController} after a policy check — there
- * is no public URL to an identity document.
+ * is no public url to an identity document.
  *
  * @property int $id
  * @property int $submission_id
@@ -44,7 +44,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Attachment extends Model
 {
     /**
-     * A freshly uploaded file starts unchecked. Declared here so a just-created
+     * a freshly uploaded file starts unchecked. declared here so a just-created
      * model reflects the same default as the column, before any reload.
      *
      * @var array<string, string>

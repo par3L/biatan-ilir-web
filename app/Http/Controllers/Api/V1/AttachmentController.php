@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Supporting-document upload, download and removal over JSON (SRS M-05).
+ * supporting-document upload, download and removal over json (srs m-05).
  *
- * Files live on the private disk, outside the web root. There is no public URL
+ * files live on the private disk, outside the web root. there is no public url
  * to an identity document: every read is streamed through {@see self::download}
  * after a policy check, and marked no-store so it does not linger in a cache.
  */
@@ -43,7 +43,7 @@ class AttachmentController extends Controller
             ], 422);
         }
 
-        // Replacing a requirement removes the previous file, so an old rejected
+        // replacing a requirement removes the previous file, so an old rejected
         // scan is not left behind on disk.
         $submission->attachments()
             ->where('requirement_id', $requirementId)
@@ -69,7 +69,7 @@ class AttachmentController extends Controller
     }
 
     /**
-     * Stream a document to someone entitled to see it.
+     * stream a document to someone entitled to see it.
      */
     public function download(Attachment $attachment): StreamedResponse
     {

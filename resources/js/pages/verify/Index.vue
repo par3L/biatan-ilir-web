@@ -20,7 +20,7 @@ function verify(): void {
 
     <PageHeading
         title="Verifikasi keaslian surat"
-        description="Pastikan surat yang Anda terima benar-benar diterbitkan oleh Desa Biatan Ilir dan masih berlaku."
+        description="Pastikan surat yang Anda terima benar-benar diterbitkan oleh Kampung Biatan Ilir dan masih berlaku."
         :breadcrumbs="[{ label: 'Verifikasi surat' }]"
     />
 

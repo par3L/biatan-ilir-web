@@ -6,7 +6,7 @@ use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 
 /**
- * Token issuance and identity for the citizen API (SRS §6.4).
+ * token issuance and identity for the citizen api (srs §6.4).
  */
 it('issues a token to a citizen with valid credentials', function (): void {
     $citizen = User::factory()->citizen()->create([
@@ -39,7 +39,7 @@ it('refuses a wrong password with a generic error', function (): void {
 });
 
 it('refuses a non-citizen account a token', function (): void {
-    // Staff work through the web dashboard; the API is citizen-only.
+    // staff work through the web dashboard; the api is citizen-only.
     $operator = User::factory()->verification()->create();
 
     $this->postJson('/api/v1/auth/token', [
@@ -64,7 +64,7 @@ it('returns the authenticated citizen profile with a masked NIK', function (): v
         ->assertJsonPath('data.id', $citizen->id)
         ->assertJsonPath('data.role', 'citizen');
 
-    // The real NIK is never returned in full.
+    // the real nik is never returned in full.
     expect($response->json('data.nik_masked'))->not->toBe($citizen->nik);
 });
 

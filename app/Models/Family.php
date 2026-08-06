@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
- * A family card (Kartu Keluarga).
+ * a family card (kartu keluarga).
  *
  * @property int $id
  * @property string $family_card_no
@@ -77,7 +77,7 @@ class Family extends Model implements WithBlindIndex
     }
 
     /**
-     * Exact-match lookup through the blind index.
+     * exact-match lookup through the blind index.
      *
      * @param  Builder<$this>  $query
      */

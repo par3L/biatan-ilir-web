@@ -40,7 +40,7 @@ defineProps<{
 
 const session = useSessionStore();
 
-/** Staff Publikasi get a content-oriented dashboard instead of the queue. */
+/** staff publikasi get a content-oriented dashboard instead of the queue. */
 const isPublikasi = computed(() => session.hasRole('publikasi'));
 
 const ALERT_TONE: Record<string, string> = {
@@ -60,9 +60,9 @@ const ALERT_TONE: Record<string, string> = {
             :title="`Halo, ${session.user?.name?.split(' ')[0] ?? ''}`"
             :description="
                 isPublikasi
-                    ? 'Ringkasan konten portal desa.'
+                    ? 'Ringkasan konten portal kampung.'
                     : session.isStaff
-                      ? 'Ringkasan pekerjaan pelayanan desa hari ini.'
+                      ? 'Ringkasan pekerjaan pelayanan kampung hari ini.'
                       : 'Ringkasan pengajuan surat Anda.'
             "
         >
@@ -162,7 +162,7 @@ const ALERT_TONE: Record<string, string> = {
                     <div v-else class="p-6">
                         <EmptyState
                             title="Belum ada konten"
-                            message="Mulai dengan menulis berita atau menambah produk desa."
+                            message="Mulai dengan menulis berita atau menambah produk kampung."
                             icon="newspaper"
                         >
                             <Link

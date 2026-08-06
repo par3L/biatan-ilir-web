@@ -71,7 +71,7 @@ function act(url: string, data: Record<string, string> = {}): void {
             >
                 <div class="mb-4 border-b border-line-300 pb-3 text-center">
                     <p class="text-body-sm font-semibold uppercase">
-                        Pemerintah Desa {{ village.village_name }}
+                        Pemerintah Kampung {{ village.village_name }}
                     </p>
                     <p class="text-body font-bold uppercase">
                         {{ submission.type }}
@@ -137,7 +137,7 @@ function act(url: string, data: Record<string, string> = {}): void {
             @click.self="modal = null"
         >
             <div
-                class="w-full max-w-sm rounded-card border border-line-200 bg-white p-6 shadow-md"
+                class="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-card border border-line-200 bg-white p-5 shadow-md sm:p-6"
             >
                 <h2 class="text-h3 text-ink-900">Tandatangani surat?</h2>
                 <p class="mt-2 text-body-sm text-ink-500">

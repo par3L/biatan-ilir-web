@@ -17,12 +17,12 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * the current password being used by the factory.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * define the model's default state.
      *
      * @return array<string, mixed>
      */
@@ -39,13 +39,13 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => null,
             'role' => Role::Citizen,
             'account_status' => AccountStatus::Active,
-            'nik' => fake()->unique()->numerify('6405##########'),
+            'nik' => fake()->unique()->numerify('6405############'),
             'phone' => '08'.fake()->numerify('##########'),
         ];
     }
 
     /**
-     * A citizen account linked to a row in the population register.
+     * a citizen account linked to a row in the population register.
      */
     public function citizen(): static
     {
@@ -67,7 +67,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * A registrant an operator has not yet matched to the register (F-03.3).
+     * a registrant an operator has not yet matched to the register (f-03.3).
      */
     public function pendingVerification(): static
     {
@@ -77,8 +77,8 @@ class UserFactory extends Factory
     }
 
     /**
-     * A Ketua RT: a citizen with a register entry that has an RT, plus the RT
-     * role — the combination the RT-scoped views require.
+     * a ketua rt: a citizen with a register entry that has an rt, plus the rt
+     * role — the combination the rt-scoped views require.
      */
     public function rt(string $rt = 'RT 01', string $hamlet = 'Dusun Ilir Jaya'): static
     {
@@ -100,7 +100,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * A signing official. Defaults to the village head; pass a position to seed
+     * a signing official. defaults to the village head; pass a position to seed
      * a secretary (or another office) whose queue and signing rights are scoped
      * accordingly.
      */
@@ -111,6 +111,7 @@ class UserFactory extends Factory
             'account_status' => AccountStatus::Active,
             'position' => $position->signatureTitle('Biatan Ilir'),
             'official_position' => $position,
+            ...self::staffCredentials(),
         ]);
     }
 
@@ -125,11 +126,33 @@ class UserFactory extends Factory
             'role' => $role,
             'account_status' => AccountStatus::Active,
             'position' => $position,
+            ...self::staffCredentials(),
         ]);
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * how a staff account is identified: a username instead of a nik.
+     *
+     * the nik is cleared rather than left over from the base definition,
+     * because that is what a real staff account looks like — the sign-in
+     * resolver refuses a nik for a staff role, so a factory that left one
+     * behind would be modelling a state the application never produces.
+     *
+     * the generated name starts with a letter and stays lowercase so it always
+     * satisfies {@see User::USERNAME_REGEX}.
+     *
+     * @return array<string, string|null>
+     */
+    private static function staffCredentials(): array
+    {
+        return [
+            'username' => 'staff'.fake()->unique()->numerify('#####'),
+            'nik' => null,
+        ];
+    }
+
+    /**
+     * indicate that the model's email address should be unverified.
      */
     public function unverified(): static
     {
@@ -139,7 +162,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model has two-factor authentication configured.
+     * indicate that the model has two-factor authentication configured.
      */
     public function withTwoFactor(): static
     {

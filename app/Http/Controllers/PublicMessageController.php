@@ -9,7 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Public aspiration form (SRS F-02.4).
+ * public aspiration form (srs f-02.4).
  */
 class PublicMessageController extends Controller
 {
@@ -21,7 +21,7 @@ class PublicMessageController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
             'subject' => ['required', 'string', 'max:150'],
             'message' => ['required', 'string', 'min:20', 'max:2000'],
-            // Honeypot: a real person leaves this hidden field empty.
+            // honeypot: a real person leaves this hidden field empty.
             'website' => ['prohibited'],
         ], [
             'message.min' => 'Tuliskan pesan Anda minimal 20 karakter agar kami dapat menindaklanjuti.',

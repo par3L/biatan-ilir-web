@@ -16,18 +16,18 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * The verification and validation workflow (SRS §3.3, M-08).
+ * the verification and validation workflow (srs §3.3, m-08).
  *
- * This is the only place a request's status changes. Each move validates the
+ * this is the only place a request's status changes. each move validates the
  * transition against {@see SubmissionStatus::nextTransitions()}, appends a
  * timeline entry and writes an audit record — all in one transaction, so a
  * request can never end up in a state with no trail explaining how it got there
- * (NF-16, NF-18).
+ * (nf-16, nf-18).
  */
 final class SubmissionWorkflow
 {
     /**
-     * A rejection or revision request must explain itself (SRS BR-09).
+     * a rejection or revision request must explain itself (srs br-09).
      */
     public const MIN_REASON_LENGTH = 20;
 
@@ -37,7 +37,7 @@ final class SubmissionWorkflow
     ) {}
 
     /**
-     * Citizen submits a draft, or resubmits after fixing attachments.
+     * citizen submits a draft, or resubmits after fixing attachments.
      */
     public function submit(Submission $submission, User $actor): Submission
     {
@@ -53,7 +53,7 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Operator opens the request and starts checking the attachments.
+     * operator opens the request and starts checking the attachments.
      */
     public function startVerification(Submission $submission, User $operator): Submission
     {
@@ -63,7 +63,7 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Send the request back for a fix, naming what is wrong (SRS F-05.6).
+     * send the request back for a fix, naming what is wrong (srs f-05.6).
      *
      * @param  list<int>  $flaggedAttachments  attachment ids to flag
      */
@@ -90,13 +90,13 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Attachments are complete — hand over to the signing office.
+     * attachments are complete — hand over to the signing office.
      *
-     * The request is routed to the office named by its letter type
+     * the request is routed to the office named by its letter type
      * ({@see LetterType::$signer_position}), and that office is
      * snapshotted onto the request so later changes to the letter-type
      * configuration cannot silently re-route work already in the queue
-     * (SRS F-08.3).
+     * (srs f-08.3).
      */
     public function forwardToValidator(Submission $submission, User $operator, ?string $note = null): Submission
     {
@@ -114,7 +114,7 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Validator hands the request back to the operator for rework.
+     * validator hands the request back to the operator for rework.
      */
     public function returnToOperator(Submission $submission, User $validator, string $reason): Submission
     {
@@ -126,8 +126,8 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Approve, sign and issue. The letter number is drawn here and nowhere
-     * else, so rejected requests never consume one (SRS BR-08).
+     * approve, sign and issue. the letter number is drawn here and nowhere
+     * else, so rejected requests never consume one (srs br-08).
      */
     public function approveAndSign(Submission $submission, User $validator): IssuedDocument
     {
@@ -135,9 +135,9 @@ final class SubmissionWorkflow
             throw new InvalidArgumentException('Hanya pejabat penanda tangan yang dapat menandatangani surat.');
         }
 
-        // The request may only be signed by an official holding the office it
-        // was routed to — a Sekdes cannot sign what is addressed to the Kepdes
-        // and vice versa (SRS F-08.3, separation of duties).
+        // the request may only be signed by an official holding the office it
+        // was routed to — a sekdes cannot sign what is addressed to the kepdes
+        // and vice versa (srs f-08.3, separation of duties).
         $target = $submission->assigned_position ?? $submission->letterType->signer_position;
 
         if (! $validator->signsFor($target)) {
@@ -163,7 +163,7 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Reject with a reason the citizen can act on (SRS BR-09).
+     * reject with a reason the citizen can act on (srs br-09).
      */
     public function reject(Submission $submission, User $actor, string $reason): Submission
     {
@@ -178,7 +178,7 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Citizen withdraws a request that has not been processed yet (F-04.11).
+     * citizen withdraws a request that has not been processed yet (f-04.11).
      */
     public function cancel(Submission $submission, User $actor): Submission
     {
@@ -193,7 +193,7 @@ final class SubmissionWorkflow
     }
 
     /**
-     * Move the request, recording the step and the reason for it.
+     * move the request, recording the step and the reason for it.
      *
      * @param  (callable(Submission): void)|null  $after
      */

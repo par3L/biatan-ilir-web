@@ -10,8 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The authenticated citizen's own profile. The NIK is masked and never returned
- * in full over the API (SRS §5.3, data minimisation).
+ * the authenticated citizen's own profile. the nik is masked and never returned
+ * in full over the api (srs §5.3, data minimisation).
  *
  * @mixin User
  */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Empty state over the village motif backdrop (design system §5).
+ * empty state over the village motif backdrop (design system §5).
  */
 import Icon from '@/components/sid/Icon.vue';
 

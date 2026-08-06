@@ -10,9 +10,9 @@ use App\Models\LetterType;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * The public service catalogue (SRS F-04.1).
+ * the public service catalogue (srs f-04.1).
  *
- * Each service lists its requirements, processing time, cost and the office
+ * each service lists its requirements, processing time, cost and the office
  * responsible — everything a citizen needs before deciding to apply.
  */
 class ServiceController extends Controller

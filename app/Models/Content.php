@@ -15,8 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Editorial content for the public portal: news, local products and
- * destinations (SRS F-01.3, F-01.4, F-01.6).
+ * editorial content for the public portal: news, local products and
+ * destinations (srs f-01.3, f-01.4, f-01.6).
  *
  * @property int $id
  * @property ContentType $type
@@ -70,7 +70,7 @@ class Content extends Model
     }
 
     /**
-     * Only published content is ever exposed on the public portal.
+     * only published content is ever exposed on the public portal.
      *
      * @param  Builder<$this>  $query
      */

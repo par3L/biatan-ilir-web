@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Compact metric tile for dashboards.
+ * compact metric tile for dashboards.
  */
 import Icon from '@/components/sid/Icon.vue';
 

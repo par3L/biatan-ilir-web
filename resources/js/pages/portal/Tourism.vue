@@ -35,7 +35,7 @@ function pickCategory(value: string): void {
         <div v-if="categories.length" class="mb-8 flex flex-wrap gap-2">
             <button
                 type="button"
-                class="inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150"
+                class="inline-flex h-11 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150 sm:h-9"
                 :class="
                     filter.category === ''
                         ? 'border-brand-600 bg-brand-600 text-paper'
@@ -49,7 +49,7 @@ function pickCategory(value: string): void {
                 v-for="category in categories"
                 :key="category"
                 type="button"
-                class="inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150"
+                class="inline-flex h-11 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150 sm:h-9"
                 :class="
                     filter.category === category
                         ? 'border-brand-600 bg-brand-600 text-paper'

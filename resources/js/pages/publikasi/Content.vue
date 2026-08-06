@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Staff Publikasi content list (SRS F-01.7).
+ * staff publikasi content list (srs f-01.7).
  *
- * Lists every editorial item — news, products, tourism — with quick filters,
- * a one-click publish toggle, and edit/delete actions. Drafts are marked so it
+ * lists every editorial item — news, products, tourism — with quick filters,
+ * a one-click publish toggle, and edit/delete actions. drafts are marked so it
  * is obvious what the public cannot yet see.
  */
 import { Head, Link, router } from '@inertiajs/vue3';
@@ -42,7 +42,7 @@ const search = ref(props.filter.search);
 const processing = ref(false);
 const deleteId = ref<number | null>(null);
 
-/** Re-query keeping the other active filters intact. */
+/** re-query keeping the other active filters intact. */
 function applyFilter(patch: Record<string, string>): void {
     router.get(
         '/publikasi/content',
@@ -81,7 +81,7 @@ function destroy(): void {
     <div class="space-y-6">
         <DashboardHeader
             title="Kelola konten portal"
-            description="Berita, produk, dan destinasi wisata yang tampil di portal publik desa."
+            description="Berita, produk, dan destinasi wisata yang tampil di portal publik kampung."
         >
             <template #actions>
                 <Link
@@ -113,7 +113,7 @@ function destroy(): void {
             <div class="flex flex-wrap gap-2">
                 <button
                     type="button"
-                    class="inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150"
+                    class="inline-flex h-11 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150 sm:h-9"
                     :class="
                         filter.type === '' || filter.type === 'all'
                             ? 'border-brand-600 bg-brand-600 text-paper'
@@ -127,7 +127,7 @@ function destroy(): void {
                     v-for="t in types"
                     :key="t.value"
                     type="button"
-                    class="inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150"
+                    class="inline-flex h-11 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150 sm:h-9"
                     :class="
                         filter.type === t.value
                             ? 'border-brand-600 bg-brand-600 text-paper'
@@ -141,7 +141,7 @@ function destroy(): void {
 
             <select
                 :value="filter.status || 'all'"
-                class="h-9 rounded-md border border-line-300 bg-white px-3 text-body-sm text-ink-700"
+                class="h-11 rounded-md border border-line-300 bg-white px-3 text-body-sm text-ink-700 sm:h-9"
                 @change="
                     applyFilter({
                         status: ($event.target as HTMLSelectElement).value,
@@ -154,18 +154,18 @@ function destroy(): void {
             </select>
 
             <form
-                class="ml-auto flex items-center gap-2"
+                class="flex w-full items-center gap-2 sm:ml-auto sm:w-auto"
                 @submit.prevent="applyFilter({ search })"
             >
                 <input
                     v-model="search"
                     type="search"
                     placeholder="Cari judul…"
-                    class="h-9 w-52 rounded-md border border-line-300 bg-white px-3 text-body-sm"
+                    class="h-11 min-w-0 flex-1 rounded-md border border-line-300 bg-white px-3 text-body-sm sm:h-9 sm:w-52 sm:flex-none"
                 />
                 <button
                     type="submit"
-                    class="inline-flex h-9 items-center rounded-md border border-line-300 px-3 text-body-sm font-medium text-ink-700 hover:border-brand-500"
+                    class="inline-flex h-11 shrink-0 items-center rounded-md border border-line-300 px-3 text-body-sm font-medium text-ink-700 hover:border-brand-500 sm:h-9"
                 >
                     Cari
                 </button>
@@ -226,7 +226,7 @@ function destroy(): void {
                                 ? 'Sembunyikan dari portal'
                                 : 'Publikasikan'
                         "
-                        class="text-ink-600 inline-flex size-9 items-center justify-center rounded-md border border-line-300 hover:border-brand-500 hover:text-brand-700 disabled:opacity-50"
+                        class="text-ink-600 inline-flex size-11 items-center justify-center rounded-md border border-line-300 hover:border-brand-500 hover:text-brand-700 disabled:opacity-50 sm:size-9"
                         @click="togglePublish(item.id)"
                     >
                         <EyeOff
@@ -248,7 +248,7 @@ function destroy(): void {
                     <Link
                         :href="`/publikasi/content/${item.id}/edit`"
                         title="Sunting"
-                        class="text-ink-600 inline-flex size-9 items-center justify-center rounded-md border border-line-300 hover:border-brand-500 hover:text-brand-700"
+                        class="text-ink-600 inline-flex size-11 items-center justify-center rounded-md border border-line-300 hover:border-brand-500 hover:text-brand-700 sm:size-9"
                     >
                         <Pencil
                             :size="17"
@@ -260,7 +260,7 @@ function destroy(): void {
                     <button
                         type="button"
                         title="Hapus"
-                        class="inline-flex size-9 items-center justify-center rounded-md border border-line-300 text-destructive hover:bg-state-reject-bg"
+                        class="inline-flex size-11 items-center justify-center rounded-md border border-line-300 text-destructive hover:bg-state-reject-bg sm:size-9"
                         @click="deleteId = item.id"
                     >
                         <Trash2
@@ -296,7 +296,7 @@ function destroy(): void {
         @click.self="deleteId = null"
     >
         <div
-            class="w-full max-w-md rounded-card border border-line-200 bg-white p-6 shadow-lg"
+            class="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-line-200 bg-white p-5 shadow-lg sm:p-6"
         >
             <h2 class="text-h4 text-ink-900">Hapus konten?</h2>
             <p class="text-ink-600 mt-2 text-body-sm">
@@ -306,7 +306,7 @@ function destroy(): void {
             <div class="mt-5 flex justify-end gap-2">
                 <button
                     type="button"
-                    class="inline-flex h-10 items-center rounded-md border border-line-300 px-4 font-semibold text-ink-700 hover:bg-surface-50"
+                    class="inline-flex h-11 items-center rounded-md border border-line-300 px-4 font-semibold text-ink-700 hover:bg-surface-50 sm:h-10"
                     @click="deleteId = null"
                 >
                     Batal
@@ -314,7 +314,7 @@ function destroy(): void {
                 <button
                     type="button"
                     :disabled="processing"
-                    class="inline-flex h-10 items-center rounded-md bg-destructive px-4 font-semibold text-paper hover:opacity-90 disabled:opacity-50"
+                    class="inline-flex h-11 items-center rounded-md bg-destructive px-4 font-semibold text-paper hover:opacity-90 disabled:opacity-50 sm:h-10"
                     @click="destroy"
                 >
                     Hapus konten

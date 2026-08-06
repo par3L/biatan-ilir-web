@@ -77,7 +77,7 @@ function reject(reason: string): void {
     );
 }
 
-/** Appoint the account as Ketua RT, or dismiss it back to a plain citizen. */
+/** appoint the account as ketua rt, or dismiss it back to a plain citizen. */
 function toggleRt(id: number): void {
     processing.value = true;
     router.post(
@@ -112,7 +112,7 @@ const TABS = [
                 v-for="tab in TABS"
                 :key="tab.value"
                 type="button"
-                class="inline-flex h-9 items-center gap-2 rounded-full border px-4 text-body-sm font-medium transition-colors duration-150"
+                class="inline-flex h-11 items-center gap-2 rounded-full border px-4 text-body-sm font-medium transition-colors duration-150 sm:h-9"
                 :class="
                     filter.status === tab.value
                         ? 'border-brand-600 bg-brand-600 text-paper'
@@ -208,14 +208,14 @@ const TABS = [
                         <button
                             type="button"
                             :disabled="processing"
-                            class="inline-flex h-10 items-center rounded-md bg-brand-600 px-4 font-semibold text-paper hover:bg-brand-700 disabled:opacity-60"
+                            class="inline-flex h-11 items-center rounded-md bg-brand-600 px-4 font-semibold text-paper hover:bg-brand-700 disabled:opacity-60 sm:h-10"
                             @click="verify(a.id)"
                         >
                             Verifikasi & aktifkan
                         </button>
                         <button
                             type="button"
-                            class="inline-flex h-10 items-center rounded-md border border-line-300 px-4 font-semibold text-destructive hover:bg-state-reject-bg"
+                            class="inline-flex h-11 items-center rounded-md border border-line-300 px-4 font-semibold text-destructive hover:bg-state-reject-bg sm:h-10"
                             @click="rejectId = a.id"
                         >
                             Tolak
@@ -230,7 +230,7 @@ const TABS = [
                         <button
                             type="button"
                             :disabled="processing || (!a.is_rt && !a.rt_area)"
-                            class="inline-flex h-10 items-center rounded-md border px-4 font-semibold transition-colors duration-150 disabled:opacity-50"
+                            class="inline-flex h-11 items-center rounded-md border px-4 font-semibold transition-colors duration-150 disabled:opacity-50 sm:h-10"
                             :class="
                                 a.is_rt
                                     ? 'border-line-300 text-ink-700 hover:bg-surface-50'

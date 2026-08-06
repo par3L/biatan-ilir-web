@@ -15,8 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A letter the office can issue, described entirely as data so a new service
- * can be added without a code change (SRS F-04.2, NF-21).
+ * a letter the office can issue, described entirely as data so a new service
+ * can be added without a code change (srs f-04.2, nf-21).
  *
  * @property int $id
  * @property string $code
@@ -90,7 +90,7 @@ class LetterType extends Model
     }
 
     /**
-     * Say "Gratis" explicitly when nothing is charged (content guide §7).
+     * say "gratis" explicitly when nothing is charged (content guide §7).
      */
     public function feeLabel(): string
     {

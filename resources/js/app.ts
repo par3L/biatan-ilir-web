@@ -10,10 +10,10 @@ import { initializeFlashToast } from '@/lib/flashToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'SID Biatan Ilir';
 
-/** Public pages that render inside the portal shell. */
+/** public pages that render inside the portal shell. */
 const PORTAL_PREFIXES = ['portal/', 'services/', 'verify/'];
 
-/** Signed-in pages that render inside the dashboard shell. */
+/** signed-in pages that render inside the dashboard shell. */
 const DASHBOARD_PREFIXES = [
     'dashboard/',
     'submissions/',
@@ -28,7 +28,7 @@ createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            // The printable letter is a document, not a page in a shell.
+            // the printable letter is a document, not a page in a shell.
             case name === 'letter/Print':
                 return null;
             case PORTAL_PREFIXES.some((prefix) => name.startsWith(prefix)):
@@ -44,14 +44,14 @@ createInertiaApp({
         }
     },
     /*
-     * Register Pinia on the Vue app.
+     * register pinia on the vue app.
      *
-     * `withApp` is used rather than a custom `setup` so Inertia keeps owning how
-     * the app is created and mounted — including its CSR/SSR branching and the
-     * automatic page resolution provided by `@inertiajs/vite`. Overriding
+     * `withApp` is used rather than a custom `setup` so inertia keeps owning how
+     * the app is created and mounted — including its csr/ssr branching and the
+     * automatic page resolution provided by `@inertiajs/vite`. overriding
      * `setup` would mean re-implementing all of that by hand.
      *
-     * The Pinia instance is created per app rather than as a module singleton,
+     * the pinia instance is created per app rather than as a module singleton,
      * so a server-rendered request can never leak state into another request.
      */
     withApp: (app) => {
@@ -62,8 +62,8 @@ createInertiaApp({
     },
 });
 
-// This will set light / dark mode on page load...
+// this will set light / dark mode on page load...
 initializeTheme();
 
-// This will listen for flash toast data from the server...
+// this will listen for flash toast data from the server...
 initializeFlashToast();

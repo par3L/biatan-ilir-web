@@ -6,7 +6,7 @@ use App\Models\Setting;
 use App\Services\LetterNumbering;
 
 /**
- * Official letter numbering (SRS BR-08, NF-16, Lampiran B).
+ * official letter numbering (srs br-08, nf-16, lampiran b).
  */
 beforeEach(function (): void {
     Setting::set('village_identity', [
@@ -23,7 +23,7 @@ it('issues sequential numbers per classification code', function (): void {
 
     expect($first['sequence'])->toBe(1)
         ->and($second['sequence'])->toBe(2)
-        // A different classification keeps its own counter.
+        // a different classification keeps its own counter.
         ->and($other['sequence'])->toBe(1);
 });
 

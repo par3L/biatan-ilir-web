@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Dashboard page header: title, optional description, action slot.
+ * dashboard page header: title, optional description, action slot.
  */
 defineProps<{
     title: string;

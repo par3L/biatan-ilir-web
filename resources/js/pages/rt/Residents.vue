@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * A Ketua RT's read-only view of their own RT (SRS §3.1 — RT scope).
+ * a ketua rt's read-only view of their own rt (srs §3.1 — rt scope).
  *
- * The scope is fixed to the leader's own RT on the server; this page only
- * displays it. NIK is masked — a Ketua RT sees who lives in the RT and the
+ * the scope is fixed to the leader's own rt on the server; this page only
+ * displays it. nik is masked — a ketua rt sees who lives in the rt and the
  * household picture, not the office's full confidential identifiers.
  */
 import { Head, Link } from '@inertiajs/vue3';
@@ -56,8 +56,8 @@ defineProps<{
             </p>
             <p class="mt-1 text-body-sm text-ink-700">
                 Akun Anda belum tertaut ke data kependudukan yang memuat nomor
-                RT. Hubungi operator desa untuk mencocokkan data Anda terlebih
-                dahulu.
+                RT. Hubungi operator kampung untuk mencocokkan data Anda
+                terlebih dahulu.
             </p>
         </div>
 

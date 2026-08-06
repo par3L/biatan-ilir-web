@@ -7,10 +7,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Population register (SRS §5.1 — families, residents).
+ * population register (srs §5.1 — families, residents).
  *
- * `nik` and `family_card_no` are confidential under UU PDP, so they are stored
- * encrypted. A blind index (`*_hash`) carries the uniqueness constraint and
+ * `nik` and `family_card_no` are confidential under uu pdp, so they are stored
+ * encrypted. a blind index (`*_hash`) carries the uniqueness constraint and
  * makes exact-match lookup possible without decrypting every row.
  */
 return new class extends Migration
@@ -54,7 +54,7 @@ return new class extends Migration
             $table->date('moved_at')->nullable();
             $table->timestamps();
 
-            // Deletions are soft and must carry a reason (SRS BR-06).
+            // deletions are soft and must carry a reason (srs br-06).
             $table->softDeletes();
             $table->string('deletion_reason')->nullable();
 

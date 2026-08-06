@@ -12,18 +12,19 @@ use App\Models\Resident;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 /**
- * Demonstration accounts, one per role, so every screen can be reviewed.
+ * demonstration accounts, one per role, so every screen can be reviewed.
  *
- * Development only — production starts with a single administrator created by
- * an installer command. All demo accounts share the password `password`.
+ * development only — production starts with a single administrator created by
+ * an installer command. all demo accounts share the password `password`.
  */
 class AccountSeeder extends Seeder
 {
     public function run(): void
     {
-        // A household in RT 02 for the primary demo citizen.
+        // a household in rt 02 for the primary demo citizen.
         $family = Family::factory()->create([
             'family_card_no' => '6405010203040001',
             'address' => 'Jalan Poros Biatan Ilir No. 12',
@@ -52,15 +53,15 @@ class AccountSeeder extends Seeder
             'resident_id' => $resident->id,
         ]);
 
-        // A second citizen still waiting for verification, so the "can draft but
-        // cannot submit" rule is visible (BR-05).
+        // a second citizen still waiting for verification, so the "can draft but
+        // cannot submit" rule is visible (br-05).
         $this->make('Lestari Wulandari', 'warga-baru@biatanilir.desa.id', Role::Citizen, extra: [
             'nik' => '6405014403950002',
             'account_status' => AccountStatus::PendingVerification,
         ]);
 
-        // A Ketua RT overseeing the same RT (RT 02, Dusun Ilir Jaya): their own
-        // household plus every other resident registered to that RT.
+        // a ketua rt overseeing the same rt (rt 02, dusun ilir jaya): their own
+        // household plus every other resident registered to that rt.
         $rtFamily = Family::factory()->create([
             'family_card_no' => '6405010203040002',
             'address' => 'Jalan Poros Biatan Ilir No. 21',
@@ -88,18 +89,31 @@ class AccountSeeder extends Seeder
             'resident_id' => $rtResident->id,
         ]);
 
-        // Staff, one per role. The two officials hold different signing offices
-        // so per-position routing (SK-DOM → Sekretaris, others → Kepala) is
+        // staff, one per role. the two officials hold different signing offices
+        // so per-position routing (sk-dom → sekretaris, others → kepala) is
         // visible on the dashboard.
-        $this->make('Wahyu Nugroho', 'publikasi@biatanilir.desa.id', Role::Publikasi, 'Staff Publikasi & Dokumentasi');
-        $this->make('Rusmiati', 'verifikasi@biatanilir.desa.id', Role::Verification, 'Kaur Pelayanan');
-        $this->make('Sudirman', 'kepala-desa@biatanilir.desa.id', Role::Official, 'Kepala Desa Biatan Ilir', [
+        //
+        // staff sign in with a username, not a nik, so these accounts carry no
+        // nik at all: an office holder is not necessarily a resident of this
+        // village, and leaving a nik on the row would be personal data the
+        // system has no use for.
+        $this->make('Wahyu Nugroho', 'publikasi@biatanilir.desa.id', Role::Publikasi, 'Staff Publikasi & Dokumentasi', [
+            'username' => 'publikasi',
+        ]);
+        $this->make('Rusmiati', 'verifikasi@biatanilir.desa.id', Role::Verification, 'Kaur Pelayanan', [
+            'username' => 'verifikasi',
+        ]);
+        $this->make('Sudirman', 'kepala-kampung@biatanilir.desa.id', Role::Official, 'Kepala Kampung Biatan Ilir', [
+            'username' => 'kepala',
             'official_position' => OfficialPosition::VillageHead,
         ]);
-        $this->make('Rahmawati', 'sekretaris-desa@biatanilir.desa.id', Role::Official, 'Sekretaris Desa Biatan Ilir', [
+        $this->make('Rahmawati', 'sekretaris-kampung@biatanilir.desa.id', Role::Official, 'Sekretaris Kampung Biatan Ilir', [
+            'username' => 'sekretaris',
             'official_position' => OfficialPosition::VillageSecretary,
         ]);
-        $this->make('Administrator SID', 'admin@biatanilir.desa.id', Role::SuperAdmin, 'Administrator Sistem');
+        $this->make('Administrator SID', 'admin@biatanilir.desa.id', Role::SuperAdmin, 'Administrator Sistem', [
+            'username' => 'admin',
+        ]);
     }
 
     /**
@@ -118,10 +132,23 @@ class AccountSeeder extends Seeder
             ...$extra,
         ]);
 
+        // fail loudly rather than seed an account nobody can sign in to. staff
+        // need a username, warga need a nik; an earlier version filled in a
+        // random nik here, which produced accounts whose credentials existed
+        // but were unknowable.
+        $identifier = $role->isStaff() ? $user->username : $user->nik;
+
+        if ($identifier === null) {
+            throw new RuntimeException(
+                $role->isStaff()
+                    ? "Demo staff account {$email} has no username to sign in with."
+                    : "Demo citizen account {$email} has no nik to sign in with."
+            );
+        }
+
         $user->forceFill([
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
-            'nik' => $user->nik ?? '6405'.random_int(100000000000, 999999999999),
         ])->save();
 
         return $user;

@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One step on a request's timeline. The acting role is named, never the officer
- * personally (SRS §4 — request timeline).
+ * one step on a request's timeline. the acting role is named, never the officer
+ * personally (srs §4 — request timeline).
  *
  * @mixin StatusHistory
  */

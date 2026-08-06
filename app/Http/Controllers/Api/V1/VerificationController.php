@@ -10,10 +10,10 @@ use App\Models\IssuedDocument;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Public letter verification by QR token (SRS F-04.13).
+ * public letter verification by qr token (srs f-04.13).
  *
- * The token is unguessable and the response carries no full personal data, so
- * the endpoint is safe to expose without authentication. It is nonetheless rate
+ * the token is unguessable and the response carries no full personal data, so
+ * the endpoint is safe to expose without authentication. it is nonetheless rate
  * limited to blunt any attempt to probe tokens in bulk.
  */
 class VerificationController extends Controller

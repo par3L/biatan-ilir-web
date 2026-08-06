@@ -10,9 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A citizen's letter request.
+ * a citizen's letter request.
  *
- * The listing carries a compact summary; a single-item response — any endpoint
+ * the listing carries a compact summary; a single-item response — any endpoint
  * that eager-loads the `attachments` relation — additionally exposes the
  * answered form, attachments, timeline and, once issued, the letter record.
  *
@@ -43,7 +43,7 @@ class SubmissionResource extends JsonResource
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
 
-        // Detail-shaped responses eager-load the attachments; the listing does
+        // detail-shaped responses eager-load the attachments; the listing does
         // not, keeping the history feed light.
         if (! $this->resource->relationLoaded('attachments')) {
             return $data;

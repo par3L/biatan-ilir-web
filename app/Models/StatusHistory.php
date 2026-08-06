@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * One step on a request's timeline (SRS F-04.7).
+ * one step on a request's timeline (srs f-04.7).
  *
  * @property int $id
  * @property int $submission_id
@@ -59,8 +59,8 @@ class StatusHistory extends Model
     }
 
     /**
-     * The timeline names the role that acted, never the officer personally
-     * (SRS §4 — request timeline).
+     * the timeline names the role that acted, never the officer personally
+     * (srs §4 — request timeline).
      */
     public function actorLabel(): string
     {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Location panel with coordinates and a link out to a map service.
+ * location panel with coordinates and a link out to a map service.
  *
- * A third-party map is loaded on demand rather than embedded by default: an
- * embedded tile server would send every visitor's IP to an external party
- * before they asked for a map (SRS NF-11, design system §1).
+ * a third-party map is loaded on demand rather than embedded by default: an
+ * embedded tile server would send every visitor's ip to an external party
+ * before they asked for a map (srs nf-11, design system §1).
  */
 import { ExternalLink, MapPin } from '@lucide/vue';
 import { computed, ref } from 'vue';

@@ -18,8 +18,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Role-aware landing page. A citizen (and a Ketua RT) sees their own requests;
- * verification and signing staff see the state of the queue; a Staff Publikasi
+ * role-aware landing page. a citizen (and a ketua rt) sees their own requests;
+ * verification and signing staff see the state of the queue; a staff publikasi
  * sees the state of the public content they maintain.
  */
 class DashboardController extends Controller
@@ -28,7 +28,7 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // Staff Publikasi work on content, not submissions, so they get a
+        // staff publikasi work on content, not submissions, so they get a
         // content-oriented dashboard with no queue data they cannot act on.
         if ($user->role === Role::Publikasi) {
             return Inertia::render('dashboard/Index', [
@@ -80,8 +80,8 @@ class DashboardController extends Controller
      */
     private function staffSummary(User $user): array
     {
-        // An official's signing count is scoped to the office they hold, so the
-        // card reflects the work that is actually theirs (SRS F-08.3).
+        // an official's signing count is scoped to the office they hold, so the
+        // card reflects the work that is actually theirs (srs f-08.3).
         $awaitingSignature = Submission::query()->withStatus(SubmissionStatus::validatorQueue());
 
         if ($user->role === Role::Official && $user->official_position !== null) {
@@ -182,7 +182,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * A single, clear next action — the thing the person came here to do.
+     * a single, clear next action — the thing the person came here to do.
      *
      * @return array<string, string>|null
      */
@@ -191,7 +191,7 @@ class DashboardController extends Controller
         if (! $user->isStaff() && $user->account_status === AccountStatus::PendingVerification) {
             return [
                 'tone' => 'review',
-                'title' => 'Akun Anda sedang diverifikasi operator desa',
+                'title' => 'Akun Anda sedang diverifikasi operator kampung',
                 'message' => 'Anda sudah dapat menyiapkan draf pengajuan, tetapi belum dapat mengirimkannya. Verifikasi biasanya selesai dalam 1 hari kerja.',
             ];
         }
@@ -220,7 +220,7 @@ class DashboardController extends Controller
         return $overdue === 0 ? null : [
             'tone' => 'review',
             'title' => "{$overdue} pengajuan melewati batas waktu layanan",
-            'message' => 'Standar layanan desa adalah verifikasi maksimal 1 hari kerja dan total 3 hari kerja.',
+            'message' => 'Standar layanan kampung adalah verifikasi maksimal 1 hari kerja dan total 3 hari kerja.',
             'link' => '/staff/queue',
             'link_label' => 'Buka antrean',
         ];

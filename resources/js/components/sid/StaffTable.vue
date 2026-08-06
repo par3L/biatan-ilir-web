@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Queue table that collapses to stacked cards on mobile rather than scrolling
+ * queue table that collapses to stacked cards on mobile rather than scrolling
  * horizontally (design system §4 — tables).
  */
 import { Link } from '@inertiajs/vue3';

@@ -7,8 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Account fields for citizen registration and role assignment
- * (SRS F-03.1, F-03.3, F-03.6).
+ * account fields for citizen registration and role assignment
+ * (srs f-03.1, f-03.3, f-03.6).
  */
 return new class extends Migration
 {
@@ -22,15 +22,15 @@ return new class extends Migration
             $table->string('nik_hash', 64)->nullable()->unique();
             $table->string('phone', 20)->nullable();
 
-            // Set once an operator has matched the registrant to the register.
+            // set once an operator has matched the registrant to the register.
             $table->foreignId('resident_id')->nullable()->constrained('residents')->nullOnDelete();
             $table->string('id_card_path')->nullable();
 
-            // Printed under the signature on issued letters.
+            // printed under the signature on issued letters.
             $table->string('position', 120)->nullable();
 
-            // For the `official` role only: which signing office this user holds
-            // (see App\Enums\OfficialPosition). Letters routed to that office may
+            // for the `official` role only: which signing office this user holds
+            // (see App\Enums\OfficialPosition). letters routed to that office may
             // be signed by this user.
             $table->string('official_position', 30)->nullable()->index();
 

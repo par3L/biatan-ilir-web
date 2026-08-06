@@ -11,11 +11,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * A published statistic.
+ * a published statistic.
  *
  * `source` and `updated_on` are not optional: a number without its source and
  * date is the fastest way to lose a reader's trust
- * (design system §4, SRS BR-02).
+ * (design system §4, srs br-02).
  *
  * @property int $id
  * @property string $label

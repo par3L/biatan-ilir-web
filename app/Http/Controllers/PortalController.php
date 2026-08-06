@@ -17,10 +17,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The public village profile (SRS M-01, M-02).
+ * the public village profile (srs m-01, m-02).
  *
- * Everything here is readable without an account and contains no personal data
- * (SRS B-05, §5.3).
+ * everything here is readable without an account and contains no personal data
+ * (srs b-05, §5.3).
  */
 class PortalController extends Controller
 {
@@ -141,7 +141,7 @@ class PortalController extends Controller
     }
 
     /**
-     * Published content of the expected type, or a 404. Drafts must never be
+     * published content of the expected type, or a 404. drafts must never be
      * reachable by guessing a slug.
      */
     private function publishedContent(Content $content, ContentType $type): Content
@@ -174,7 +174,7 @@ class PortalController extends Controller
     }
 
     /**
-     * Compact content cards for the portal, newest first.
+     * compact content cards for the portal, newest first.
      *
      * @return list<array<string, string|null>>
      */
@@ -219,10 +219,10 @@ class PortalController extends Controller
     }
 
     /**
-     * Statistics always travel with their source and last-updated date (BR-02).
+     * statistics always travel with their source and last-updated date (br-02).
      *
-     * Kept as a Collection because callers filter and slice it. The value type
-     * is `mixed` rather than the exact array shape: PHPStan's Collection is
+     * kept as a collection because callers filter and slice it. the value type
+     * is `mixed` rather than the exact array shape: PHPStan's collection is
      * invariant, so a shaped generic here trips a false covariance error.
      *
      * @return Collection<int, mixed>

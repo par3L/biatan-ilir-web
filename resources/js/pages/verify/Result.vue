@@ -24,7 +24,7 @@ const valid = computed(() => props.result !== null && props.result.valid);
     <Head title="Hasil Verifikasi Surat" />
 
     <div
-        class="mx-auto screen-section max-w-[720px] px-4 py-14 sm:px-6 md:py-20"
+        class="mx-auto screen-section max-w-[720px] px-4 py-12 sm:px-6 md:py-16"
     >
         <!-- Not found -->
         <div
@@ -43,8 +43,8 @@ const valid = computed(() => props.result !== null && props.result.valid);
             <h1 class="mt-5 text-h2 text-ink-900">Surat tidak ditemukan</h1>
             <p class="mx-auto mt-3 measure text-body text-ink-500">
                 Kode verifikasi tidak dikenali. Pastikan Anda memasukkan kode
-                dengan benar, atau surat tersebut mungkin bukan surat resmi Desa
-                Biatan Ilir.
+                dengan benar, atau surat tersebut mungkin bukan surat resmi
+                Kampung Biatan Ilir.
             </p>
             <Link
                 href="/verify"

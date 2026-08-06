@@ -10,10 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The public result of scanning a letter's QR code (SRS F-04.13).
+ * the public result of scanning a letter's qr code (srs f-04.13).
  *
- * It confirms authenticity and validity while showing no full personal data:
- * the name is masked and neither NIK nor the letter body is exposed. Anyone
+ * it confirms authenticity and validity while showing no full personal data:
+ * the name is masked and neither nik nor the letter body is exposed. anyone
  * holding the paper can already read those; a guessed token should learn
  * nothing.
  *
@@ -44,7 +44,7 @@ class VerificationResource extends JsonResource
     }
 
     /**
-     * Human-readable validity, matching the public verification page copy.
+     * human-readable validity, matching the public verification page copy.
      */
     private function statusLabel(): string
     {

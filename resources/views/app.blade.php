@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#0B3948">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+        {{-- inline script: applies the stored or system theme before first paint, so the page never flashes the wrong one --}}
         <script>
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
@@ -20,7 +20,7 @@
             })();
         </script>
 
-        {{-- Inline style to set the HTML background color based on our theme in app.css --}}
+        {{-- inline style: sets the page background from the theme in app.css, matching the script above --}}
         <style>
             html {
                 background-color: #ffffff;
@@ -31,11 +31,17 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        {{-- site icon: the kabupaten berau emblem. the svg is the primary icon;
+             the png/ico files are flattened from that same svg for browsers that
+             cannot use an svg icon, and favicon.ico must exist because browsers
+             request it at the site root on their own. see public/images/README.md
+             for how to regenerate them. --}}
+        <link rel="icon" href="/logo_berau.svg" type="image/svg+xml">
+        <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+        <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        {{-- Preload the two faces that render above the fold; the rest load on demand. --}}
+        {{-- preload the two faces that render above the fold; the rest load on demand. --}}
         <link rel="preload" href="/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="/fonts/plus-jakarta-sans-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 

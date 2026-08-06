@@ -14,8 +14,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Service statistics: volume per type, average processing time and rejection
- * rate (SRS F-07.9).
+ * service statistics: volume per type, average processing time and rejection
+ * rate (srs f-07.9).
  */
 class ReportController extends Controller
 {

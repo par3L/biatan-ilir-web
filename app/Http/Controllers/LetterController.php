@@ -12,10 +12,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The printable issued letter (SRS F-04.9).
+ * the printable issued letter (srs f-04.9).
  *
- * Rendered as a print-optimised A4 page carrying the letterhead, the signature
- * block and the verification QR. The citizen prints it or saves it as PDF from
+ * rendered as a print-optimised a4 page carrying the letterhead, the signature
+ * block and the verification qr. the citizen prints it or saves it as pdf from
  * the browser; the archived record of what was issued is the immutable snapshot
  * in `issued_documents`, not this rendering.
  */

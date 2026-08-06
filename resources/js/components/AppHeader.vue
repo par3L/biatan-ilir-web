@@ -47,7 +47,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const page = usePage();
-// This header only renders inside authenticated layouts.
+// this header only renders inside authenticated layouts.
 const auth = computed(() => ({
     ...page.props.auth,
     user: page.props.auth.user!,

@@ -25,25 +25,28 @@ defineProps<{
     <Head title="Letak & Wilayah" />
 
     <PageHeading
-        title="Letak & wilayah desa"
-        description="Posisi geografis, batas administratif, kondisi topografi, dan akses menuju Desa Biatan Ilir."
+        title="Letak & wilayah kampung"
+        description="Posisi geografis, batas administratif, kondisi topografi, dan akses menuju Kampung Biatan Ilir."
         :breadcrumbs="[
-            { label: 'Profil Desa', href: '/profile' },
+            { label: 'Profil Kampung', href: '/profile' },
             { label: 'Letak & wilayah' },
         ]"
     />
 
     <div
-        class="mx-auto screen-section max-w-[1200px] px-4 py-16 sm:px-6 md:py-20"
+        class="mx-auto screen-section max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
     >
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
-            <div>
+            <!-- min-w-0: a grid item defaults to min-width:auto, so without this
+                 any wide child sets the column's floor and the page scrolls
+                 sideways instead of the child clipping or scrolling itself. -->
+            <div class="min-w-0">
                 <LocationMap
                     v-if="location.coordinates"
                     :lat="location.coordinates.lat"
                     :lng="location.coordinates.lng"
                     :zoom="location.zoom ?? 13"
-                    label="Kantor Desa Biatan Ilir"
+                    label="Kantor Kampung Biatan Ilir"
                 />
 
                 <p v-if="location.note" class="mt-3 text-body-sm text-ink-400">
@@ -92,12 +95,56 @@ defineProps<{
                             Jarak ke pusat pemerintahan
                         </h2>
 
-                        <div class="mt-5 overflow-x-auto">
-                            <table
-                                class="w-full min-w-[480px] border-collapse text-body-sm"
+                        <!-- phones get a stacked card per destination. the
+                             table needs ~480px of width for three columns to
+                             stay legible, which is wider than a phone screen and
+                             pushed the whole page sideways. same pattern the
+                             staff tables use. -->
+                        <ul class="mt-5 space-y-3 md:hidden">
+                            <li
+                                v-for="row in location.distances ?? []"
+                                :key="row.destination"
+                                class="rounded-card border border-line-200 p-4"
                             >
+                                <p
+                                    class="text-body-sm font-medium text-ink-900"
+                                >
+                                    {{ row.destination }}
+                                </p>
+                                <dl class="mt-3 flex gap-6">
+                                    <div>
+                                        <dt
+                                            class="text-label text-ink-500 uppercase"
+                                        >
+                                            Jarak
+                                        </dt>
+                                        <dd
+                                            class="mt-0.5 text-body-sm text-ink-900 tabular"
+                                        >
+                                            {{ row.value }}
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt
+                                            class="text-label text-ink-500 uppercase"
+                                        >
+                                            Waktu tempuh
+                                        </dt>
+                                        <dd
+                                            class="mt-0.5 text-body-sm text-ink-700 tabular"
+                                        >
+                                            {{ row.travel }}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </li>
+                        </ul>
+
+                        <div class="mt-5 hidden overflow-x-auto md:block">
+                            <table class="w-full border-collapse text-body-sm">
                                 <caption class="sr-only">
-                                    Jarak dan waktu tempuh dari Desa Biatan Ilir
+                                    Jarak dan waktu tempuh dari Kampung Biatan
+                                    Ilir
                                 </caption>
                                 <thead>
                                     <tr class="bg-surface-50 text-left">
@@ -148,7 +195,7 @@ defineProps<{
                 </div>
             </div>
 
-            <aside class="space-y-6">
+            <aside class="min-w-0 space-y-6">
                 <div class="rounded-card border border-line-200 bg-white p-6">
                     <div class="flex items-center gap-3">
                         <span

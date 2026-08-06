@@ -10,11 +10,11 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Public letter verification (SRS F-04.13).
+ * public letter verification (srs f-04.13).
  *
- * Scanning the QR on a letter confirms that the letter is genuine and still
- * valid. It deliberately shows no full personal data: the applicant's name is
- * masked, and neither NIK nor the letter's contents are exposed. Anyone holding
+ * scanning the qr on a letter confirms that the letter is genuine and still
+ * valid. it deliberately shows no full personal data: the applicant's name is
+ * masked, and neither nik nor the letter's contents are exposed. anyone holding
  * the paper can already read those; anyone who merely guessed a token should
  * learn nothing.
  */

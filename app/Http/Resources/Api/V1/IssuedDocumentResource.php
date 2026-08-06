@@ -9,9 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The issued-letter record returned to its own applicant. The QR token is never
+ * the issued-letter record returned to its own applicant. the qr token is never
  * exposed here — it is public-facing and lives only on the printed letter and
- * the verification endpoint (SRS F-04.13).
+ * the verification endpoint (srs f-04.13).
  *
  * @mixin IssuedDocument
  */

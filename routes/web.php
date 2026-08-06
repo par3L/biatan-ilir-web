@@ -24,11 +24,7 @@ use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\ValidationController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Public portal — no login
-|--------------------------------------------------------------------------
-*/
+// public portal, reachable without logging in.
 
 Route::get('/', [PortalController::class, 'home'])->name('home');
 Route::get('/profile', [PortalController::class, 'profile'])->name('profile');
@@ -45,7 +41,7 @@ Route::get('/news/{content:slug}', [PortalController::class, 'newsDetail'])->nam
 Route::get('/services', [PublicServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{letterType:slug}', [PublicServiceController::class, 'show'])->name('services.show');
 
-// Public letter verification (SRS F-04.13). Rate limited because the endpoint
+// public letter verification (srs f-04.13). rate limited because the endpoint
 // is unauthenticated and takes a token.
 Route::get('/verify', [LetterVerificationController::class, 'index'])->name('verify.index');
 Route::get('/verify/{token}', [LetterVerificationController::class, 'show'])
@@ -56,11 +52,7 @@ Route::post('/messages', [PublicMessageController::class, 'store'])
     ->middleware('throttle:5,10')
     ->name('messages.store');
 
-/*
-|--------------------------------------------------------------------------
-| Citizen area — requires login
-|--------------------------------------------------------------------------
-*/
+// citizen area. everything here needs a verified account.
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -82,9 +74,9 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('submissions/{submission}/letter', [LetterController::class, 'show'])->name('letter.show');
 
     /*
-     * Ketua RT — a citizen additionally trusted to view the residents of their
-     * own RT (SRS §3.1 — RT scope). Read-only; every record is scoped to the
-     * RT's own hamlet and RT number in the controller.
+     * ketua rt — a citizen additionally trusted to view the residents of their
+     * own rt (srs §3.1 — rt scope). read-only; every record is scoped to the
+     * rt's own hamlet and rt number in the controller.
      */
     Route::middleware('role:rt')->prefix('rt')->name('rt.')->group(function (): void {
         Route::get('residents', [RtResidentController::class, 'index'])->name('residents.index');
@@ -93,21 +85,18 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 });
 
 /*
-|--------------------------------------------------------------------------
-| Publikasi — public content & front-page copy
-|--------------------------------------------------------------------------
-|
-| Staff Publikasi (and the super administrator) maintain the news, products,
-| tourism entries and the editable village profile shown on the public portal
-| (SRS F-01.7). They cannot touch submissions or the population register.
-|
-*/
+ * publikasi: public content and front-page copy.
+ *
+ * staff publikasi (and the super administrator) maintain the news, products,
+ * tourism entries and the editable village profile shown on the public portal
+ * (srs f-01.7). they cannot touch submissions or the population register.
+ */
 
 Route::middleware(['auth', 'verified', 'role:publikasi,super_admin'])
     ->prefix('publikasi')
     ->name('publikasi.')
     ->group(function (): void {
-        // Bound by id, not slug: a CMS edits by stable key, and the slug may be
+        // bound by id, not slug: a cms edits by stable key, and the slug may be
         // changed on the very form these routes serve.
         Route::get('content', [ContentController::class, 'index'])->name('content.index');
         Route::get('content/new', [ContentController::class, 'create'])->name('content.create');
@@ -121,11 +110,7 @@ Route::middleware(['auth', 'verified', 'role:publikasi,super_admin'])
         Route::patch('profile', [VillageProfileController::class, 'update'])->name('profile.update');
     });
 
-/*
-|--------------------------------------------------------------------------
-| Staff area — operators & validators
-|--------------------------------------------------------------------------
-*/
+// staff area: verification staff, signing officials and the super administrator.
 
 Route::middleware(['auth', 'verified', 'role:verification,official,super_admin'])
     ->prefix('staff')
@@ -153,7 +138,7 @@ Route::middleware(['auth', 'verified', 'role:verification,official,super_admin']
         Route::post('accounts/{user}/verify', [ResidentAccountController::class, 'verify'])->name('accounts.verify');
         Route::post('accounts/{user}/reject', [ResidentAccountController::class, 'reject'])->name('accounts.reject');
 
-        // Appoint or dismiss a Ketua RT (SRS §3.1). Any of these staff may do
+        // appoint or dismiss a ketua rt (srs §3.1). any of these staff may do
         // it; the policy check inside enforces canAssignRt().
         Route::post('accounts/{user}/rt-role', [ResidentAccountController::class, 'toggleRtRole'])->name('accounts.rt-role');
 
@@ -161,11 +146,7 @@ Route::middleware(['auth', 'verified', 'role:verification,official,super_admin']
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     });
 
-/*
-|--------------------------------------------------------------------------
-| Validation — signing officer only
-|--------------------------------------------------------------------------
-*/
+// validation desk. only a signing official may reach it.
 
 Route::middleware(['auth', 'verified', 'role:official'])
     ->prefix('validation')
@@ -178,19 +159,29 @@ Route::middleware(['auth', 'verified', 'role:official'])
         Route::post('{submission}/reject', [ValidationController::class, 'reject'])->name('reject');
     });
 
-/*
-|--------------------------------------------------------------------------
-| System administration
-|--------------------------------------------------------------------------
-*/
+// system administration.
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware('role:super_admin')->group(function (): void {
         Route::get('users', [UserController::class, 'index'])->name('users.index');
-        Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+
+        // changing a role or account status is privilege escalation, so the
+        // administrator must re-enter their password first. this limits the
+        // damage of an unattended session or a stolen cookie (owasp asvs 4.0
+        // §2.2 — re-authentication before sensitive operations).
+        Route::patch('users/{user}', [UserController::class, 'update'])
+            ->middleware('password.confirm')
+            ->name('users.update');
+
+        // handing out a new sign-in name or password is at least as sensitive
+        // as a role change — it grants someone access under an existing
+        // identity — so it sits behind the same re-authentication gate.
+        Route::patch('users/{user}/credentials', [UserController::class, 'credentials'])
+            ->middleware('password.confirm')
+            ->name('users.credentials');
     });
 
-    // A signing official may also read the trail (SRS §3.1).
+    // a signing official may also read the trail (srs §3.1).
     Route::get('audit', AuditController::class)
         ->middleware('role:super_admin,official')
         ->name('audit');

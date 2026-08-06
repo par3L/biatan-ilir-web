@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Editorial content types managed through the dashboard (SRS F-01.7).
+ * editorial content types managed through the dashboard (srs f-01.7).
  */
 enum ContentType: string
 {
@@ -17,7 +17,7 @@ enum ContentType: string
     {
         return match ($this) {
             self::News => 'Berita & pengumuman',
-            self::Product => 'Produk & keunikan desa',
+            self::Product => 'Produk & keunikan kampung',
             self::Tourism => 'Destinasi wisata',
         };
     }

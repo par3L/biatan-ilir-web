@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Request timeline: one entry per step with its timestamp, the role that acted
- * and the note left behind (design system §4, SRS F-04.7).
+ * request timeline: one entry per step with its timestamp, the role that acted
+ * and the note left behind (design system §4, srs f-04.7).
  *
- * The acting officer is named by role, never personally.
+ * the acting officer is named by role, never personally.
  */
 import Icon from '@/components/sid/Icon.vue';
 import type { HistoryStep, Tone } from '@/types/sid';

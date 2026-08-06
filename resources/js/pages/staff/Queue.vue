@@ -50,7 +50,7 @@ function apply(patch: Record<string, string>): void {
         <div class="flex flex-wrap gap-2">
             <button
                 type="button"
-                class="inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150"
+                class="inline-flex h-11 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150 sm:h-9"
                 :class="
                     filter.status === ''
                         ? 'border-brand-600 bg-brand-600 text-paper'
@@ -64,7 +64,7 @@ function apply(patch: Record<string, string>): void {
                 v-for="s in statuses"
                 :key="s.value"
                 type="button"
-                class="inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150"
+                class="inline-flex h-11 items-center rounded-full border px-4 text-body-sm font-medium transition-colors duration-150 sm:h-9"
                 :class="
                     filter.status === s.value
                         ? 'border-brand-600 bg-brand-600 text-paper'

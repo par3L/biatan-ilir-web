@@ -12,8 +12,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The archive of issued letters and the outgoing-letter register
- * (SRS M-07 — F-07.1, F-07.2, F-07.6).
+ * the archive of issued letters and the outgoing-letter register
+ * (srs m-07 — f-07.1, f-07.2, f-07.6).
  */
 class ArchiveController extends Controller
 {

@@ -12,8 +12,8 @@ use App\Models\VillageOfficial;
 use Database\Seeders\InitialDataSeeder;
 
 /**
- * The production initial-data seeder: baseline reference data plus one Super
- * Admin, and no demonstration personal data.
+ * the production initial-data seeder: baseline reference data plus one super
+ * admin, and no demonstration personal data.
  */
 it('seeds baseline reference data and a single super admin', function (): void {
     $this->seed(InitialDataSeeder::class);
@@ -30,7 +30,7 @@ it('seeds baseline reference data and a single super admin', function (): void {
 it('seeds no demonstration personal data', function (): void {
     $this->seed(InitialDataSeeder::class);
 
-    // A fresh production install carries no sample citizens, register rows, or
+    // a fresh production install carries no sample citizens, register rows, or
     // submissions — the office adds its own.
     expect(Resident::count())->toBe(0)
         ->and(Submission::count())->toBe(0)
@@ -42,7 +42,7 @@ it('is idempotent — re-running never duplicates the admin', function (): void 
     $this->seed(InitialDataSeeder::class);
 
     expect(User::where('role', Role::SuperAdmin->value)->count())->toBe(1)
-        // Reference data uses updateOrCreate, so it is refreshed, not doubled.
+        // reference data uses updateorcreate, so it is refreshed, not doubled.
         ->and(VillageOfficial::count())->toBe(VillageOfficial::count());
 });
 

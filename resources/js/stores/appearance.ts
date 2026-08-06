@@ -22,7 +22,7 @@ function prefersDark(): boolean {
     );
 }
 
-/** Apply the resolved theme to the document root. */
+/** apply the resolved theme to the document root. */
 export function applyTheme(value: Appearance): void {
     if (!hasWindow()) {
         return;
@@ -38,23 +38,23 @@ function persist(value: Appearance): void {
         return;
     }
 
-    // localStorage for the client, cookie so a server render can match it.
+    // localstorage for the client, cookie so a server render can match it.
     localStorage.setItem(STORAGE_KEY, value);
     document.cookie = `${STORAGE_KEY}=${value};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`;
 }
 
 /**
- * The viewer's light/dark preference.
+ * the viewer's light/dark preference.
  *
- * A user preference that outlives any single page is exactly the kind of state
- * Pinia should own, so this store is the source of truth. The `useAppearance()`
+ * a user preference that outlives any single page is exactly the kind of state
+ * pinia should own, so this store is the source of truth. the `useAppearance()`
  * composable delegates here, which keeps the existing components working while
  * there is only one place the preference actually lives.
  */
 export const useAppearanceStore = defineStore('appearance', () => {
     const appearance = ref<Appearance>(storedAppearance() ?? 'system');
 
-    /** The concrete theme in effect once `system` is resolved. */
+    /** the concrete theme in effect once `system` is resolved. */
     const resolvedAppearance = computed<ResolvedAppearance>(() =>
         appearance.value === 'system'
             ? prefersDark()
@@ -72,7 +72,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
     }
 
     /**
-     * Re-read the stored preference and reapply it. Used when the OS theme
+     * re-read the stored preference and reapply it. used when the os theme
      * changes while the app is open.
      */
     function syncFromStorage(): void {

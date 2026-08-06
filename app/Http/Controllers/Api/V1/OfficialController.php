@@ -10,10 +10,10 @@ use App\Models\VillageOfficial;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * The public village leadership listing (SRS F-02.1, F-02.2).
+ * the public village leadership listing (srs f-02.1, f-02.2).
  *
  * `supervisor_id` lets a client reconstruct the org chart client-side without
- * the API taking a stance on how it should be drawn.
+ * the api taking a stance on how it should be drawn.
  */
 class OfficialController extends Controller
 {

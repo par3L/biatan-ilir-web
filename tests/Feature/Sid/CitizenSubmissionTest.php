@@ -10,7 +10,7 @@ use App\Models\User;
 use Database\Seeders\LetterTypeSeeder;
 
 /**
- * The citizen request flow (SRS M-04, BR-05).
+ * the citizen request flow (srs m-04, br-05).
  */
 beforeEach(function (): void {
     $this->seed(LetterTypeSeeder::class);
@@ -57,7 +57,7 @@ it('lets an owner cancel a draft but forbids a stranger', function (): void {
 });
 
 it('stops an unverified account from submitting a request', function (): void {
-    // Pending accounts may draft but not send (BR-05).
+    // pending accounts may draft but not send (br-05).
     $citizen = User::factory()->citizen()->pendingVerification()->create();
 
     $submission = Submission::factory()->create([
