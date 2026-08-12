@@ -61,27 +61,48 @@ function submit(): void {
     <div
         class="mx-auto screen-section max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
     >
-        <!-- Kepala Kampung -->
+        <!-- Kepala Kampung.
+
+             every text node here carries break-words. the names and job titles
+             come from the cms, so their length is whatever the office types —
+             "Kepala Urusan Perencanaan dan Keuangan" is a real jabatan, and an
+             email address is one unbreakable token. without it a single long
+             value sets a floor the card cannot shrink under and the whole page
+             scrolls sideways on a phone. -->
         <div v-if="head" class="mx-auto max-w-md">
             <article
                 class="rounded-card border border-line-200 bg-white p-6 text-center"
             >
+                <img
+                    v-if="head.photo"
+                    :src="head.photo"
+                    alt=""
+                    class="mx-auto size-20 rounded-full object-cover"
+                />
                 <span
+                    v-else
                     class="mx-auto flex size-20 items-center justify-center rounded-full bg-brand-900 font-heading text-h3 font-bold text-paper"
                     aria-hidden="true"
                 >
                     {{ head.name.charAt(0) }}
                 </span>
-                <h2 class="mt-4 text-h3 text-ink-900">{{ head.name }}</h2>
-                <p class="mt-1 text-body font-semibold text-brand-600">
+                <h2 class="mt-4 text-h3 break-words text-ink-900">
+                    {{ head.name }}
+                </h2>
+                <p
+                    class="mt-1 text-body font-semibold break-words text-brand-600"
+                >
                     {{ head.position }}
                 </p>
-                <p v-if="head.term" class="mt-1 text-body-sm text-ink-500">
+                <p
+                    v-if="head.term"
+                    class="mt-1 text-body-sm break-words text-ink-500"
+                >
                     Masa jabatan {{ head.term }}
                 </p>
                 <p
                     v-if="head.main_duties"
-                    class="mt-3 text-body-sm text-ink-500"
+                    class="mt-3 text-body-sm break-words text-ink-500"
                 >
                     {{ head.main_duties }}
                 </p>
@@ -95,22 +116,43 @@ function submit(): void {
                 :key="person.id"
                 class="flex gap-4 rounded-card border border-line-200 bg-white p-5"
             >
+                <img
+                    v-if="person.photo"
+                    :src="person.photo"
+                    alt=""
+                    class="size-12 shrink-0 rounded-full object-cover"
+                />
                 <span
+                    v-else
                     class="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-50 font-heading text-body font-bold text-brand-700"
                     aria-hidden="true"
                 >
                     {{ person.name.charAt(0) }}
                 </span>
                 <div class="min-w-0">
-                    <h3 class="text-h4 text-ink-900">{{ person.name }}</h3>
-                    <p class="text-body-sm font-semibold text-brand-600">
+                    <h3 class="text-h4 break-words text-ink-900">
+                        {{ person.name }}
+                    </h3>
+                    <p
+                        class="text-body-sm font-semibold break-words text-brand-600"
+                    >
                         {{ person.position }}
                     </p>
                     <p
                         v-if="person.main_duties"
-                        class="mt-2 text-body-sm text-ink-500"
+                        class="mt-2 text-body-sm break-words text-ink-500"
                     >
                         {{ person.main_duties }}
+                    </p>
+                    <p
+                        v-if="person.office_contact || person.office_email"
+                        class="mt-2 text-xs break-words text-ink-500"
+                    >
+                        {{
+                            [person.office_contact, person.office_email]
+                                .filter(Boolean)
+                                .join(' · ')
+                        }}
                     </p>
                 </div>
             </article>

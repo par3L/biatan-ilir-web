@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Deferred, Head, router, useForm } from '@inertiajs/vue3';
 import { Search, ShieldCheck } from '@lucide/vue';
 import { ref } from 'vue';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';
 import Pagination from '@/components/sid/Pagination.vue';
+import SkeletonList from '@/components/sid/SkeletonList.vue';
 import StatusChip from '@/components/sid/StatusChip.vue';
 import type { Paginated, Tone } from '@/types/sid';
 
@@ -27,7 +28,8 @@ type UserRow = {
 };
 
 const props = defineProps<{
-    users: Paginated<UserRow>;
+    // deferred, so absent while the shell renders.
+    users?: Paginated<UserRow>;
     roles: { value: string; label: string }[];
     statuses: { value: string; label: string }[];
     officialPositions: { value: string; label: string }[];
@@ -152,66 +154,45 @@ function saveCredentials(): void {
             </select>
         </div>
 
-        <div
-            v-if="users.data.length"
-            class="overflow-hidden rounded-card border border-line-200 bg-white"
-        >
-            <table class="w-full border-collapse text-body-sm">
-                <thead>
-                    <tr
-                        class="border-b border-line-200 bg-surface-50 text-left"
-                    >
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Nama
-                        </th>
-                        <th
-                            scope="col"
-                            class="hidden px-4 py-3 font-semibold text-ink-900 md:table-cell"
-                        >
-                            Peran
-                        </th>
-                        <th
-                            scope="col"
-                            class="hidden px-4 py-3 font-semibold text-ink-900 sm:table-cell"
-                        >
-                            Status
-                        </th>
-                        <th
-                            scope="col"
-                            class="px-4 py-3 text-right font-semibold text-ink-900"
-                        >
-                            Aksi
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
+        <!-- phones get a card per account. four columns cannot hold an e-mail
+             address and two actions inside a phone's width, and the wrapper
+             clips rather than scrolls, so the actions were being cut off. same
+             pattern as the staff tables. -->
+        <Deferred data="users">
+            <template #fallback>
+                <SkeletonList :rows="6" :columns="4" label="Memuat pengguna" />
+            </template>
+
+            <template v-if="users">
+                <ul v-if="users.data.length" class="space-y-3 md:hidden">
+                    <li
                         v-for="u in users.data"
                         :key="u.id"
-                        class="border-b border-line-200 last:border-0"
+                        class="rounded-card border border-line-200 bg-white p-4"
                     >
-                        <td class="px-4 py-3">
-                            <p class="font-medium text-ink-900">{{ u.name }}</p>
-                            <p class="text-xs text-ink-500">
-                                {{ u.email
-                                }}<span v-if="u.position">
-                                    · {{ u.position }}</span
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-medium text-ink-900">
+                                    {{ u.name }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-ink-500">
+                                    {{ u.email }}
+                                </p>
+                                <p
+                                    v-if="u.position"
+                                    class="text-xs text-ink-500"
                                 >
-                            </p>
-                            <p
-                                v-if="u.username"
-                                class="mt-1 text-xs text-ink-400"
-                            >
-                                Masuk sebagai
-                                <span class="font-medium text-ink-700">{{
-                                    u.username
-                                }}</span>
-                            </p>
-                        </td>
-                        <td class="hidden px-4 py-3 md:table-cell">
+                                    {{ u.position }}
+                                </p>
+                            </div>
+                            <StatusChip
+                                :label="u.status_label"
+                                :tone="u.tone"
+                                size="sm"
+                            />
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700"
                             >
@@ -223,48 +204,161 @@ function saveCredentials(): void {
                                 />
                                 {{ u.role_label }}
                             </span>
-                        </td>
-                        <td class="hidden px-4 py-3 sm:table-cell">
-                            <StatusChip
-                                :label="u.status_label"
-                                :tone="u.tone"
-                                size="sm"
-                            />
-                        </td>
-                        <td class="px-4 py-3 text-right">
-                            <div
-                                class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1"
+                            <span
+                                v-if="u.username"
+                                class="text-xs text-ink-400"
                             >
-                                <button
-                                    type="button"
-                                    class="text-body-sm font-semibold text-brand-600 hover:underline"
-                                    @click="openEdit(u)"
-                                >
-                                    Ubah
-                                </button>
-                                <button
-                                    v-if="u.manageable_credentials"
-                                    type="button"
-                                    class="text-body-sm font-semibold text-brand-600 hover:underline"
-                                    @click="openCredentials(u)"
-                                >
-                                    Kredensial
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                                Masuk sebagai
+                                <span class="font-medium text-ink-700">{{
+                                    u.username
+                                }}</span>
+                            </span>
+                        </div>
 
-        <EmptyState v-else title="Tidak ada pengguna yang cocok" icon="users" />
+                        <div
+                            class="mt-3 flex flex-wrap gap-2 border-t border-line-200 pt-3"
+                        >
+                            <button
+                                type="button"
+                                class="inline-flex h-11 items-center rounded-md border border-line-300 px-4 text-body-sm font-semibold text-brand-700 hover:bg-brand-50"
+                                @click="openEdit(u)"
+                            >
+                                Ubah
+                            </button>
+                            <button
+                                v-if="u.manageable_credentials"
+                                type="button"
+                                class="inline-flex h-11 items-center rounded-md border border-line-300 px-4 text-body-sm font-semibold text-brand-700 hover:bg-brand-50"
+                                @click="openCredentials(u)"
+                            >
+                                Kredensial
+                            </button>
+                        </div>
+                    </li>
+                </ul>
 
-        <Pagination
-            :links="users.links"
-            :from="users.from"
-            :to="users.to"
-            :total="users.total"
-        />
+                <div
+                    v-if="users.data.length"
+                    class="hidden overflow-hidden rounded-card border border-line-200 bg-white md:block"
+                >
+                    <table class="w-full border-collapse text-body-sm">
+                        <thead>
+                            <tr
+                                class="border-b border-line-200 bg-surface-50 text-left"
+                            >
+                                <th
+                                    scope="col"
+                                    class="px-4 py-3 font-semibold text-ink-900"
+                                >
+                                    Nama
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="hidden px-4 py-3 font-semibold text-ink-900 md:table-cell"
+                                >
+                                    Peran
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="hidden px-4 py-3 font-semibold text-ink-900 sm:table-cell"
+                                >
+                                    Status
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="px-4 py-3 text-right font-semibold text-ink-900"
+                                >
+                                    Aksi
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                v-for="u in users.data"
+                                :key="u.id"
+                                class="border-b border-line-200 last:border-0"
+                            >
+                                <td class="px-4 py-3">
+                                    <p class="font-medium text-ink-900">
+                                        {{ u.name }}
+                                    </p>
+                                    <p class="text-xs text-ink-500">
+                                        {{ u.email
+                                        }}<span v-if="u.position">
+                                            · {{ u.position }}</span
+                                        >
+                                    </p>
+                                    <p
+                                        v-if="u.username"
+                                        class="mt-1 text-xs text-ink-400"
+                                    >
+                                        Masuk sebagai
+                                        <span
+                                            class="font-medium text-ink-700"
+                                            >{{ u.username }}</span
+                                        >
+                                    </p>
+                                </td>
+                                <td class="hidden px-4 py-3 md:table-cell">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700"
+                                    >
+                                        <ShieldCheck
+                                            v-if="u.two_factor"
+                                            :size="12"
+                                            :stroke-width="2"
+                                            aria-hidden="true"
+                                        />
+                                        {{ u.role_label }}
+                                    </span>
+                                </td>
+                                <td class="hidden px-4 py-3 sm:table-cell">
+                                    <StatusChip
+                                        :label="u.status_label"
+                                        :tone="u.tone"
+                                        size="sm"
+                                    />
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <div
+                                        class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="text-body-sm font-semibold text-brand-600 hover:underline"
+                                            @click="openEdit(u)"
+                                        >
+                                            Ubah
+                                        </button>
+                                        <button
+                                            v-if="u.manageable_credentials"
+                                            type="button"
+                                            class="text-body-sm font-semibold text-brand-600 hover:underline"
+                                            @click="openCredentials(u)"
+                                        >
+                                            Kredensial
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <EmptyState
+                    v-else
+                    title="Tidak ada pengguna yang cocok"
+                    icon="users"
+                />
+
+                <Pagination
+                    :links="users.links"
+                    :from="users.from"
+                    :to="users.to"
+                    :total="users.total"
+                />
+            </template>
+        </Deferred>
     </div>
 
     <!-- Edit modal -->

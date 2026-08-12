@@ -23,12 +23,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:6,1')
         ->name('user-password.update');
 
-    Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
+    // no appearance route: the interface is light-only, so a light/dark switch
+    // would be a control that changes nothing. see resources/js/stores/appearance.ts.
 });
 
-Route::get('.well-known/passkey-endpoints', function () {
-    return response()->json([
-        'enroll' => route('security.edit'),
-        'manage' => route('security.edit'),
-    ]);
-})->name('well-known.passkeys');
+// the `.well-known/passkey-endpoints` document is gone with the feature: it
+// exists to tell a password manager where to enrol a passkey, and advertising
+// an enrolment page for a credential that cannot be used to sign in would only
+// mislead. see the note in config/fortify.php.

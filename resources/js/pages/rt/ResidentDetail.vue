@@ -21,7 +21,6 @@ defineProps<{
         education: string | null;
         occupation: string | null;
         marital_status: string | null;
-        family_relationship: string | null;
         address: string;
         family_card_no: string | null;
         household:
@@ -43,7 +42,6 @@ const FIELDS: { label: string; key: keyof ResidentInfo }[] = [
     { label: 'Pendidikan', key: 'education' },
     { label: 'Pekerjaan', key: 'occupation' },
     { label: 'Status perkawinan', key: 'marital_status' },
-    { label: 'Hubungan keluarga', key: 'family_relationship' },
     { label: 'No. Kartu Keluarga', key: 'family_card_no' },
     { label: 'Alamat', key: 'address' },
 ];
@@ -57,7 +55,6 @@ type ResidentInfo = {
     education: string | null;
     occupation: string | null;
     marital_status: string | null;
-    family_relationship: string | null;
     family_card_no: string | null;
     address: string;
 };

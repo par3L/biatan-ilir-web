@@ -1,4 +1,13 @@
 <script setup lang="ts">
+/**
+ * citizen self-registration (srs br-05).
+ *
+ * a new account starts as *pending* and can prepare a draft but not send one. an
+ * operator verifies the nik against the population register first, which is the
+ * step that keeps accounts tied to real residents of biatan ilir. the password
+ * rules are handed down from the server so the hint and the validation cannot
+ * drift apart.
+ */
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';

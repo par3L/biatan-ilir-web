@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\OfficialPosition;
+use App\Support\PortalCache;
 use Database\Factories\LetterTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -105,5 +106,15 @@ class LetterType extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('active', true);
+    }
+
+    /**
+     * the landing page caches its six services, so adding, editing, hiding or
+     * removing a letter type must drop that cache to keep the portal in step.
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn () => PortalCache::flush(PortalCache::HOME_SERVICES));
+        static::deleted(fn () => PortalCache::flush(PortalCache::HOME_SERVICES));
     }
 }

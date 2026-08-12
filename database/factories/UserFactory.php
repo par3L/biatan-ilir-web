@@ -80,12 +80,12 @@ class UserFactory extends Factory
      * a ketua rt: a citizen with a register entry that has an rt, plus the rt
      * role — the combination the rt-scoped views require.
      */
-    public function rt(string $rt = 'RT 01', string $hamlet = 'Dusun Ilir Jaya'): static
+    public function rt(string $rt = 'RT 001'): static
     {
         return $this->citizen()
             ->state(fn (array $attributes): array => ['role' => Role::Rt])
-            ->afterCreating(function (User $user) use ($rt, $hamlet): void {
-                $user->resident?->forceFill(['rt' => $rt, 'hamlet' => $hamlet])->save();
+            ->afterCreating(function (User $user) use ($rt): void {
+                $user->resident?->forceFill(['rt' => $rt])->save();
             });
     }
 

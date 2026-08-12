@@ -53,16 +53,27 @@ class LetterTypeSeeder extends Seeder
                 'description' => 'Menerangkan bahwa Anda benar berdomisili di Kampung Biatan Ilir. Biasanya diminta untuk keperluan sekolah, bank, atau pendaftaran bantuan.',
                 'legal_basis' => 'Permendagri No. 47 Tahun 2016 tentang Administrasi Pemerintahan Desa',
                 'classification_code' => '470',
-                // routine domicile letters are delegated to the sekretaris kampung.
-                'signer_position' => OfficialPosition::VillageSecretary,
+                /*
+                 * the office's own template (SURAT KETERANGAN DOMISILI.docx) is
+                 * signed by the Kepala Kampung, so the routing follows the paper
+                 * document rather than delegating to the secretary.
+                 */
+                'signer_position' => OfficialPosition::VillageHead,
                 'estimated_days' => 1,
                 'fee' => 0,
                 'responsible_unit' => 'Kaur Pelayanan',
                 'icon' => 'house',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, dengan ini menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nTempat/Tanggal Lahir\t: {birth_place_date}\nJenis Kelamin\t\t: {gender}\nAgama\t\t\t: {religion}\nPekerjaan\t\t: {occupation}\nStatus Perkawinan\t: {marital_status}\nAlamat\t\t\t: {address}, {rt}, {hamlet}\n\nadalah benar penduduk Kampung {village} dan bertempat tinggal di alamat tersebut di atas sejak {residence_since}.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.\n\nDemikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.",
-                'fields' => [
-                    ['key' => 'residence_since', 'label' => 'Sejak kapan tinggal di alamat ini', 'type' => 'text', 'required' => true, 'hint' => 'Contoh: tahun 2015'],
-                ],
+                /*
+                 * wording and field order taken from the office's docx template
+                 * so the issued e-surat reads exactly like the paper one.
+                 * every value is a placeholder resolved from the resident
+                 * register — the applicant is never asked to retype their own
+                 * identity, only what the office cannot already know.
+                 */
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village} Kecamatan {district} Kabupaten {regency} Provinsi {province} dengan ini menerangkan bahwa:\n\nNama\t\t\t: {name}\nTempat/Tanggal Lahir\t: {birth_place_date}\nNIK\t\t\t: {nik}\nAgama\t\t\t: {religion}\nJenis Kelamin\t\t: {gender}\nStatus Perkawinan\t: {marital_status}\nPekerjaan\t\t: {occupation}\nAlamat\t\t\t: {address}\n\nNama yang bersangkutan adalah benar warga Kampung {village} dan benar bahwa yang bersangkutan berdomisili di {rt}.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.\n\nDemikian surat keterangan domisili ini dibuat dengan sebenarnya dan untuk dapat dipergunakan sebagaimana mestinya.",
+                // no extra questions: everything the domicile letter states is
+                // already held in the resident register.
+                'fields' => [],
                 'requirements' => [
                     ['name' => 'Fotokopi KTP', 'note' => 'Foto KTP yang masih berlaku dan terbaca jelas', 'required' => true],
                     ['name' => 'Fotokopi Kartu Keluarga', 'note' => 'Halaman yang memuat nama Anda', 'required' => true],
@@ -80,7 +91,7 @@ class LetterTypeSeeder extends Seeder
                 'fee' => 0,
                 'responsible_unit' => 'Kasi Kesejahteraan',
                 'icon' => 'store',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, dengan ini menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nTempat/Tanggal Lahir\t: {birth_place_date}\nPekerjaan\t\t: {occupation}\nAlamat\t\t\t: {address}, {rt}, {hamlet}\n\nadalah benar memiliki dan menjalankan usaha dengan data sebagai berikut:\n\nNama Usaha\t\t: {business_name}\nJenis Usaha\t\t: {business_type}\nAlamat Usaha\t\t: {business_address}\nMulai Berdiri\t\t: {established_year}\n\nUsaha tersebut sepanjang pengetahuan kami tidak bertentangan dengan ketentuan yang berlaku dan tidak mengganggu ketertiban umum.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, dengan ini menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nTempat/Tanggal Lahir\t: {birth_place_date}\nPekerjaan\t\t: {occupation}\nAlamat\t\t\t: {address}, {rt}\n\nadalah benar memiliki dan menjalankan usaha dengan data sebagai berikut:\n\nNama Usaha\t\t: {business_name}\nJenis Usaha\t\t: {business_type}\nAlamat Usaha\t\t: {business_address}\nMulai Berdiri\t\t: {established_year}\n\nUsaha tersebut sepanjang pengetahuan kami tidak bertentangan dengan ketentuan yang berlaku dan tidak mengganggu ketertiban umum.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
                 'fields' => [
                     ['key' => 'business_name', 'label' => 'Nama usaha', 'type' => 'text', 'required' => true],
                     ['key' => 'business_type', 'label' => 'Jenis usaha', 'type' => 'select', 'required' => true, 'options' => ['Perdagangan', 'Pertanian/Perkebunan', 'Perikanan', 'Jasa', 'Industri Rumah Tangga', 'Lainnya']],
@@ -105,7 +116,7 @@ class LetterTypeSeeder extends Seeder
                 'fee' => 0,
                 'responsible_unit' => 'Kasi Kesejahteraan',
                 'icon' => 'hand-heart',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, dengan ini menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nTempat/Tanggal Lahir\t: {birth_place_date}\nPekerjaan\t\t: {occupation}\nAlamat\t\t\t: {address}, {rt}, {hamlet}\n\nadalah benar warga Kampung {village} yang menurut pengamatan dan keterangan aparat kampung termasuk keluarga kurang mampu secara ekonomi, dengan jumlah tanggungan {dependents} orang.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, dengan ini menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nTempat/Tanggal Lahir\t: {birth_place_date}\nPekerjaan\t\t: {occupation}\nAlamat\t\t\t: {address}, {rt}\n\nadalah benar warga Kampung {village} yang menurut pengamatan dan keterangan aparat kampung termasuk keluarga kurang mampu secara ekonomi, dengan jumlah tanggungan {dependents} orang.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
                 'fields' => [
                     ['key' => 'dependents', 'label' => 'Jumlah tanggungan keluarga', 'type' => 'number', 'required' => true, 'validation_rules' => 'min:0|max:30'],
                     ['key' => 'income', 'label' => 'Perkiraan penghasilan per bulan', 'type' => 'select', 'required' => true, 'options' => ['Di bawah Rp 1.000.000', 'Rp 1.000.000 – Rp 2.500.000', 'Rp 2.500.000 – Rp 5.000.000', 'Tidak menentu']],
@@ -113,7 +124,7 @@ class LetterTypeSeeder extends Seeder
                 'requirements' => [
                     ['name' => 'Fotokopi KTP', 'required' => true],
                     ['name' => 'Fotokopi Kartu Keluarga', 'required' => true],
-                    ['name' => 'Surat Pengantar RT/Dusun', 'required' => true],
+                    ['name' => 'Surat Pengantar RT', 'required' => true],
                 ],
             ],
             [
@@ -127,7 +138,7 @@ class LetterTypeSeeder extends Seeder
                 'fee' => 0,
                 'responsible_unit' => 'Kaur Pelayanan',
                 'icon' => 'id-card',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nNomor Kartu Keluarga\t: {family_card_no}\nTempat/Tanggal Lahir\t: {birth_place_date}\nAlamat\t\t\t: {address}, {rt}, {hamlet}\n\nadalah benar penduduk Kampung {village} dan bermaksud mengurus {request_type} dengan alasan {request_reason}.\n\nBersama ini kami mohon kepada instansi yang berwenang untuk dapat memberikan pelayanan sebagaimana mestinya.",
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nNomor Kartu Keluarga\t: {family_card_no}\nTempat/Tanggal Lahir\t: {birth_place_date}\nAlamat\t\t\t: {address}, {rt}\n\nadalah benar penduduk Kampung {village} dan bermaksud mengurus {request_type} dengan alasan {request_reason}.\n\nBersama ini kami mohon kepada instansi yang berwenang untuk dapat memberikan pelayanan sebagaimana mestinya.",
                 'fields' => [
                     ['key' => 'request_type', 'label' => 'Jenis permohonan', 'type' => 'select', 'required' => true, 'options' => ['KTP baru', 'Perpanjangan/penggantian KTP', 'Kartu Keluarga baru', 'Perubahan data Kartu Keluarga']],
                     ['key' => 'request_reason', 'label' => 'Alasan permohonan', 'type' => 'textarea', 'required' => true, 'hint' => 'Contoh: KTP hilang, pindah alamat, penambahan anggota keluarga'],
@@ -148,7 +159,7 @@ class LetterTypeSeeder extends Seeder
                 'fee' => 0,
                 'responsible_unit' => 'Kaur Pelayanan',
                 'icon' => 'baby',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa telah lahir seorang anak dengan data berikut:\n\nNama Anak\t\t: {child_name}\nJenis Kelamin\t\t: {child_gender}\nTempat Lahir\t\t: {child_birth_place}\nTanggal Lahir\t\t: {child_birth_date}\nAnak Ke-\t\t: {child_order}\nNama Ayah\t\t: {father_name}\nNama Ibu\t\t: {mother_name}\nAlamat\t\t\t: {address}, {rt}, {hamlet}\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa telah lahir seorang anak dengan data berikut:\n\nNama Anak\t\t: {child_name}\nJenis Kelamin\t\t: {child_gender}\nTempat Lahir\t\t: {child_birth_place}\nTanggal Lahir\t\t: {child_birth_date}\nAnak Ke-\t\t: {child_order}\nNama Ayah\t\t: {father_name}\nNama Ibu\t\t: {mother_name}\nAlamat\t\t\t: {address}, {rt}\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
                 'fields' => [
                     ['key' => 'child_name', 'label' => 'Nama anak', 'type' => 'text', 'required' => true],
                     ['key' => 'child_gender', 'label' => 'Jenis kelamin anak', 'type' => 'select', 'required' => true, 'options' => ['Laki-laki', 'Perempuan']],
@@ -175,7 +186,7 @@ class LetterTypeSeeder extends Seeder
                 'fee' => 0,
                 'responsible_unit' => 'Kaur Pelayanan',
                 'icon' => 'file-heart',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {deceased_name}\nNIK\t\t\t: {deceased_nik}\nTempat/Tanggal Lahir\t: {deceased_birth}\nAlamat\t\t\t: {address}, {rt}, {hamlet}\n\ntelah meninggal dunia pada:\n\nHari/Tanggal\t\t: {death_date}\nTempat\t\t\t: {death_place}\nPenyebab\t\t: {death_cause}\n\nYang bersangkutan mempunyai hubungan {reporter_relationship} dengan pelapor, yaitu {name}.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {deceased_name}\nNIK\t\t\t: {deceased_nik}\nTempat/Tanggal Lahir\t: {deceased_birth}\nAlamat\t\t\t: {address}, {rt}\n\ntelah meninggal dunia pada:\n\nHari/Tanggal\t\t: {death_date}\nTempat\t\t\t: {death_place}\nPenyebab\t\t: {death_cause}\n\nYang bersangkutan mempunyai hubungan {reporter_relationship} dengan pelapor, yaitu {name}.\n\nSurat keterangan ini dibuat untuk keperluan {purpose}.",
                 'fields' => [
                     ['key' => 'deceased_name', 'label' => 'Nama almarhum/almarhumah', 'type' => 'text', 'required' => true],
                     ['key' => 'deceased_nik', 'label' => 'NIK almarhum/almarhumah', 'type' => 'text', 'required' => true, 'validation_rules' => 'digits:16'],
@@ -202,7 +213,7 @@ class LetterTypeSeeder extends Seeder
                 'fee' => 0,
                 'responsible_unit' => 'Kaur Pelayanan',
                 'icon' => 'shield-check',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nTempat/Tanggal Lahir\t: {birth_place_date}\nJenis Kelamin\t\t: {gender}\nAgama\t\t\t: {religion}\nPekerjaan\t\t: {occupation}\nAlamat\t\t\t: {address}, {rt}, {hamlet}\n\nadalah benar penduduk Kampung {village} dan sepanjang pengetahuan kami berkelakuan baik serta belum pernah tersangkut perkara pidana.\n\nSurat pengantar ini dibuat untuk keperluan pengurusan SKCK guna {purpose}.",
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nTempat/Tanggal Lahir\t: {birth_place_date}\nJenis Kelamin\t\t: {gender}\nAgama\t\t\t: {religion}\nPekerjaan\t\t: {occupation}\nAlamat\t\t\t: {address}, {rt}\n\nadalah benar penduduk Kampung {village} dan sepanjang pengetahuan kami berkelakuan baik serta belum pernah tersangkut perkara pidana.\n\nSurat pengantar ini dibuat untuk keperluan pengurusan SKCK guna {purpose}.",
                 'fields' => [],
                 'requirements' => [
                     ['name' => 'Fotokopi KTP', 'required' => true],
@@ -221,7 +232,7 @@ class LetterTypeSeeder extends Seeder
                 'fee' => 0,
                 'responsible_unit' => 'Kaur Pelayanan',
                 'icon' => 'truck',
-                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nNomor Kartu Keluarga\t: {family_card_no}\nAlamat Asal\t\t: {address}, {rt}, {hamlet}\n\nbermaksud pindah ke alamat berikut:\n\nAlamat Tujuan\t\t: {destination_address}\nAlasan Pindah\t\t: {move_reason}\nJumlah Anggota Pindah\t: {move_count} orang\nRencana Pindah\t\t: {move_date}\n\nDemikian surat pengantar ini dibuat untuk dipergunakan sebagaimana mestinya.",
+                'body_template' => "Yang bertanda tangan di bawah ini Kepala Kampung {village}, Kecamatan {district}, Kabupaten {regency}, menerangkan bahwa:\n\nNama\t\t\t: {name}\nNIK\t\t\t: {nik}\nNomor Kartu Keluarga\t: {family_card_no}\nAlamat Asal\t\t: {address}, {rt}\n\nbermaksud pindah ke alamat berikut:\n\nAlamat Tujuan\t\t: {destination_address}\nAlasan Pindah\t\t: {move_reason}\nJumlah Anggota Pindah\t: {move_count} orang\nRencana Pindah\t\t: {move_date}\n\nDemikian surat pengantar ini dibuat untuk dipergunakan sebagaimana mestinya.",
                 'fields' => [
                     ['key' => 'destination_address', 'label' => 'Alamat tujuan pindah', 'type' => 'textarea', 'required' => true],
                     ['key' => 'move_reason', 'label' => 'Alasan pindah', 'type' => 'select', 'required' => true, 'options' => ['Pekerjaan', 'Pendidikan', 'Keluarga', 'Kesehatan', 'Lainnya']],

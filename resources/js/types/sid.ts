@@ -162,6 +162,8 @@ export type SubmissionDetail = {
     tone: Tone;
     icon: string;
     locked: boolean;
+    /** the request has reached a state it will not move out of. */
+    final: boolean;
     estimated_days: number;
     operator_note: string | null;
     rejection_reason: string | null;
@@ -210,6 +212,13 @@ export type StaffSubmission = {
     fields: { label: string; value: string | null }[];
     attachments: Attachment[];
     missing_requirements: string[];
+    /** moves the workflow allows from the current status — see PresentsSubmission. */
+    can: {
+        start: boolean;
+        forward: boolean;
+        revision: boolean;
+        reject: boolean;
+    };
     history: HistoryStep[];
     document: {
         letter_no: string;

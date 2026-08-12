@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * the public catalogue of produk unggulan.
+ *
+ * category is a server-side filter for the same reason search is on the news page:
+ * only one page of items is in hand at a time.
+ */
 import { Head, Link, router } from '@inertiajs/vue3';
 import ContentCard from '@/components/sid/ContentCard.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';

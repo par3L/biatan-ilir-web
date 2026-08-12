@@ -52,7 +52,10 @@ defineProps<{
         class="space-y-5"
     >
         <div>
-            <label for="login" class="block text-body-sm font-medium text-ink-800">
+            <label
+                for="login"
+                class="block text-body-sm font-medium text-ink-800"
+            >
                 NIK
             </label>
             <!-- no inputmode/maxlength: restricting the field to digits would

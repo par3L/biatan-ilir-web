@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Deferred, Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';
 import Pagination from '@/components/sid/Pagination.vue';
+import SkeletonList from '@/components/sid/SkeletonList.vue';
 import StatusChip from '@/components/sid/StatusChip.vue';
 import type { Paginated, SubmissionSummary, Tone } from '@/types/sid';
 
 const props = defineProps<{
-    submissions: Paginated<SubmissionSummary>;
+    // deferred, so absent while the shell renders.
+    submissions?: Paginated<SubmissionSummary>;
     statuses: {
         value: string;
         label: string;
@@ -128,56 +130,71 @@ function reset(): void {
             </button>
         </div>
 
-        <!-- List -->
-        <div
-            v-if="submissions.data.length"
-            class="overflow-hidden rounded-card border border-line-200 bg-white"
-        >
-            <ul class="divide-y divide-line-200">
-                <li v-for="item in submissions.data" :key="item.ticket_no">
+        <Deferred data="submissions">
+            <template #fallback>
+                <SkeletonList :rows="6" :columns="3" label="Memuat pengajuan" />
+            </template>
+
+            <template v-if="submissions">
+                <!-- List -->
+                <div
+                    v-if="submissions.data.length"
+                    class="overflow-hidden rounded-card border border-line-200 bg-white"
+                >
+                    <ul class="divide-y divide-line-200">
+                        <li
+                            v-for="item in submissions.data"
+                            :key="item.ticket_no"
+                        >
+                            <Link
+                                :href="`/submissions/${item.ticket_no}`"
+                                class="flex flex-wrap items-center gap-4 px-4 py-4 transition-colors duration-150 hover:bg-surface-50 sm:px-5"
+                            >
+                                <div class="min-w-0 flex-1">
+                                    <p
+                                        class="text-body font-medium text-ink-900"
+                                    >
+                                        {{ item.type }}
+                                    </p>
+                                    <p
+                                        class="mt-0.5 text-body-sm text-ink-500 tabular"
+                                    >
+                                        {{ item.ticket_no }} · Diperbarui
+                                        {{ item.updated }}
+                                    </p>
+                                </div>
+                                <StatusChip
+                                    :label="item.status_label"
+                                    :tone="item.tone"
+                                    :icon="item.icon"
+                                    size="sm"
+                                />
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
+
+                <EmptyState
+                    v-else
+                    title="Belum ada pengajuan"
+                    message="Pengajuan surat Anda akan muncul di sini. Mulai dari katalog layanan."
+                    icon="files"
+                >
                     <Link
-                        :href="`/submissions/${item.ticket_no}`"
-                        class="flex flex-wrap items-center gap-4 px-4 py-4 transition-colors duration-150 hover:bg-surface-50 sm:px-5"
+                        href="/services"
+                        class="inline-flex h-11 items-center rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700"
                     >
-                        <div class="min-w-0 flex-1">
-                            <p class="text-body font-medium text-ink-900">
-                                {{ item.type }}
-                            </p>
-                            <p class="mt-0.5 text-body-sm text-ink-500 tabular">
-                                {{ item.ticket_no }} · Diperbarui
-                                {{ item.updated }}
-                            </p>
-                        </div>
-                        <StatusChip
-                            :label="item.status_label"
-                            :tone="item.tone"
-                            :icon="item.icon"
-                            size="sm"
-                        />
+                        Lihat katalog layanan
                     </Link>
-                </li>
-            </ul>
-        </div>
+                </EmptyState>
 
-        <EmptyState
-            v-else
-            title="Belum ada pengajuan"
-            message="Pengajuan surat Anda akan muncul di sini. Mulai dari katalog layanan."
-            icon="files"
-        >
-            <Link
-                href="/services"
-                class="inline-flex h-11 items-center rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700"
-            >
-                Lihat katalog layanan
-            </Link>
-        </EmptyState>
-
-        <Pagination
-            :links="submissions.links"
-            :from="submissions.from"
-            :to="submissions.to"
-            :total="submissions.total"
-        />
+                <Pagination
+                    :links="submissions.links"
+                    :from="submissions.from"
+                    :to="submissions.to"
+                    :total="submissions.total"
+                />
+            </template>
+        </Deferred>
     </div>
 </template>

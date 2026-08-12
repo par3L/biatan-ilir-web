@@ -19,13 +19,11 @@ class FamilyFactory extends Factory
      */
     public function definition(): array
     {
-        $hamlet = fake()->randomElement(['Dusun Ilir Jaya', 'Dusun Sido Mulyo', 'Dusun Muara Baru']);
-
         return [
             'family_card_no' => fake()->unique()->numerify('6405############'),
             'address' => 'Jalan '.fake()->streetName().' No. '.fake()->numberBetween(1, 80),
-            'hamlet' => $hamlet,
-            'rt' => sprintf('RT %02d', fake()->numberBetween(1, 6)),
+            // the village has five rt and no dusun.
+            'rt' => sprintf('RT %03d', fake()->numberBetween(1, 5)),
         ];
     }
 }

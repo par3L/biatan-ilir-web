@@ -160,20 +160,59 @@ class StoreSubmissionRequest extends FormRequest
     }
 
     /**
-     * trim every submitted answer so stray whitespace never reaches a letter.
+     * clean every submitted answer before it can reach a letter.
+     *
+     * this is not cosmetic. these values are interpolated into the body of an
+     * official document, so text a citizen types here is text the letter
+     * appears to assert. two things are stripped:
+     *
+     * - invisible characters. `\p{C}` covers control and format codepoints,
+     *   including the bidirectional overrides that can make rendered text read
+     *   differently from the text that was stored and approved.
+     * - line breaks in `purpose`, which the template embeds mid-sentence.
+     *   left alone, "sekolah.\n\nYang bersangkutan berhak menerima bantuan
+     *   Rp50.000.000." renders as an extra paragraph in the issued letter,
+     *   indistinguishable from wording the village actually wrote.
+     *
+     * answers to configured fields keep their line breaks — a textarea field is
+     * allowed to be a paragraph — but lose the invisible characters.
      */
     protected function prepareForValidation(): void
     {
+        $purpose = $this->input('purpose');
+
+        if (is_string($purpose)) {
+            $this->merge(['purpose' => self::singleLine($purpose)]);
+        }
+
         $data = $this->input('form_data');
 
         if (is_array($data)) {
             $this->merge([
                 'form_data' => array_map(
-                    fn (mixed $value): mixed => is_string($value) ? trim($value) : $value,
+                    fn (mixed $value): mixed => is_string($value) ? trim(self::stripInvisible($value, keepBreaks: true)) : $value,
                     $data,
                 ),
             ]);
         }
+    }
+
+    /**
+     * collapse a value to a single trimmed line.
+     */
+    private static function singleLine(string $value): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', self::stripInvisible($value)));
+    }
+
+    /**
+     * remove control and format codepoints, optionally sparing line breaks.
+     */
+    private static function stripInvisible(string $value, bool $keepBreaks = false): string
+    {
+        $pattern = $keepBreaks ? '/[^\P{C}\n]+/u' : '/\p{C}+/u';
+
+        return (string) preg_replace($pattern, $keepBreaks ? '' : ' ', $value);
     }
 
     /**

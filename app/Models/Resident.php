@@ -37,10 +37,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $education
  * @property string|null $occupation
  * @property string|null $marital_status
- * @property string|null $family_relationship
  * @property string $nationality
  * @property string|null $address
- * @property string|null $hamlet
  * @property string|null $rt
  * @property string $residency_status
  * @property string|null $deletion_reason
@@ -49,8 +47,8 @@ use Illuminate\Support\Carbon;
 #[Table('residents')]
 #[Fillable([
     'family_id', 'nik', 'name', 'birth_place', 'birth_date', 'gender',
-    'religion', 'education', 'occupation', 'marital_status', 'family_relationship',
-    'nationality', 'address', 'hamlet', 'rt', 'residency_status',
+    'religion', 'education', 'occupation', 'marital_status',
+    'nationality', 'address', 'rt', 'residency_status',
     'died_at', 'moved_at',
 ])]
 #[Hidden(['nik_hash'])]

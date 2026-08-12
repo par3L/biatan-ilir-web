@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * the public news and announcement list.
+ *
+ * search runs as a server round trip rather than a client filter: only one page of
+ * articles is ever loaded, so filtering in the browser would silently search a
+ * fraction of the archive.
+ */
 import { Head, router } from '@inertiajs/vue3';
 import { Search } from '@lucide/vue';
 import { ref } from 'vue';
@@ -48,9 +55,11 @@ function runSearch(): void {
                     class="h-11 w-full rounded-md border border-line-300 bg-white pr-3 pl-10 text-body text-ink-900 focus:border-brand-500 focus:outline-none"
                 />
             </div>
+            <!-- light button: this form sits inside the banner, which is now a
+                 dark photograph rather than the pale surface it used to be. -->
             <button
                 type="submit"
-                class="inline-flex h-11 items-center rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700"
+                class="inline-flex h-11 items-center rounded-md bg-paper px-5 font-semibold text-brand-800 hover:bg-brand-50"
             >
                 Cari
             </button>

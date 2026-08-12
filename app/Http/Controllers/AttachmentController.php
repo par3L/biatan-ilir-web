@@ -11,6 +11,7 @@ use App\Models\Submission;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -24,6 +25,24 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AttachmentController extends Controller
 {
     private const DIRECTORY = 'attachments';
+
+    /**
+     * content types an attachment may be handed back to a browser as.
+     *
+     * the browser sends its own content-type with an upload, and it used to be
+     * stored and echoed straight back on download. that was exploitable: upload
+     * a genuine png whose bytes also read as html, declare the part
+     * `text/html`, and the file came back as an html document on our own
+     * origin — so it ran as script in the session of the operator who opened it
+     * to verify it. `nosniff` does not help there, because the type we declared
+     * was the attacker's to begin with.
+     *
+     * the type is now read from the file's own bytes on upload, and on the way
+     * out it must still be one of these to be served inline. anything else —
+     * including rows written before this list existed — is forced to download
+     * as an opaque byte stream, which a browser will not execute.
+     */
+    private const INLINE_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -52,7 +71,9 @@ class AttachmentController extends Controller
             'original_name' => $file->getClientOriginalName(),
             'path' => $path,
             'disk' => 'local',
-            'mime_type' => $file->getClientMimeType(),
+            // guessed from the stored bytes, never from what the browser
+            // claimed the file was. see self::INLINE_TYPES.
+            'mime_type' => Storage::disk('local')->mimeType($path) ?: 'application/octet-stream',
             'size' => $file->getSize(),
             'file_hash' => hash_file('sha256', Storage::disk('local')->path($path)) ?: null,
             'uploaded_by_id' => $request->user()->id,
@@ -78,13 +99,23 @@ class AttachmentController extends Controller
             "Membuka berkas {$attachment->original_name} pada pengajuan {$attachment->submission->ticket_no}.",
         );
 
-        return Storage::disk($attachment->disk)->response($attachment->path, $attachment->original_name, [
-            'Content-Type' => $attachment->mime_type,
-            'Cache-Control' => 'no-store, private',
-            // never let a browser render an upload as an inline document in our
-            // own origin unless we are certain of the type.
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        // an unrecognised type is never rendered, only downloaded.
+        $inline = in_array($attachment->mime_type, self::INLINE_TYPES, true);
+
+        return Storage::disk($attachment->disk)->response(
+            $attachment->path,
+            $attachment->original_name,
+            [
+                'Content-Type' => $inline ? $attachment->mime_type : 'application/octet-stream',
+                'Cache-Control' => 'no-store, private',
+                // never let a browser render an upload as an inline document in
+                // our own origin unless we are certain of the type.
+                'X-Content-Type-Options' => 'nosniff',
+            ],
+            $inline
+                ? ResponseHeaderBag::DISPOSITION_INLINE
+                : ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+        );
     }
 
     public function destroy(Attachment $attachment): RedirectResponse

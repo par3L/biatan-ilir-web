@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * the public list of destinations.
+ *
+ * same shape as the product catalogue — the two differ only in the facts their
+ * detail pages carry.
+ */
 import { Head, Link, router } from '@inertiajs/vue3';
 import ContentCard from '@/components/sid/ContentCard.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';

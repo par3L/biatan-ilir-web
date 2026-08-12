@@ -1,4 +1,12 @@
 <script setup lang="ts">
+/**
+ * the "lupa sandi" screen.
+ *
+ * it asks for an email address even though signing in uses a nik or a username:
+ * the reset link has to reach the person somehow, and email is the only channel
+ * the office has. an account without an email cannot self-serve here and must ask
+ * the office to reset it.
+ */
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';

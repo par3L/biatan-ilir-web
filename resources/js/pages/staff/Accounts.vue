@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Deferred, Head, router } from '@inertiajs/vue3';
 import { BadgeCheck, CircleAlert, FileText } from '@lucide/vue';
 import { ref } from 'vue';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';
 import Pagination from '@/components/sid/Pagination.vue';
 import ReasonModal from '@/components/sid/ReasonModal.vue';
+import SkeletonList from '@/components/sid/SkeletonList.vue';
 import StatusChip from '@/components/sid/StatusChip.vue';
 import type { Paginated, Tone } from '@/types/sid';
 
@@ -29,7 +30,8 @@ type Account = {
 };
 
 defineProps<{
-    accounts: Paginated<Account>;
+    // deferred, so absent while the shell renders.
+    accounts?: Paginated<Account>;
     filter: { status: string };
     canAssignRt: boolean;
     pendingCount: number;
@@ -130,143 +132,168 @@ const TABS = [
             </button>
         </div>
 
-        <div v-if="accounts.data.length" class="space-y-3">
-            <article
-                v-for="a in accounts.data"
-                :key="a.id"
-                class="rounded-card border border-line-200 bg-white p-5"
-            >
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-h4 text-ink-900">{{ a.name }}</h2>
-                            <StatusChip
-                                :label="a.status_label"
-                                :tone="a.tone"
-                                size="sm"
-                            />
-                            <span
-                                v-if="a.is_rt"
-                                class="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700"
-                            >
-                                Ketua RT{{ a.rt_area ? ` · ${a.rt_area}` : '' }}
-                            </span>
-                        </div>
-                        <p class="mt-1 text-body-sm text-ink-500 tabular">
-                            NIK {{ a.nik }} · {{ a.email
-                            }}<span v-if="a.phone"> · {{ a.phone }}</span>
-                        </p>
-                        <p class="mt-0.5 text-body-sm text-ink-500">
-                            Mendaftar {{ a.registered }}
-                        </p>
+        <Deferred data="accounts">
+            <template #fallback>
+                <SkeletonList
+                    :rows="6"
+                    :columns="3"
+                    label="Memuat akun warga"
+                />
+            </template>
 
-                        <div class="mt-3 flex flex-wrap gap-2">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-                                :class="
-                                    a.matches_register
-                                        ? 'bg-state-valid-bg text-state-valid-fg'
-                                        : 'bg-state-review-bg text-state-review-fg'
-                                "
-                            >
-                                <BadgeCheck
-                                    v-if="a.matches_register"
-                                    :size="13"
-                                    :stroke-width="2"
-                                    aria-hidden="true"
-                                />
-                                <CircleAlert
-                                    v-else
-                                    :size="13"
-                                    :stroke-width="2"
-                                    aria-hidden="true"
-                                />
-                                {{
-                                    a.matches_register
-                                        ? 'NIK cocok dengan data warga'
-                                        : 'NIK tidak ditemukan di data warga'
-                                }}
-                            </span>
-                            <span
-                                v-if="a.has_id_card"
-                                class="text-ink-600 inline-flex items-center gap-1.5 rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold"
-                            >
-                                <FileText
-                                    :size="13"
-                                    :stroke-width="1.5"
-                                    aria-hidden="true"
-                                />
-                                Ada foto KTP
-                            </span>
-                        </div>
-                    </div>
-
-                    <div
-                        v-if="a.status === 'pending_verification'"
-                        class="flex shrink-0 gap-2"
+            <template v-if="accounts">
+                <div v-if="accounts.data.length" class="space-y-3">
+                    <article
+                        v-for="a in accounts.data"
+                        :key="a.id"
+                        class="rounded-card border border-line-200 bg-white p-5"
                     >
-                        <button
-                            type="button"
-                            :disabled="processing"
-                            class="inline-flex h-11 items-center rounded-md bg-brand-600 px-4 font-semibold text-paper hover:bg-brand-700 disabled:opacity-60 sm:h-10"
-                            @click="verify(a.id)"
+                        <div
+                            class="flex flex-wrap items-start justify-between gap-4"
                         >
-                            Verifikasi & aktifkan
-                        </button>
-                        <button
-                            type="button"
-                            class="inline-flex h-11 items-center rounded-md border border-line-300 px-4 font-semibold text-destructive hover:bg-state-reject-bg sm:h-10"
-                            @click="rejectId = a.id"
-                        >
-                            Tolak
-                        </button>
-                    </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="text-h4 text-ink-900">
+                                        {{ a.name }}
+                                    </h2>
+                                    <StatusChip
+                                        :label="a.status_label"
+                                        :tone="a.tone"
+                                        size="sm"
+                                    />
+                                    <span
+                                        v-if="a.is_rt"
+                                        class="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700"
+                                    >
+                                        Ketua RT{{
+                                            a.rt_area ? ` · ${a.rt_area}` : ''
+                                        }}
+                                    </span>
+                                </div>
+                                <p
+                                    class="mt-1 text-body-sm text-ink-500 tabular"
+                                >
+                                    NIK {{ a.nik }} · {{ a.email
+                                    }}<span v-if="a.phone">
+                                        · {{ a.phone }}</span
+                                    >
+                                </p>
+                                <p class="mt-0.5 text-body-sm text-ink-500">
+                                    Mendaftar {{ a.registered }}
+                                </p>
 
-                    <!-- Appoint or dismiss a Ketua RT (verified accounts only) -->
-                    <div
-                        v-else-if="canAssignRt && a.status === 'active'"
-                        class="flex shrink-0 flex-col items-end gap-1"
-                    >
-                        <button
-                            type="button"
-                            :disabled="processing || (!a.is_rt && !a.rt_area)"
-                            class="inline-flex h-11 items-center rounded-md border px-4 font-semibold transition-colors duration-150 disabled:opacity-50 sm:h-10"
-                            :class="
-                                a.is_rt
-                                    ? 'border-line-300 text-ink-700 hover:bg-surface-50'
-                                    : 'border-brand-600 text-brand-700 hover:bg-brand-50'
-                            "
-                            @click="toggleRt(a.id)"
-                        >
-                            {{
-                                a.is_rt
-                                    ? 'Cabut peran Ketua RT'
-                                    : 'Jadikan Ketua RT'
-                            }}
-                        </button>
-                        <p
-                            v-if="!a.is_rt && !a.rt_area"
-                            class="max-w-[14rem] text-right text-xs text-ink-400"
-                        >
-                            Perlu tertaut ke data warga ber-RT lebih dulu.
-                        </p>
-                    </div>
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+                                        :class="
+                                            a.matches_register
+                                                ? 'bg-state-valid-bg text-state-valid-fg'
+                                                : 'bg-state-review-bg text-state-review-fg'
+                                        "
+                                    >
+                                        <BadgeCheck
+                                            v-if="a.matches_register"
+                                            :size="13"
+                                            :stroke-width="2"
+                                            aria-hidden="true"
+                                        />
+                                        <CircleAlert
+                                            v-else
+                                            :size="13"
+                                            :stroke-width="2"
+                                            aria-hidden="true"
+                                        />
+                                        {{
+                                            a.matches_register
+                                                ? 'NIK cocok dengan data warga'
+                                                : 'NIK tidak ditemukan di data warga'
+                                        }}
+                                    </span>
+                                    <span
+                                        v-if="a.has_id_card"
+                                        class="inline-flex items-center gap-1.5 rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold text-ink-600"
+                                    >
+                                        <FileText
+                                            :size="13"
+                                            :stroke-width="1.5"
+                                            aria-hidden="true"
+                                        />
+                                        Ada foto KTP
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div
+                                v-if="a.status === 'pending_verification'"
+                                class="flex shrink-0 gap-2"
+                            >
+                                <button
+                                    type="button"
+                                    :disabled="processing"
+                                    class="inline-flex h-11 items-center rounded-md bg-brand-600 px-4 font-semibold text-paper hover:bg-brand-700 disabled:opacity-60 sm:h-10"
+                                    @click="verify(a.id)"
+                                >
+                                    Verifikasi & aktifkan
+                                </button>
+                                <button
+                                    type="button"
+                                    class="inline-flex h-11 items-center rounded-md border border-line-300 px-4 font-semibold text-destructive hover:bg-state-reject-bg sm:h-10"
+                                    @click="rejectId = a.id"
+                                >
+                                    Tolak
+                                </button>
+                            </div>
+
+                            <!-- Appoint or dismiss a Ketua RT (verified accounts only) -->
+                            <div
+                                v-else-if="canAssignRt && a.status === 'active'"
+                                class="flex shrink-0 flex-col items-end gap-1"
+                            >
+                                <button
+                                    type="button"
+                                    :disabled="
+                                        processing || (!a.is_rt && !a.rt_area)
+                                    "
+                                    class="inline-flex h-11 items-center rounded-md border px-4 font-semibold transition-colors duration-150 disabled:opacity-50 sm:h-10"
+                                    :class="
+                                        a.is_rt
+                                            ? 'border-line-300 text-ink-700 hover:bg-surface-50'
+                                            : 'border-brand-600 text-brand-700 hover:bg-brand-50'
+                                    "
+                                    @click="toggleRt(a.id)"
+                                >
+                                    {{
+                                        a.is_rt
+                                            ? 'Cabut peran Ketua RT'
+                                            : 'Jadikan Ketua RT'
+                                    }}
+                                </button>
+                                <p
+                                    v-if="!a.is_rt && !a.rt_area"
+                                    class="max-w-[14rem] text-right text-xs text-ink-400"
+                                >
+                                    Perlu tertaut ke data warga ber-RT lebih
+                                    dulu.
+                                </p>
+                            </div>
+                        </div>
+                    </article>
                 </div>
-            </article>
-        </div>
 
-        <EmptyState
-            v-else
-            title="Tidak ada akun pada tampilan ini"
-            icon="users"
-        />
+                <EmptyState
+                    v-else
+                    title="Tidak ada akun pada tampilan ini"
+                    icon="users"
+                />
 
-        <Pagination
-            :links="accounts.links"
-            :from="accounts.from"
-            :to="accounts.to"
-            :total="accounts.total"
-        />
+                <Pagination
+                    :links="accounts.links"
+                    :from="accounts.from"
+                    :to="accounts.to"
+                    :total="accounts.total"
+                />
+            </template>
+        </Deferred>
     </div>
 
     <ReasonModal

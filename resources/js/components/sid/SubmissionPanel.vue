@@ -4,6 +4,7 @@
  * attachments and timeline. the action controls live on the page, so this
  * panel is shared between the operator and validator screens unchanged.
  */
+import { Link } from '@inertiajs/vue3';
 import { FileText } from '@lucide/vue';
 import StatusChip from '@/components/sid/StatusChip.vue';
 import Timeline from '@/components/sid/Timeline.vue';
@@ -68,12 +69,15 @@ defineProps<{ submission: StaffSubmission }>();
                 <div v-if="submission.applicant.resident_id">
                     <dt class="text-label text-ink-500 uppercase">&nbsp;</dt>
                     <dd class="mt-0.5">
-                        <a
+                        <!-- an inertia page, so it must be a <Link>: a plain
+                             anchor reloads the whole app to reach it. -->
+                        <Link
                             :href="`/staff/residents/${submission.applicant.resident_id}`"
                             class="text-body-sm font-semibold text-brand-600 hover:underline"
+                            prefetch
                         >
                             Buka data kependudukan →
-                        </a>
+                        </Link>
                     </dd>
                 </div>
             </dl>

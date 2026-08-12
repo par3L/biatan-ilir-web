@@ -38,14 +38,36 @@ class VillageOfficialSeeder extends Seeder
             ['position' => 'Kasi Pemerintahan', 'name' => 'Abdul Rahman', 'supervisor' => $head->id, 'duties' => 'Melaksanakan manajemen tata praja pemerintahan, kependudukan, pertanahan, dan ketentraman.'],
             ['position' => 'Kasi Kesejahteraan', 'name' => 'Nurhayati', 'supervisor' => $head->id, 'duties' => 'Melaksanakan pembangunan sarana prasarana kampung, bidang pendidikan, kesehatan, dan sosial budaya.'],
             ['position' => 'Kasi Pelayanan', 'name' => 'Yusuf Maulana', 'supervisor' => $head->id, 'duties' => 'Melaksanakan penyuluhan dan motivasi terhadap pelaksanaan hak dan kewajiban masyarakat serta pelayanan administrasi surat.'],
-            ['position' => 'Kepala Dusun Ilir Jaya', 'name' => 'Marzuki', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelaksanaan tugas di wilayah Dusun Ilir Jaya.'],
-            ['position' => 'Kepala Dusun Sido Mulyo', 'name' => 'Sukirman', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelaksanaan tugas di wilayah Dusun Sido Mulyo.'],
-            ['position' => 'Kepala Dusun Muara Baru', 'name' => 'Darmawan', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelaksanaan tugas di wilayah Dusun Muara Baru.'],
+            // the village is divided into five rt and nothing above them, so
+            // there are no kepala dusun in this structure — the ketua rt report
+            // to the kepala kampung directly.
+            ['position' => 'Ketua RT 001', 'name' => 'Marzuki', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelayanan warga di wilayah RT 001.'],
+            ['position' => 'Ketua RT 002', 'name' => 'Sugeng Riyadi', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelayanan warga di wilayah RT 002.'],
+            ['position' => 'Ketua RT 003', 'name' => 'Sukirman', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelayanan warga di wilayah RT 003.'],
+            ['position' => 'Ketua RT 004', 'name' => 'Darmawan', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelayanan warga di wilayah RT 004, wilayah terjauh yang berjarak sekitar 3 jam perjalanan dari kantor kampung.'],
+            ['position' => 'Ketua RT 005', 'name' => 'Hamdani', 'supervisor' => $head->id, 'duties' => 'Membantu Kepala Kampung dalam pelayanan warga di wilayah RT 005.'],
         ];
 
         foreach ($structure as $order => $data) {
             $this->make($data['supervisor'], $data['position'], $data['name'], $data['duties'], $order + 2);
         }
+
+        /*
+         * remove posts this structure no longer contains.
+         *
+         * the upsert matches on the position title, so a post that is renamed
+         * or abolished is not overwritten — it is simply left behind. reseeding
+         * after the three kepala dusun became five ketua rt published both sets
+         * side by side, listing officials for an administrative layer the
+         * village does not have.
+         */
+        VillageOfficial::query()
+            ->whereNotIn('position', [
+                'Kepala Kampung',
+                'Sekretaris Kampung',
+                ...array_column($structure, 'position'),
+            ])
+            ->delete();
     }
 
     private function make(?int $supervisorId, string $position, string $name, string $duties, int $order, ?string $email = null): VillageOfficial

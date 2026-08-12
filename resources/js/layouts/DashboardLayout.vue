@@ -14,7 +14,9 @@ import {
     ChevronDown,
     FilePlus2,
     Files,
+    FileText,
     LayoutDashboard,
+    LayoutTemplate,
     LogOut,
     Menu,
     Newspaper,
@@ -143,9 +145,27 @@ const menu = computed<MenuGroup[]>(() => {
                     show: session.canManageContent,
                 },
                 {
+                    label: 'Halaman depan',
+                    href: '/publikasi/home',
+                    icon: LayoutTemplate,
+                    show: session.canManageContent,
+                },
+                {
+                    label: 'Katalog layanan',
+                    href: '/publikasi/letter-types',
+                    icon: FileText,
+                    show: session.canManageContent,
+                },
+                {
                     label: 'Profil & teks depan',
                     href: '/publikasi/profile',
                     icon: Building2,
+                    show: session.canManageContent,
+                },
+                {
+                    label: 'Struktur perangkat',
+                    href: '/publikasi/officials',
+                    icon: Users,
                     show: session.canManageContent,
                 },
             ],
@@ -227,7 +247,7 @@ function logout(): void {
                     <span
                         class="block font-heading text-body-sm font-bold text-ink-900"
                     >
-                        SID Kampung
+                        Kampung
                         {{ session.village?.village_name ?? 'Biatan Ilir' }}
                     </span>
                     <span class="block text-xs text-ink-500"
@@ -327,10 +347,13 @@ function logout(): void {
                             {{ group.label }}
                         </p>
 
+                        <!-- prefetch on hover so a staff member's next screen is
+                             already loading before they click it. -->
                         <Link
                             v-for="item in group.items"
                             :key="item.href"
                             :href="item.href"
+                            prefetch
                             class="flex items-center gap-3 rounded-md px-3 py-2.5 text-body-sm font-medium transition-colors duration-150"
                             :class="
                                 active(item.href)

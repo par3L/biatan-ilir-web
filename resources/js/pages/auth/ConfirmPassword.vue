@@ -1,69 +1,65 @@
 <script setup lang="ts">
+/**
+ * re-authentication gate in front of sensitive actions.
+ *
+ * reached before changing a role, reissuing a staff credential, or managing
+ * two-factor — anything where an unattended session or a stolen cookie would
+ * otherwise be enough (owasp asvs 4.0 §2.2).
+ *
+ * password only: passkeys are disabled application-wide, see the note in
+ * config/fortify.php.
+ */
 import { Form, Head } from '@inertiajs/vue3';
-import {
-    index as confirmOptions,
-    store as confirmStore,
-} from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 import InputError from '@/components/InputError.vue';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
 
 defineOptions({
     layout: {
-        title: 'Confirm password',
+        title: 'Konfirmasi kata sandi',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'Bagian ini memerlukan konfirmasi. Masukkan kembali kata sandi Anda untuk melanjutkan.',
     },
 });
 </script>
 
 <template>
-    <Head title="Confirm password" />
-
-    <PasskeyVerify
-        :routes="{
-            options: confirmOptions(),
-            submit: confirmStore(),
-        }"
-        label="Confirm with passkey"
-        loading-label="Confirming..."
-        separator="Or confirm with password"
-    />
+    <Head title="Konfirmasi kata sandi" />
 
     <Form
         v-bind="store.form()"
         reset-on-success
         v-slot="{ errors, processing }"
+        class="space-y-5"
     >
-        <div class="space-y-6">
-            <div class="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    class="mt-1 block w-full"
-                    required
-                    autocomplete="current-password"
-                    autofocus
-                />
-
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="flex items-center">
-                <Button
-                    class="w-full"
-                    :disabled="processing"
-                    data-test="confirm-password-button"
-                >
-                    <Spinner v-if="processing" />
-                    Confirm password
-                </Button>
-            </div>
+        <div>
+            <label
+                for="password"
+                class="block text-body-sm font-medium text-ink-800"
+            >
+                Kata sandi
+            </label>
+            <PasswordInput
+                id="password"
+                name="password"
+                required
+                autofocus
+                autocomplete="current-password"
+                placeholder="Kata sandi Anda"
+                class="mt-1.5"
+            />
+            <InputError :message="errors.password" />
         </div>
+
+        <button
+            type="submit"
+            :disabled="processing"
+            data-test="confirm-password-button"
+            class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700 disabled:opacity-60"
+        >
+            <Spinner v-if="processing" />
+            Konfirmasi
+        </button>
     </Form>
 </template>

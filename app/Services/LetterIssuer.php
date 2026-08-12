@@ -31,9 +31,11 @@ final class LetterIssuer
     public function issue(Submission $submission, User $signer): IssuedDocument
     {
         $type = $submission->letterType;
-        $number = $this->numbering->nextNumber($type->classification_code);
-        $body = $this->render($submission);
+        // one date drives both, so the month in the number and the date printed
+        // under the signature can never disagree.
         $issuedDate = Carbon::today();
+        $number = $this->numbering->nextNumber($type->classification_code, $issuedDate);
+        $body = $this->render($submission);
 
         return IssuedDocument::create([
             'submission_id' => $submission->id,
@@ -102,13 +104,13 @@ final class LetterIssuer
             'marital_status' => $resident?->marital_status ?? '-',
             'nationality' => $resident?->nationality ?? 'WNI',
             'address' => $resident?->address ?? '-',
-            'hamlet' => $resident?->hamlet ?? '-',
             'rt' => $resident?->rt ?? '-',
             'family_card_no' => $resident?->family?->family_card_no ?? '-',
             'purpose' => $submission->purpose,
             'village' => is_string($identity['village_name'] ?? null) ? $identity['village_name'] : 'Biatan Ilir',
             'district' => is_string($identity['district'] ?? null) ? $identity['district'] : 'Biatan',
             'regency' => is_string($identity['regency'] ?? null) ? $identity['regency'] : 'Berau',
+            'province' => is_string($identity['province'] ?? null) ? $identity['province'] : 'Kalimantan Timur',
             'today' => Carbon::today()->translatedFormat('d F Y'),
         ];
 

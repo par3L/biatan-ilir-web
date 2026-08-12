@@ -1,11 +1,17 @@
 <script setup lang="ts">
+/**
+ * the settings area's own sub-navigation.
+ *
+ * nested inside the dashboard shell rather than replacing it (`app.ts` returns
+ * the pair), so an operator changing their password keeps the sidebar, the
+ * queue badges and the way back to work in view.
+ */
 import { Link } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
-import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
@@ -18,10 +24,6 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Security',
         href: editSecurity(),
-    },
-    {
-        title: 'Appearance',
-        href: editAppearance(),
     },
 ];
 

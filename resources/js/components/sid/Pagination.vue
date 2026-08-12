@@ -10,8 +10,12 @@ defineProps<{
 </script>
 
 <template>
+    <!-- the summary line renders even for a single page. it is the only place
+         a list states how many rows it is showing, and hiding it below one
+         page's worth left an operator with no total at all — on a filtered
+         register or an audit trail that is the number they came for. -->
     <nav
-        v-if="links.length > 3"
+        v-if="total > 0"
         class="flex flex-wrap items-center justify-between gap-4 border-t border-line-200 pt-4"
         aria-label="Navigasi halaman"
     >
@@ -25,12 +29,18 @@ defineProps<{
             data
         </p>
 
-        <ul class="flex flex-wrap items-center gap-1">
+        <ul v-if="links.length > 3" class="flex flex-wrap items-center gap-1">
             <li v-for="link in links" :key="link.label">
+                <!-- prefetch on hover/touch-start, cached briefly: paging is
+                     the most predictable move on a list screen, so the next page
+                     is usually already in hand by the time it is clicked. the
+                     cache is short because a queue changes while it is worked. -->
                 <Link
                     v-if="link.url"
                     :href="link.url"
                     preserve-scroll
+                    prefetch
+                    cache-for="20s"
                     class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border px-3 text-body-sm font-medium transition-colors duration-150 sm:h-9 sm:min-w-9"
                     :class="
                         link.active

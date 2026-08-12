@@ -2,82 +2,59 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { Appearance, ResolvedAppearance } from '@/types';
 
-const STORAGE_KEY = 'appearance';
-
 function hasWindow(): boolean {
     return typeof window !== 'undefined';
 }
 
-function storedAppearance(): Appearance | null {
-    if (!hasWindow()) {
-        return null;
-    }
-
-    return localStorage.getItem(STORAGE_KEY) as Appearance | null;
-}
-
-function prefersDark(): boolean {
-    return (
-        hasWindow() && window.matchMedia('(prefers-color-scheme: dark)').matches
-    );
-}
-
-/** apply the resolved theme to the document root. */
-export function applyTheme(value: Appearance): void {
-    if (!hasWindow()) {
-        return;
-    }
-
-    const isDark = value === 'system' ? prefersDark() : value === 'dark';
-
-    document.documentElement.classList.toggle('dark', isDark);
-}
-
-function persist(value: Appearance): void {
+/**
+ * force the light theme onto the document root.
+ *
+ * this interface is light-only. the design system is built on paper, ink and
+ * printed letters, and every surface in the app hardcodes a light colour —
+ * `bg-white` cards, `bg-surface-50` panels, `text-ink-*` type. what it never
+ * had was a matching dark theme; only the starter kit's semantic tokens flipped.
+ *
+ * that combination was actively harmful rather than merely unfinished. with
+ * `.dark` on the root, `--foreground` became near-white while the fields stayed
+ * white, so the text a user typed measured 1.15:1 against its own background
+ * and `--muted-foreground` fell to 2.17:1 — and it switched itself on for
+ * anyone whose operating system was set to dark, which is most phones.
+ *
+ * so the class is stripped, not toggled. leaving the removal here (rather than
+ * only deleting the callers) means any code that still calls this cannot
+ * reintroduce an unreadable page.
+ */
+export function applyTheme(): void {
     if (!hasWindow()) {
         return;
     }
 
-    // localstorage for the client, cookie so a server render can match it.
-    localStorage.setItem(STORAGE_KEY, value);
-    document.cookie = `${STORAGE_KEY}=${value};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`;
+    document.documentElement.classList.remove('dark');
 }
 
 /**
- * the viewer's light/dark preference.
+ * the viewer's theme preference.
  *
- * a user preference that outlives any single page is exactly the kind of state
- * pinia should own, so this store is the source of truth. the `useAppearance()`
- * composable delegates here, which keeps the existing components working while
- * there is only one place the preference actually lives.
+ * retained as a store so the settings plumbing and the `useAppearance()`
+ * composable keep working, but it now resolves to light unconditionally. it is
+ * kept rather than deleted because a real dark theme is a reasonable thing to
+ * add later — at which point this is where it would be switched back on, once
+ * every surface has a dark counterpart.
  */
 export const useAppearanceStore = defineStore('appearance', () => {
-    const appearance = ref<Appearance>(storedAppearance() ?? 'system');
+    const appearance = ref<Appearance>('light');
 
-    /** the concrete theme in effect once `system` is resolved. */
-    const resolvedAppearance = computed<ResolvedAppearance>(() =>
-        appearance.value === 'system'
-            ? prefersDark()
-                ? 'dark'
-                : 'light'
-            : appearance.value,
-    );
+    const resolvedAppearance = computed<ResolvedAppearance>(() => 'light');
 
-    const isDark = computed(() => resolvedAppearance.value === 'dark');
+    const isDark = computed(() => false);
 
     function updateAppearance(value: Appearance): void {
         appearance.value = value;
-        persist(value);
-        applyTheme(value);
+        applyTheme();
     }
 
-    /**
-     * re-read the stored preference and reapply it. used when the os theme
-     * changes while the app is open.
-     */
     function syncFromStorage(): void {
-        appearance.value = storedAppearance() ?? 'system';
-        applyTheme(appearance.value);
+        applyTheme();
     }
 
     return {

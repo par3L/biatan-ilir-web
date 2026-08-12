@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * add or edit one resident.
+ *
+ * the same form serves both, because the fields and the rules are identical and a
+ * second near-copy would be the thing that drifts. the choices in every dropdown
+ * come from the server so they match what validation will accept.
+ */
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
@@ -21,10 +28,8 @@ const form = useForm({
     education: (props.resident?.education as string) ?? '',
     occupation: (props.resident?.occupation as string) ?? '',
     marital_status: (props.resident?.marital_status as string) ?? '',
-    family_relationship: (props.resident?.family_relationship as string) ?? '',
     nationality: (props.resident?.nationality as string) ?? 'WNI',
     address: (props.resident?.address as string) ?? '',
-    hamlet: (props.resident?.hamlet as string) ?? '',
     rt: (props.resident?.rt as string) ?? '',
     residency_status: (props.resident?.residency_status as string) ?? 'tetap',
 });
@@ -45,7 +50,7 @@ function save(): void {
         <div>
             <Link
                 href="/staff/residents"
-                class="inline-flex items-center gap-1.5 text-body-sm font-semibold text-brand-600 hover:underline"
+                class="inline-flex min-h-6 items-center gap-1.5 py-1 text-body-sm font-semibold text-brand-600 hover:underline"
             >
                 <ArrowLeft :size="15" :stroke-width="1.5" aria-hidden="true" />
                 Data warga
@@ -254,27 +259,6 @@ function save(): void {
                             </option>
                         </select>
                     </div>
-                    <div>
-                        <label
-                            for="family_relationship"
-                            class="block text-label text-ink-700 uppercase"
-                            >Hubungan keluarga</label
-                        >
-                        <select
-                            id="family_relationship"
-                            v-model="form.family_relationship"
-                            class="mt-1.5 h-11 w-full rounded-md border border-line-300 px-3 text-body focus:border-brand-500 focus:outline-none"
-                        >
-                            <option value="">—</option>
-                            <option
-                                v-for="h in choices.family_relationship"
-                                :key="h"
-                                :value="h"
-                            >
-                                {{ h }}
-                            </option>
-                        </select>
-                    </div>
                     <div class="sm:col-span-2">
                         <label
                             for="address"
@@ -290,44 +274,26 @@ function save(): void {
                     </div>
                     <div>
                         <label
-                            for="hamlet"
+                            for="rt"
                             class="block text-label text-ink-700 uppercase"
-                            >Dusun
-                            <span class="text-destructive">*</span></label
+                            >RT <span class="text-destructive">*</span></label
                         >
                         <select
-                            id="hamlet"
-                            v-model="form.hamlet"
+                            id="rt"
+                            v-model="form.rt"
                             class="mt-1.5 h-11 w-full rounded-md border border-line-300 px-3 text-body focus:border-brand-500 focus:outline-none"
                         >
-                            <option value="" disabled>Pilih dusun</option>
-                            <option
-                                v-for="d in choices.hamlet"
-                                :key="d"
-                                :value="d"
-                            >
+                            <option value="" disabled>Pilih RT</option>
+                            <option v-for="d in choices.rt" :key="d" :value="d">
                                 {{ d }}
                             </option>
                         </select>
                         <p
-                            v-if="form.errors.hamlet"
+                            v-if="form.errors.rt"
                             class="mt-1 text-body-sm text-destructive"
                         >
-                            {{ form.errors.hamlet }}
+                            {{ form.errors.rt }}
                         </p>
-                    </div>
-                    <div>
-                        <label
-                            for="rt"
-                            class="block text-label text-ink-700 uppercase"
-                            >RT</label
-                        >
-                        <input
-                            id="rt"
-                            v-model="form.rt"
-                            type="text"
-                            class="mt-1.5 h-11 w-full rounded-md border border-line-300 px-3 text-body focus:border-brand-500 focus:outline-none"
-                        />
                     </div>
                     <div>
                         <label

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+/**
+ * the public catalogue of letter services.
+ *
+ * it exists so a resident can see what a letter needs *before* signing in —
+ * requirements, estimated days, and cost. the catalogue is data, not code: adding
+ * a service is an entry in /publikasi/letter-types.
+ */
+import { Head, Link } from '@inertiajs/vue3';
 import { FileCheck, Info } from '@lucide/vue';
 import PageHeading from '@/components/sid/PageHeading.vue';
 import ServiceCard from '@/components/sid/ServiceCard.vue';
@@ -9,12 +16,12 @@ defineProps<{ services: Service[] }>();
 </script>
 
 <template>
-    <Head title="Katalog Layanan Surat" />
+    <Head title="Katalog Layanan E-Surat" />
 
     <PageHeading
-        title="Katalog layanan surat"
-        description="Semua layanan surat yang dapat diajukan warga Kampung Biatan Ilir. Setiap layanan menampilkan persyaratan, perkiraan waktu, dan biaya."
-        :breadcrumbs="[{ label: 'Layanan Surat' }]"
+        title="Katalog layanan e-surat"
+        description="Semua layanan e-surat yang dapat diajukan warga Kampung Biatan Ilir. Setiap layanan menampilkan persyaratan, perkiraan waktu, dan biaya."
+        :breadcrumbs="[{ label: 'Layanan E-Surat' }]"
     />
 
     <div
@@ -65,10 +72,10 @@ defineProps<{ services: Service[] }>();
             />
             Belum menemukan layanan yang Anda butuhkan? Hubungi kantor kampung
             melalui halaman
-            <a
+            <Link
                 href="/structure#kontak"
                 class="font-semibold text-brand-600 hover:underline"
-                >kontak</a
+                >kontak</Link
             >.
         </div>
     </div>

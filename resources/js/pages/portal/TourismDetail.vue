@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * one destination.
+ *
+ * carries the facilities and opening hours an editor recorded, plus the map link
+ * when coordinates were entered.
+ */
 import { Head, Link } from '@inertiajs/vue3';
 import { Check, Clock, Phone, Ticket, Users } from '@lucide/vue';
 import { computed } from 'vue';

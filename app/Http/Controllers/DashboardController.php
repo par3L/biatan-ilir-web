@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AccountStatus;
 use App\Enums\ContentType;
+use App\Enums\OfficialPosition;
 use App\Enums\Role;
 use App\Enums\SubmissionStatus;
 use App\Models\Content;
@@ -13,7 +14,9 @@ use App\Models\LetterType;
 use App\Models\Resident;
 use App\Models\Submission;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,39 +43,78 @@ class DashboardController extends Controller
             ]);
         }
 
+        // counted once and read twice: the cards and the call to action ask the
+        // same question of the same rows.
+        $counts = $user->isStaff()
+            ? []
+            : $this->countByStatus(Submission::where('applicant_id', $user->id));
+
         return Inertia::render('dashboard/Index', [
             'summary' => $user->isStaff()
                 ? $this->staffSummary($user)
-                : $this->citizenSummary($user),
+                : $this->citizenSummary($counts),
             'recentSubmissions' => $this->recentSubmissions($user),
             'recentContent' => [],
             'popularServices' => $user->isStaff() ? [] : $this->popularServices(),
-            'callToAction' => $this->callToAction($user),
+            'callToAction' => $this->callToAction($user, $counts),
         ]);
     }
 
     /**
+     * @param  array<string, int>  $counts
      * @return array<int, array<string, mixed>>
      */
-    private function citizenSummary(User $user): array
+    private function citizenSummary(array $counts): array
     {
-        $submissions = Submission::where('applicant_id', $user->id);
-
         return [
-            ['label' => 'Total pengajuan', 'value' => (clone $submissions)->count(), 'icon' => 'files'],
-            ['label' => 'Sedang diproses', 'value' => (clone $submissions)->withStatus([
+            ['label' => 'Total pengajuan', 'value' => array_sum($counts), 'icon' => 'files'],
+            ['label' => 'Sedang diproses', 'value' => $this->tally($counts, [
                 SubmissionStatus::Submitted,
                 SubmissionStatus::VerifyingDocuments,
                 SubmissionStatus::AwaitingValidation,
-            ])->count(), 'icon' => 'clock'],
-            ['label' => 'Perlu perbaikan', 'value' => (clone $submissions)->withStatus([
+            ]), 'icon' => 'clock'],
+            ['label' => 'Perlu perbaikan', 'value' => $this->tally($counts, [
                 SubmissionStatus::NeedsRevision,
-            ])->count(), 'icon' => 'triangle-alert'],
-            ['label' => 'Surat terbit', 'value' => (clone $submissions)->withStatus([
+            ]), 'icon' => 'triangle-alert'],
+            ['label' => 'Surat terbit', 'value' => $this->tally($counts, [
                 SubmissionStatus::Issued,
                 SubmissionStatus::Archived,
-            ])->count(), 'icon' => 'circle-check-big'],
+            ]), 'icon' => 'circle-check-big'],
         ];
+    }
+
+    /**
+     * how many requests sit in each status, in one pass.
+     *
+     * every tile on this page is a slice of the same table, and each used to be
+     * its own `count(*)`: four round-trips for the cards and a fifth for the
+     * call to action, all scanning the same rows. one grouped query answers all
+     * of them, and adding a tile no longer adds a query.
+     *
+     * @param  Builder<Submission>  $query
+     * @return array<string, int>
+     */
+    private function countByStatus(Builder $query): array
+    {
+        return $query
+            ->getQuery()
+            ->select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn (mixed $total): int => (int) $total)
+            ->all();
+    }
+
+    /**
+     * @param  array<string, int>  $counts
+     * @param  list<SubmissionStatus>  $statuses
+     */
+    private function tally(array $counts, array $statuses): int
+    {
+        return array_sum(array_map(
+            fn (SubmissionStatus $status): int => $counts[$status->value] ?? 0,
+            $statuses,
+        ));
     }
 
     /**
@@ -80,22 +122,30 @@ class DashboardController extends Controller
      */
     private function staffSummary(User $user): array
     {
-        // an official's signing count is scoped to the office they hold, so the
-        // card reflects the work that is actually theirs (srs f-08.3).
-        $awaitingSignature = Submission::query()->withStatus(SubmissionStatus::validatorQueue());
+        // the queue tile and the signing tile are two slices of the same table,
+        // so one grouped pass answers both. grouping by office as well as
+        // status is what lets the signing tile stay scoped to the office this
+        // official holds, so the card reflects work that is actually theirs
+        // (srs f-08.3).
+        $position = $user->role === Role::Official ? $user->official_position : null;
 
-        if ($user->role === Role::Official && $user->official_position !== null) {
-            $awaitingSignature->forPosition($user->official_position);
-        }
+        $rows = Submission::query()
+            ->select('status', 'assigned_position', DB::raw('count(*) as total'))
+            ->groupBy('status', 'assigned_position')
+            ->get();
+
+        $sum = fn (array $statuses, ?OfficialPosition $office = null): int => (int) $rows
+            ->filter(fn (Submission $row): bool => in_array($row->status, $statuses, true)
+                && ($office === null || $row->assigned_position === $office))
+            ->sum('total');
 
         return [
-            ['label' => 'Antrean verifikasi', 'value' => Submission::query()
-                ->withStatus(SubmissionStatus::operatorQueue())->count(), 'icon' => 'inbox'],
-            ['label' => 'Menunggu tanda tangan', 'value' => $awaitingSignature->count(), 'icon' => 'pen-line'],
+            ['label' => 'Antrean verifikasi', 'value' => $sum(SubmissionStatus::operatorQueue()), 'icon' => 'inbox'],
+            ['label' => 'Menunggu tanda tangan', 'value' => $sum(SubmissionStatus::validatorQueue(), $position), 'icon' => 'pen-line'],
             ['label' => 'Surat terbit bulan ini', 'value' => Submission::query()
                 ->withStatus([SubmissionStatus::Issued, SubmissionStatus::Archived])
-                ->whereMonth('completed_at', now()->month)
                 ->whereYear('completed_at', now()->year)
+                ->whereMonth('completed_at', now()->month)
                 ->count(), 'icon' => 'file-check'],
             ['label' => 'Warga terdaftar', 'value' => Resident::count(), 'icon' => 'users'],
         ];
@@ -106,11 +156,22 @@ class DashboardController extends Controller
      */
     private function publikasiSummary(): array
     {
+        // one pass over `contents` for all four tiles.
+        $tallies = Content::query()
+            ->selectRaw(
+                'count(*) as total,'
+                .' sum(case when status = ? then 1 else 0 end) as published,'
+                .' sum(case when status = ? then 1 else 0 end) as draft,'
+                .' sum(case when type = ? then 1 else 0 end) as news',
+                ['published', 'draft', ContentType::News->value],
+            )
+            ->first();
+
         return [
-            ['label' => 'Total konten', 'value' => Content::count(), 'icon' => 'newspaper'],
-            ['label' => 'Terpublikasi', 'value' => Content::where('status', 'published')->count(), 'icon' => 'circle-check-big'],
-            ['label' => 'Draf', 'value' => Content::where('status', 'draft')->count(), 'icon' => 'pencil'],
-            ['label' => 'Berita', 'value' => Content::where('type', ContentType::News->value)->count(), 'icon' => 'megaphone'],
+            ['label' => 'Total konten', 'value' => (int) ($tallies->total ?? 0), 'icon' => 'newspaper'],
+            ['label' => 'Terpublikasi', 'value' => (int) ($tallies->published ?? 0), 'icon' => 'circle-check-big'],
+            ['label' => 'Draf', 'value' => (int) ($tallies->draft ?? 0), 'icon' => 'pencil'],
+            ['label' => 'Berita', 'value' => (int) ($tallies->news ?? 0), 'icon' => 'megaphone'],
         ];
     }
 
@@ -123,7 +184,9 @@ class DashboardController extends Controller
             Content::query()
                 ->latest('updated_at')
                 ->take(6)
-                ->get()
+                // only the columns the card needs: the `body` longtext is the
+                // bulk of a content row and is never shown here.
+                ->get(['id', 'title', 'type', 'status', 'updated_at'])
                 ->map(fn (Content $content): array => [
                     'id' => $content->id,
                     'title' => $content->title,
@@ -166,7 +229,9 @@ class DashboardController extends Controller
                 )
                 ->latest('updated_at')
                 ->take(6)
-                ->get()
+                // the two foreign keys are needed so the eager-loaded relations
+                // link; the `form_data` json is skipped as it is never shown here.
+                ->get(['id', 'ticket_no', 'letter_type_id', 'applicant_id', 'status', 'updated_at'])
                 ->map(fn (Submission $submission): array => [
                     'ticket_no' => $submission->ticket_no,
                     'type' => $submission->letterType->name,
@@ -184,9 +249,10 @@ class DashboardController extends Controller
     /**
      * a single, clear next action — the thing the person came here to do.
      *
+     * @param  array<string, int>  $counts  status tallies already fetched for the cards
      * @return array<string, string>|null
      */
-    private function callToAction(User $user): ?array
+    private function callToAction(User $user, array $counts = []): ?array
     {
         if (! $user->isStaff() && $user->account_status === AccountStatus::PendingVerification) {
             return [
@@ -197,9 +263,7 @@ class DashboardController extends Controller
         }
 
         if (! $user->isStaff()) {
-            $revisions = Submission::where('applicant_id', $user->id)
-                ->withStatus([SubmissionStatus::NeedsRevision])
-                ->count();
+            $revisions = $this->tally($counts, [SubmissionStatus::NeedsRevision]);
 
             return $revisions === 0 ? null : [
                 'tone' => 'review',
@@ -210,11 +274,21 @@ class DashboardController extends Controller
             ];
         }
 
+        /*
+         * counted in the database, not in php.
+         *
+         * this used to hydrate every request in the queue, with its letter
+         * type, only to filter them down to a number and throw the models
+         * away. that is fine on a demo and quietly gets worse every week the
+         * office is open: the cost of the landing page grows with the size of
+         * the backlog, which is exactly when staff need it to be fast. the sla
+         * comparison is a column-to-column one, so the join does it.
+         */
         $overdue = Submission::query()
-            ->with('letterType:id,estimated_days')
             ->withStatus(SubmissionStatus::operatorQueue())
-            ->get()
-            ->filter(fn (Submission $submission): bool => $submission->isOverdue())
+            ->whereNotNull('submissions.submitted_at')
+            ->join('letter_types', 'letter_types.id', '=', 'submissions.letter_type_id')
+            ->whereRaw('datediff(?, submissions.submitted_at) > letter_types.estimated_days', [now()])
             ->count();
 
         return $overdue === 0 ? null : [

@@ -10,9 +10,11 @@ use App\Models\LetterType;
 use App\Models\Setting;
 use App\Models\VillageOfficial;
 use App\Models\VillageStatistic;
+use App\Support\PortalCache;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,18 +28,21 @@ class PortalController extends Controller
 {
     public function home(): Response
     {
+        $hero = Setting::get('home_hero');
+
         return Inertia::render('portal/Home', [
+            // editable from the dashboard (publikasi/home). the image is turned
+            // into a url here so the page never has to know about disks.
+            'hero' => [
+                ...$hero,
+                'image' => isset($hero['image']) && $hero['image'] !== ''
+                    ? Storage::disk('public')->url($hero['image'])
+                    : null,
+            ],
+            'sections' => Setting::get('home_sections'),
             'profile' => Setting::get('village_profile'),
             'statistics' => $this->statistics()->take(4)->values(),
-            'services' => LetterType::query()
-                ->active()
-                ->orderBy('sort_order')
-                ->take(6)
-                ->get(['id', 'code', 'slug', 'name', 'description', 'estimated_days', 'fee', 'icon'])
-                ->map(fn (LetterType $type): array => [
-                    ...$type->only(['code', 'slug', 'name', 'description', 'estimated_days', 'icon']),
-                    'fee' => $type->feeLabel(),
-                ]),
+            'services' => $this->homeServices(),
             'news' => $this->contentSummaries(ContentType::News, 3),
             'tourism' => $this->contentSummaries(ContentType::Tourism, 3),
             'products' => $this->contentSummaries(ContentType::Product, 4),
@@ -229,18 +234,48 @@ class PortalController extends Controller
      */
     private function statistics(): Collection
     {
-        return VillageStatistic::query()
-            ->public()
-            ->orderBy('sort_order')
-            ->get()
-            ->map(fn (VillageStatistic $stat): array => [
-                'label' => $stat->label,
-                'value' => $stat->value,
-                'unit' => $stat->unit,
-                'delta' => $stat->delta,
-                'source' => $stat->source,
-                'category' => $stat->category,
-                'updated' => $stat->updated_on->translatedFormat('d F Y'),
-            ]);
+        // cached: read on every portal visit, edited only from the dashboard.
+        // PortalCache invalidates the key when a statistic is saved.
+        $rows = PortalCache::remember(
+            PortalCache::STATISTICS,
+            fn (): array => VillageStatistic::query()
+                ->public()
+                ->orderBy('sort_order')
+                ->get()
+                ->map(fn (VillageStatistic $stat): array => [
+                    'label' => $stat->label,
+                    'value' => $stat->value,
+                    'unit' => $stat->unit,
+                    'delta' => $stat->delta,
+                    'source' => $stat->source,
+                    'category' => $stat->category,
+                    'updated' => $stat->updated_on->translatedFormat('d F Y'),
+                ])
+                ->all(),
+        );
+
+        return collect($rows);
+    }
+
+    /**
+     * the six services shown on the landing page, cached.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function homeServices(): array
+    {
+        return PortalCache::remember(
+            PortalCache::HOME_SERVICES,
+            fn (): array => LetterType::query()
+                ->active()
+                ->orderBy('sort_order')
+                ->take(6)
+                ->get(['id', 'code', 'slug', 'name', 'description', 'estimated_days', 'fee', 'icon'])
+                ->map(fn (LetterType $type): array => [
+                    ...$type->only(['code', 'slug', 'name', 'description', 'estimated_days', 'icon']),
+                    'fee' => $type->feeLabel(),
+                ])
+                ->all(),
+        );
     }
 }

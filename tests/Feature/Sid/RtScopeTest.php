@@ -11,10 +11,10 @@ use App\Models\User;
  * role is granted through the accounts screen.
  */
 it('shows a Ketua RT only the residents of their own RT', function (): void {
-    $leader = User::factory()->rt('RT 05', 'Dusun Sido Mulyo')->create();
+    $leader = User::factory()->rt('RT 005')->create();
 
-    $inScope = Resident::factory()->create(['rt' => 'RT 05', 'hamlet' => 'Dusun Sido Mulyo']);
-    $outScope = Resident::factory()->create(['rt' => 'RT 09', 'hamlet' => 'Dusun Muara Baru']);
+    $inScope = Resident::factory()->create(['rt' => 'RT 005']);
+    $outScope = Resident::factory()->create(['rt' => 'RT 004']);
 
     $this->actingAs($leader)
         ->get('/rt/residents')
@@ -44,7 +44,7 @@ it('shows a clear notice when the leader has no RT scope', function (): void {
 it('lets verification staff appoint and dismiss a Ketua RT', function (): void {
     $staff = User::factory()->verification()->create();
     $citizen = User::factory()->citizen()->create();
-    $citizen->resident?->forceFill(['rt' => 'RT 03', 'hamlet' => 'Dusun Ilir Jaya'])->save();
+    $citizen->resident?->forceFill(['rt' => 'RT 003'])->save();
 
     $this->actingAs($staff)->post("/staff/accounts/{$citizen->id}/rt-role")->assertRedirect();
     expect($citizen->fresh()->role)->toBe(Role::Rt);

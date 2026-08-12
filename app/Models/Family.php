@@ -25,13 +25,12 @@ use Illuminate\Support\Carbon;
  * @property string $family_card_no
  * @property string $family_card_no_hash
  * @property string $address
- * @property string $hamlet
  * @property string|null $rt
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Table('families')]
-#[Fillable(['family_card_no', 'address', 'hamlet', 'rt'])]
+#[Fillable(['family_card_no', 'address', 'rt'])]
 #[Hidden(['family_card_no_hash'])]
 class Family extends Model implements WithBlindIndex
 {
@@ -62,13 +61,6 @@ class Family extends Model implements WithBlindIndex
     public function members(): HasMany
     {
         return $this->hasMany(Resident::class);
-    }
-
-    public function head(): ?Resident
-    {
-        return $this->members()
-            ->where('family_relationship', 'Kepala Keluarga')
-            ->first();
     }
 
     public function maskedFamilyCardNo(): string

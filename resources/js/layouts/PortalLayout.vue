@@ -47,7 +47,7 @@ const navigation: Nav[] = [
             { label: 'Destinasi wisata', href: '/tourism' },
         ],
     },
-    { label: 'Layanan Surat', href: '/services' },
+    { label: 'Layanan E-Surat', href: '/services' },
     { label: 'Berita', href: '/news' },
 ];
 
@@ -112,8 +112,12 @@ const currentYear = new Date().getFullYear();
                         "
                         @mouseleave="ui.closePortalDropdown()"
                     >
+                        <!-- prefetch on hover: the destination is fetched while
+                             the pointer rests on the item, so the click resolves
+                             from cache and the page swaps instantly. -->
                         <Link
                             :href="item.href"
+                            prefetch
                             class="inline-flex h-[72px] items-center gap-1 border-b-2 px-3 text-body-sm transition-colors duration-150"
                             :class="
                                 active(item.href)
@@ -140,6 +144,7 @@ const currentYear = new Date().getFullYear();
                                 v-for="child in item.children"
                                 :key="child.href"
                                 :href="child.href"
+                                prefetch
                                 class="block rounded-md px-3 py-2 text-body-sm text-ink-700 hover:bg-brand-50 hover:text-brand-700"
                             >
                                 {{ child.label }}
@@ -295,7 +300,7 @@ const currentYear = new Date().getFullYear();
                                 <Link
                                     href="/services"
                                     class="text-brand-100 hover:text-paper hover:underline"
-                                    >Katalog layanan surat</Link
+                                    >Katalog layanan e-surat</Link
                                 >
                             </li>
                             <li>
@@ -380,8 +385,10 @@ const currentYear = new Date().getFullYear();
                      must not compete with the village's own identity. -->
                 <div class="mt-5 flex items-center gap-2">
                     <img
-                        src="/logo_KKN.svg"
+                        src="/logo_kkn.webp"
                         alt=""
+                        width="235"
+                        height="256"
                         class="size-5 shrink-0 object-contain opacity-80"
                         loading="lazy"
                         decoding="async"

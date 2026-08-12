@@ -13,7 +13,6 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -88,6 +87,28 @@ class FortifyServiceProvider extends ServiceProvider
                 ? $user
                 : null;
         });
+
+        /*
+         * re-authentication before a sensitive action, checked the same way.
+         *
+         * fortify's default confirmation builds a credential array out of the
+         * configured username field — `[Fortify::username() => $user->login]`
+         * — and hands it to the guard, which turns it into a `where` clause.
+         * this app's identifier is a nik or a username depending on the role,
+         * so `login` is a form field and not a column: the query became
+         * `where login is null` and every confirmation died with a 500.
+         *
+         * that made the gate in front of role and credential changes fail
+         * closed by accident rather than by design. checking the hash directly
+         * asks the only question that matters — does this person know the
+         * password to the account already signed in — without going near an
+         * identifier column.
+         */
+        Fortify::confirmPasswordsUsing(
+            fn (User $user, ?string $password): bool => $password !== null
+                && $password !== ''
+                && Hash::check($password, $user->password),
+        );
     }
 
     /**
@@ -104,8 +125,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
+        // no `canResetPassword`: the sign-in screen offers nik/username and a
+        // password and nothing else.
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
         ]));
 

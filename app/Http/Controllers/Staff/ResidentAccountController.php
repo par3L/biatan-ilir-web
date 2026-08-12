@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Resident;
 use App\Models\User;
 use App\Services\AuditLogger;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,41 +32,17 @@ class ResidentAccountController extends Controller
 
         // both plain citizens and ketua rt are listed: appointing an rt leader,
         // and dismissing one, both happen from this screen.
-        $accounts = User::query()
-            ->with('resident:id,name,hamlet,rt')
-            ->whereIn('role', [Role::Citizen->value, Role::Rt->value])
-            ->when($status !== 'all', fn ($query) => $query->where('account_status', $status))
-            ->latest()
-            ->paginate(15)
-            ->withQueryString()
-            ->through(fn (User $user): array => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-                'nik' => $user->maskedNik(),
-                'role' => $user->role->value,
-                'is_rt' => $user->role === Role::Rt,
-                'status' => $user->account_status->value,
-                'status_label' => $user->account_status->label(),
-                'tone' => $user->account_status->tone(),
-                'linked' => $user->resident_id !== null,
-                'resident' => $user->resident?->name,
-                // the rt area a leader would oversee, derived from their own
-                // register entry. null means they cannot yet lead an rt.
-                'rt_area' => $user->resident === null
-                    ? null
-                    : trim("{$user->resident->rt} {$user->resident->hamlet}"),
-                'has_id_card' => $user->id_card_path !== null,
-                'registered' => $user->created_at?->translatedFormat('d F Y'),
-                // shown so the operator can see whether the nik exists in the
-                // register before approving.
-                'matches_register' => $user->nik !== null
-                    && Resident::query()->nik($user->nik)->exists(),
-            ]);
 
         return Inertia::render('staff/Accounts', [
-            'accounts' => $accounts,
+            /*
+         * deferred: this list is the expensive part of the screen, while the
+         * filters and counters around it are cheap. inertia renders the shell
+         * first and fetches this on its own straight after, which is what gives
+         * the list its skeleton — on first load and on every page or filter
+         * change alike. the query lives in a closure so it only runs for that
+         * follow-up request.
+         */
+            'accounts' => Inertia::defer(fn () => $this->accountPage($request, $status)),
             'filter' => ['status' => $status],
             'canAssignRt' => $request->user()->role->canAssignRt(),
             'pendingCount' => User::whereIn('role', [Role::Citizen->value, Role::Rt->value])
@@ -172,7 +149,7 @@ class ResidentAccountController extends Controller
             $this->audit->log(
                 action: 'account.rt_grant',
                 entity: $user,
-                description: "Akun {$user->email} ditetapkan sebagai Ketua RT untuk {$user->resident->rt} {$user->resident->hamlet}.",
+                description: "Akun {$user->email} ditetapkan sebagai Ketua RT untuk {$user->resident->rt}.",
                 oldValues: ['role' => Role::Citizen->value],
                 newValues: ['role' => Role::Rt->value],
             );
@@ -200,5 +177,61 @@ class ResidentAccountController extends Controller
     private function ensureCitizenAccount(User $user): void
     {
         abort_unless($user->role === Role::Citizen, 403, 'Hanya akun warga yang diverifikasi di halaman ini.');
+    }
+
+    /**
+     * one page of the citizen accounts, already presented for the table.
+     *
+     * a method rather than an inline closure so the return type can be written
+     * down: the paginator's value template is invariant, and `through()` swaps
+     * each model for an array, so without a declared type phpstan cannot accept
+     * the closure's own inferred shape.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function accountPage(Request $request, string $status)
+    {
+        return User::query()
+            ->with('resident:id,name,rt')
+            ->whereIn('role', [Role::Citizen->value, Role::Rt->value])
+            ->when($status !== 'all', fn ($query) => $query->where('account_status', $status))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString()
+            ->through($this->presentAccountRow(...));
+    }
+
+    /**
+     * present a citizen account for the table.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentAccountRow(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'nik' => $user->maskedNik(),
+            'role' => $user->role->value,
+            'is_rt' => $user->role === Role::Rt,
+            'status' => $user->account_status->value,
+            'status_label' => $user->account_status->label(),
+            'tone' => $user->account_status->tone(),
+            'linked' => $user->resident_id !== null,
+            'resident' => $user->resident?->name,
+            // the rt area a leader would oversee, derived from their own
+            // register entry. null means they cannot yet lead an rt.
+            'rt_area' => $user->resident === null
+                ? null
+                : $user->resident->rt,
+            'has_id_card' => $user->id_card_path !== null,
+            'registered' => $user->created_at?->translatedFormat('d F Y'),
+            // shown so the operator can see whether the nik exists in the
+            // register before approving.
+            'matches_register' => $user->nik !== null
+                && Resident::query()->nik($user->nik)->exists(),
+        ];
     }
 }

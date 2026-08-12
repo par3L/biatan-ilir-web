@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * one produk unggulan.
+ *
+ * the "fakta" list is whatever key/value pairs the editor entered (pelaku usaha,
+ * harga, kontak). it is deliberately free-form: a village catalogue collects
+ * different facts for honey than it does for woven rattan.
+ */
 import { Head, Link } from '@inertiajs/vue3';
 import { Phone, Store, Tag } from '@lucide/vue';
 import { computed } from 'vue';

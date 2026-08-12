@@ -204,13 +204,38 @@ final class SubmissionWorkflow
         ?string $note = null,
         ?callable $after = null,
     ): Submission {
-        $current = $submission->status;
-
-        if (! $current->canTransitionTo($target)) {
-            throw InvalidTransition::from($current, $target);
+        // cheap rejection of an obviously illegal move, before opening a
+        // transaction. the check that actually decides is the locked one below.
+        if (! $submission->status->canTransitionTo($target)) {
+            throw InvalidTransition::from($submission->status, $target);
         }
 
-        return DB::transaction(function () use ($submission, $current, $target, $actor, $note, $after): Submission {
+        return DB::transaction(function () use ($submission, $target, $actor, $note, $after): Submission {
+            /*
+             * re-read the row under a lock and check again.
+             *
+             * the status read above came from a model loaded before the request
+             * began. two officials pressing approve at the same moment — or one
+             * of them double-clicking — would both see `awaiting validation`
+             * and both go on to draw a letter number. what stopped a second
+             * letter being written was the unique key on
+             * `issued_documents.submission_id`: correct, but it surfaces as a
+             * raw duplicate-key error, so the caller sees a 500 rather than the
+             * refusal the state machine is supposed to give. holding the row
+             * until this transaction commits makes the second attempt read the
+             * first one's result and fail the transition cleanly, which is
+             * where that decision belongs (br-08).
+             */
+            $current = Submission::query()
+                ->whereKey($submission->getKey())
+                ->lockForUpdate()
+                ->firstOrFail()
+                ->status;
+
+            if (! $current->canTransitionTo($target)) {
+                throw InvalidTransition::from($current, $target);
+            }
+
             $submission->forceFill(['status' => $target])->save();
 
             if ($after !== null) {

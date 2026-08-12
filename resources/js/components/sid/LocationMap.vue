@@ -1,13 +1,22 @@
 <script setup lang="ts">
 /**
- * location panel with coordinates and a link out to a map service.
+ * an interactive google map, shown straight away.
  *
- * a third-party map is loaded on demand rather than embedded by default: an
- * embedded tile server would send every visitor's ip to an external party
- * before they asked for a map (srs nf-11, design system §1).
+ * this uses google's keyless embed (`output=embed`), which needs no api key and
+ * no billing: google serves the whole map inside the iframe, so nothing is added
+ * to our own javascript bundle — it is the lightest way to show an interactive
+ * google map. searching by place name ("Biatan Ilir, …") makes google draw the
+ * administrative outline it already holds for the area, which is exactly the
+ * boundary the office asked for, without us having to supply coordinates.
+ *
+ * it loads on view rather than on click. that is a deliberate change from the
+ * earlier privacy-first gate: the office wants the map visible immediately. the
+ * iframe is still lazy (it fetches as it scrolls into view, not before) and
+ * carries `referrerpolicy="no-referrer"` so nothing about the visitor's page is
+ * handed to google beyond the request itself.
  */
-import { ExternalLink, MapPin } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { ExternalLink } from '@lucide/vue';
+import { computed } from 'vue';
 
 const props = withDefaults(
     defineProps<{
@@ -15,67 +24,47 @@ const props = withDefaults(
         lng: number;
         label: string;
         zoom?: number;
+        /**
+         * a place-name search, e.g. "Biatan Ilir, Berau". when set, google
+         * resolves it and shows its own boundary highlight; when absent the map
+         * falls back to the office coordinates with a marker.
+         */
+        query?: string;
     }>(),
     { zoom: 13 },
 );
 
-const mapLoaded = ref(false);
-
-const osmUrl = computed(
-    () =>
-        `https://www.openstreetmap.org/?mlat=${props.lat}&mlon=${props.lng}#map=${props.zoom}/${props.lat}/${props.lng}`,
+/** what google searches for: the place name if given, else the raw point. */
+const searchTerm = computed(() =>
+    props.query && props.query.trim() !== ''
+        ? props.query.trim()
+        : `${props.lat},${props.lng}`,
 );
 
-const embedUrl = computed(() => {
-    const d = 0.02;
+/** the keyless interactive embed. */
+const embedUrl = computed(
+    () =>
+        `https://www.google.com/maps?q=${encodeURIComponent(searchTerm.value)}&z=${props.zoom}&hl=id&output=embed`,
+);
 
-    return `https://www.openstreetmap.org/export/embed.html?bbox=${props.lng - d}%2C${props.lat - d}%2C${props.lng + d}%2C${props.lat + d}&layer=mapnik&marker=${props.lat}%2C${props.lng}`;
-});
+/** the full google maps site, opened in a new tab for directions etc. */
+const externalUrl = computed(
+    () =>
+        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchTerm.value)}`,
+);
 </script>
 
 <template>
     <div class="overflow-hidden rounded-card border border-line-200 bg-white">
         <div class="relative aspect-[16/9] bg-brand-900">
             <iframe
-                v-if="mapLoaded"
                 :src="embedUrl"
-                class="size-full"
+                class="size-full border-0"
                 :title="`Peta lokasi ${label}`"
                 loading="lazy"
                 referrerpolicy="no-referrer"
+                allowfullscreen
             />
-
-            <template v-else>
-                <div
-                    class="size-full bg-gradient-to-br from-brand-900 via-brand-800 to-brand-500"
-                    aria-hidden="true"
-                />
-                <div
-                    class="absolute inset-0 bg-motif opacity-[0.12]"
-                    aria-hidden="true"
-                />
-
-                <div
-                    class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center"
-                >
-                    <MapPin
-                        :size="26"
-                        :stroke-width="1.5"
-                        class="text-paper"
-                        aria-hidden="true"
-                    />
-                    <p class="text-body-sm text-brand-100">
-                        Peta dimuat dari OpenStreetMap. Klik untuk menampilkan.
-                    </p>
-                    <button
-                        type="button"
-                        class="inline-flex h-11 items-center rounded-md bg-white px-5 text-body-sm font-semibold text-brand-700 hover:bg-brand-50"
-                        @click="mapLoaded = true"
-                    >
-                        Tampilkan peta
-                    </button>
-                </div>
-            </template>
         </div>
 
         <div
@@ -89,12 +78,12 @@ const embedUrl = computed(() => {
             </div>
 
             <a
-                :href="osmUrl"
+                :href="externalUrl"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 text-body-sm font-semibold text-brand-600 underline-offset-4 hover:underline"
             >
-                Buka di peta
+                Buka di Google Maps
                 <ExternalLink
                     :size="15"
                     :stroke-width="1.5"

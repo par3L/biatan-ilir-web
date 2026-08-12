@@ -26,24 +26,48 @@ const village = computed(
     <div
         class="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden bg-brand-900 px-4 py-12"
     >
-        <!-- animated backdrop. two blurred glows drift at different speeds over
-             a dark teal base, with the village motif on top. it is decorative
-             only, so it is hidden from assistive technology and stops moving
-             when the viewer prefers reduced motion. -->
+        <!-- layered backdrop, back to front: a photograph of biatan ilir under a
+             slow ken-burns pan, a teal scrim that keeps it subdued and holds the
+             text contrast, two blurred glows drifting at different speeds, and
+             the village motif on top. it is decorative only, so it is hidden from
+             assistive technology and every layer stops moving when the viewer
+             prefers reduced motion. -->
         <div class="absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img
+                src="/images/static/backgrounds/pemapak-bg.webp"
+                alt=""
+                draggable="false"
+                decoding="async"
+                fetchpriority="high"
+                class="absolute inset-0 size-full auth-photo object-cover opacity-60 select-none"
+            />
+
+            <!-- scrim. the gradient is strong at the top and bottom, where the
+                 "kembali" link and the office note sit in light text and need a
+                 dark backing for contrast, and eases off through the middle so
+                 the photograph reads clearly around the white card. the card
+                 itself is opaque, so what shows behind it never affects the form. -->
             <div
-                class="absolute -top-1/4 -left-1/4 size-[70vmax] auth-glow rounded-full bg-brand-500/25 blur-3xl"
+                class="absolute inset-0 bg-gradient-to-b from-brand-900/90 via-brand-900/40 to-brand-900/90"
+            />
+
+            <div
+                class="absolute -top-1/4 -left-1/4 size-[70vmax] auth-glow rounded-full bg-brand-500/20 blur-3xl"
             />
             <div
-                class="absolute -right-1/4 -bottom-1/3 size-[60vmax] auth-glow-slow rounded-full bg-cta-600/20 blur-3xl"
+                class="absolute -right-1/4 -bottom-1/3 size-[60vmax] auth-glow-slow rounded-full bg-cta-600/15 blur-3xl"
             />
-            <div class="absolute inset-0 bg-motif opacity-[0.07]" />
+            <div class="absolute inset-0 bg-motif opacity-[0.06]" />
         </div>
 
         <div class="relative w-full max-w-md">
+            <!-- the two lines of light text outside the card sit directly on the
+                 photo. the scrim keeps them readable, but a soft shadow makes it
+                 certain over any pixel — the top link can fall over a bright
+                 patch of water — without darkening the backdrop further. -->
             <Link
                 href="/"
-                class="mb-8 inline-flex items-center gap-1.5 text-body-sm font-medium text-brand-100 hover:text-paper"
+                class="mb-8 inline-flex min-h-6 items-center gap-1.5 py-1 text-body-sm font-medium text-brand-100 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)] hover:text-paper"
             >
                 <ArrowLeft :size="16" :stroke-width="1.5" aria-hidden="true" />
                 Kembali ke portal kampung
@@ -73,9 +97,13 @@ const village = computed(
                 </div>
             </div>
 
-            <p class="mt-6 text-center text-body-sm text-brand-100">
+            <!-- there is no self-service password reset, so the recovery path
+                 has to be stated here: it runs through the office counter. -->
+            <p
+                class="mt-6 text-center text-body-sm text-brand-100 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]"
+            >
                 Akun dibuat oleh kantor kampung. Hubungi petugas bila Anda belum
-                memilikinya.
+                memilikinya atau lupa kata sandi.
             </p>
         </div>
     </div>

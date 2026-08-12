@@ -21,11 +21,10 @@ class PopulationSeeder extends Seeder
             ->create()
             ->each(function (Family $family): void {
                 Resident::factory()
-                    ->head()
+                    ->married()
                     ->create([
                         'family_id' => $family->id,
                         'address' => $family->address,
-                        'hamlet' => $family->hamlet,
                         'rt' => $family->rt,
                     ]);
 
@@ -34,7 +33,6 @@ class PopulationSeeder extends Seeder
                     ->create([
                         'family_id' => $family->id,
                         'address' => $family->address,
-                        'hamlet' => $family->hamlet,
                         'rt' => $family->rt,
                     ]);
             });

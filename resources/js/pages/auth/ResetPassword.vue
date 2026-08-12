@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * set a new password from a reset link.
+ *
+ * the token and email travel in the url and are posted straight back; the server
+ * is what decides whether the link is still valid, so nothing is checked here.
+ */
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import InputError from '@/components/InputError.vue';

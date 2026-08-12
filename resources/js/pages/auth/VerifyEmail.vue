@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * waiting room for email confirmation.
+ *
+ * reached only by an account that has an unverified email address. the single
+ * action is to send the message again — everything else on the dashboard stays
+ * out of reach until the address is confirmed.
+ */
 import { Form, Head } from '@inertiajs/vue3';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';

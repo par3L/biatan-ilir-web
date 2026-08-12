@@ -45,12 +45,16 @@ const peakType = Math.max(1, ...props.byType.map((t) => t.total));
             :description="`Periode ${period.label}`"
         >
             <template #actions>
-                <div class="flex items-end gap-2">
+                <!-- a date input renders the browser's own dd/mm/yyyy field and
+                     will not go below ~175px, so two of them plus the dash need
+                     more than a phone has. they share a full-width row here and
+                     sit inline from sm up. -->
+                <div class="flex w-full items-end gap-2 sm:w-auto">
                     <input
                         v-model="from"
                         type="date"
                         aria-label="Dari tanggal"
-                        class="h-11 rounded-md border border-line-300 bg-white px-3 text-body-sm focus:border-brand-500 focus:outline-none"
+                        class="h-11 w-full min-w-0 rounded-md border border-line-300 bg-white px-2 text-body-sm focus:border-brand-500 focus:outline-none sm:w-auto sm:px-3"
                         @change="apply"
                     />
                     <span class="pb-2.5 text-ink-400">–</span>
@@ -58,7 +62,7 @@ const peakType = Math.max(1, ...props.byType.map((t) => t.total));
                         v-model="to"
                         type="date"
                         aria-label="Sampai tanggal"
-                        class="h-11 rounded-md border border-line-300 bg-white px-3 text-body-sm focus:border-brand-500 focus:outline-none"
+                        class="h-11 w-full min-w-0 rounded-md border border-line-300 bg-white px-2 text-body-sm focus:border-brand-500 focus:outline-none sm:w-auto sm:px-3"
                         @change="apply"
                     />
                 </div>

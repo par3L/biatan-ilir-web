@@ -10,12 +10,20 @@ use App\Models\Resident;
 use App\Models\Submission;
 use App\Rules\NikNotRegistered;
 use App\Services\AuditLogger;
+use App\Services\ResidentExporter;
+use App\Services\ResidentImporter;
 use App\Support\PersonalData;
+use App\Support\ResidentSheet;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * the population register (srs m-06).
@@ -25,7 +33,14 @@ use Inertia\Response;
  */
 class ResidentController extends Controller
 {
-    private const HAMLETS = ['Dusun Ilir Jaya', 'Dusun Sido Mulyo', 'Dusun Muara Baru'];
+    /**
+     * every rukun tetangga in the village.
+     *
+     * biatan ilir has no dusun — five rt and nothing above them — so this is
+     * the whole of its internal geography, and the register offers exactly
+     * these rather than a free-text area field somebody can mistype.
+     */
+    private const RTS = ['RT 001', 'RT 002', 'RT 003', 'RT 004', 'RT 005'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -35,50 +50,22 @@ class ResidentController extends Controller
 
         $search = $request->string('search')->toString();
 
-        $residents = Resident::query()
-            ->with('family:id,family_card_no,hamlet')
-            ->when($search !== '', function ($query) use ($search): void {
-                // a nik or kk number is encrypted, so it can only be matched
-                // exactly through the blind index. names use a like search.
-                $digits = PersonalData::normalize($search);
-
-                if (preg_match('/^\d{16}$/', $digits) === 1) {
-                    $query->where(function ($q) use ($digits): void {
-                        $q->where('nik_hash', PersonalData::index($digits))
-                            ->orWhereHas('family', fn ($f) => $f->where('family_card_no_hash', PersonalData::index($digits)));
-                    });
-
-                    return;
-                }
-
-                $query->where('name', 'like', "%{$search}%");
-            })
-            ->when($request->filled('hamlet'), fn ($q) => $q->where('hamlet', $request->string('hamlet')->toString()))
-            ->when($request->filled('gender'), fn ($q) => $q->where('gender', $request->string('gender')->toString()))
-            ->when($request->filled('education'), fn ($q) => $q->where('education', $request->string('education')->toString()))
-            ->when($request->filled('occupation'), fn ($q) => $q->where('occupation', $request->string('occupation')->toString()))
-            ->when($request->filled('marital_status'), fn ($q) => $q->where('marital_status', $request->string('marital_status')->toString()))
-            ->when($request->filled('residency_status'), fn ($q) => $q->where('residency_status', $request->string('residency_status')->toString()))
-            ->orderBy('name')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(fn (Resident $item): array => [
-                'id' => $item->id,
-                'name' => $item->name,
-                'nik' => $item->maskedNik(),
-                'gender' => $item->gender,
-                'age' => $item->age(),
-                'hamlet' => $item->hamlet,
-                'rt' => $item->rt,
-                'occupation' => $item->occupation,
-                'residency_status' => $item->residency_status,
-            ]);
-
         return Inertia::render('staff/residents/Index', [
-            'residents' => $residents,
-            'filter' => $request->only(['search', 'hamlet', 'gender', 'education', 'occupation', 'marital_status', 'residency_status']),
+            /*
+         * deferred: this list is the expensive part of the screen, while the
+         * filters and counters around it are cheap. inertia renders the shell
+         * first and fetches this on its own straight after, which is what gives
+         * the list its skeleton — on first load and on every page or filter
+         * change alike. the query lives in a closure so it only runs for that
+         * follow-up request.
+         */
+            'residents' => Inertia::defer(fn () => $this->residentPage($request, $search)),
+            'filter' => $request->only(['search', 'rt', 'gender', 'education', 'occupation', 'marital_status', 'residency_status']),
             'choices' => $this->filterChoices(),
             'statistics' => $this->statistics(),
+            // the import screen documents itself from the same column contract
+            // the importer matches against, so the two can never drift apart.
+            'sheet' => ResidentSheet::guide(),
         ]);
     }
 
@@ -147,10 +134,8 @@ class ResidentController extends Controller
                 'education' => $resident->education,
                 'occupation' => $resident->occupation,
                 'marital_status' => $resident->marital_status,
-                'family_relationship' => $resident->family_relationship,
                 'nationality' => $resident->nationality,
                 'address' => $resident->address,
-                'hamlet' => $resident->hamlet,
                 'rt' => $resident->rt,
                 'residency_status' => $resident->residency_status,
                 'family_card_no' => $resident->family?->family_card_no,
@@ -163,7 +148,6 @@ class ResidentController extends Controller
                     'id' => $member->id,
                     'name' => $member->name,
                     'nik' => $member->maskedNik(),
-                    'relationship' => $member->family_relationship,
                     'age' => $member->age(),
                 ])->values(),
             'history' => $history,
@@ -179,8 +163,8 @@ class ResidentController extends Controller
                 'id' => $resident->id,
                 ...$resident->only([
                     'name', 'birth_place', 'gender', 'religion', 'education',
-                    'occupation', 'marital_status', 'family_relationship', 'nationality',
-                    'address', 'hamlet', 'rt', 'residency_status',
+                    'occupation', 'marital_status', 'nationality',
+                    'address', 'rt', 'residency_status',
                 ]),
                 'nik' => $resident->nik,
                 'birth_date' => $resident->birth_date?->toDateString(),
@@ -195,7 +179,7 @@ class ResidentController extends Controller
         $this->authorize('update', $resident);
 
         $data = $this->validated($request, $resident);
-        $old = $resident->only(['name', 'address', 'hamlet', 'rt', 'occupation', 'residency_status']);
+        $old = $resident->only(['name', 'address', 'rt', 'occupation', 'residency_status']);
 
         $resident->update($this->withoutFamily($data));
         $this->syncFamily($resident, $data);
@@ -205,7 +189,7 @@ class ResidentController extends Controller
             entity: $resident,
             description: "Data warga {$resident->name} diperbarui.",
             oldValues: $old,
-            newValues: $resident->only(['name', 'address', 'hamlet', 'rt', 'occupation', 'residency_status']),
+            newValues: $resident->only(['name', 'address', 'rt', 'occupation', 'residency_status']),
         );
 
         $this->toast('Perubahan data warga tersimpan.');
@@ -238,8 +222,13 @@ class ResidentController extends Controller
     /**
      * personal-data export must state its purpose, and the export is logged
      * (srs f-06.8, br-07).
+     *
+     * the file follows whatever search and filters the operator had applied, so
+     * "ekspor" means "give me what I am looking at" rather than "give me the
+     * whole register" — the narrower the export, the less personal data leaves
+     * the building.
      */
-    public function export(Request $request): RedirectResponse
+    public function export(Request $request, ResidentExporter $exporter): BinaryFileResponse
     {
         $this->authorize('export', Resident::class);
 
@@ -249,12 +238,72 @@ class ResidentController extends Controller
             'purpose.required' => 'Sebutkan tujuan penggunaan data yang diekspor.',
         ]);
 
-        $count = Resident::count();
+        $query = $this->registerQuery($request, $request->string('search')->toString());
+        $count = (clone $query)->count();
+
+        // logged before the file is built, so an export that fails halfway
+        // still leaves a trace that somebody asked for the data.
         $this->audit->logExport('Data warga', $count, $data['purpose']);
 
-        $this->toast("Permintaan ekspor {$count} baris tercatat pada log audit dan akan diproses petugas.", 'info');
+        $path = $exporter->write($query);
 
-        return back();
+        return response()
+            ->download($path, sprintf('data-warga-%s.xlsx', now()->format('Ymd-His')))
+            ->deleteFileAfterSend();
+    }
+
+    /**
+     * the empty spreadsheet an operator fills in before importing.
+     */
+    public function template(ResidentExporter $exporter): BinaryFileResponse
+    {
+        $this->authorize('create', Resident::class);
+
+        return response()
+            ->download($exporter->template(), 'template-import-warga.xlsx')
+            ->deleteFileAfterSend();
+    }
+
+    /**
+     * bulk-load the register from a spreadsheet (srs f-06.2).
+     *
+     * the response is deliberately shaped like a report rather than a yes/no:
+     * on failure the operator gets the spreadsheet row number and the reason
+     * for every rejected row, because "impor gagal" alone would leave them
+     * guessing at a file they cannot see from here.
+     */
+    public function import(Request $request, ResidentImporter $importer): RedirectResponse
+    {
+        $this->authorize('create', Resident::class);
+
+        $request->validate([
+            'file' => ['required', 'file', 'max:5120', 'mimes:xlsx,csv,txt'],
+        ], [
+            'file.required' => 'Pilih berkas .xlsx atau .csv terlebih dahulu.',
+            'file.mimes' => 'Format berkas harus .xlsx atau .csv.',
+            'file.max' => 'Ukuran berkas maksimal 5 MB.',
+        ]);
+
+        $file = $request->file('file');
+        abort_unless($file instanceof UploadedFile, 422);
+
+        try {
+            $result = $importer->import($file->getRealPath(), (string) $file->getClientOriginalExtension());
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['file' => $e->getMessage()]);
+        }
+
+        Inertia::flash('importResult', $result->toArray());
+
+        if (! $result->ok()) {
+            $this->toast('Tidak ada data yang disimpan. Perbaiki berkas lalu unggah ulang.', 'error');
+
+            return back();
+        }
+
+        $this->toast("{$result->imported} data warga berhasil diimpor.");
+
+        return to_route('staff.residents.index');
     }
 
     /**
@@ -275,11 +324,9 @@ class ResidentController extends Controller
             'education' => ['nullable', 'string', 'max:40'],
             'occupation' => ['nullable', 'string', 'max:60'],
             'marital_status' => ['nullable', 'string', 'max:30'],
-            'family_relationship' => ['nullable', 'string', 'max:40'],
             'nationality' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:255'],
-            'hamlet' => ['required', 'string', 'max:60'],
-            'rt' => ['nullable', 'string', 'max:10'],
+            'rt' => ['required', Rule::in(self::RTS)],
             'residency_status' => ['required', Rule::in(['tetap', 'pindah', 'meninggal'])],
             'family_card_no' => ['nullable', 'string', 'digits:16'],
         ], [
@@ -314,8 +361,7 @@ class ResidentController extends Controller
             ?? Family::create([
                 'family_card_no' => $familyCardNo,
                 'address' => (string) ($data['address'] ?? '-'),
-                'hamlet' => (string) $data['hamlet'],
-                'rt' => $data['rt'] ?? null,
+                'rt' => (string) $data['rt'],
             ]);
 
         $resident->update(['family_id' => $family->id]);
@@ -327,7 +373,7 @@ class ResidentController extends Controller
     private function filterChoices(): array
     {
         return [
-            'hamlet' => self::HAMLETS,
+            'rt' => self::RTS,
             'religion' => ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Kepercayaan'],
             'education' => ['Tidak/Belum Sekolah', 'SD', 'SMP', 'SMA/SMK', 'D3', 'S1', 'S2', 'S3'],
             'occupation' => [
@@ -336,7 +382,6 @@ class ResidentController extends Controller
             ],
             'marital_status' => ['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati'],
             'residency_status' => ['tetap', 'pindah', 'meninggal'],
-            'family_relationship' => ['Kepala Keluarga', 'Istri', 'Anak', 'Famili Lain', 'Lainnya'],
         ];
     }
 
@@ -347,22 +392,112 @@ class ResidentController extends Controller
      */
     private function statistics(): array
     {
+        // total, male and female are three readings of the same scan, so they
+        // are taken in one pass rather than as three separate `count(*)`.
+        $totals = Resident::query()
+            ->selectRaw(
+                'count(*) as total,'
+                .' sum(case when gender = ? then 1 else 0 end) as male,'
+                .' sum(case when gender = ? then 1 else 0 end) as female',
+                ['L', 'P'],
+            )
+            ->first();
+
         return [
-            'total' => Resident::count(),
-            'male' => Resident::where('gender', 'L')->count(),
-            'female' => Resident::where('gender', 'P')->count(),
+            'total' => (int) ($totals->total ?? 0),
+            'male' => (int) ($totals->male ?? 0),
+            'female' => (int) ($totals->female ?? 0),
             'families' => Family::count(),
-            'by_hamlet' => Resident::query()
-                ->selectRaw('hamlet, count(*) as total')
-                ->whereNotNull('hamlet')
-                ->groupBy('hamlet')
-                ->orderBy('hamlet')
+            'by_rt' => Resident::query()
+                ->selectRaw('rt, count(*) as total')
+                ->whereNotNull('rt')
+                ->groupBy('rt')
+                ->orderBy('rt')
                 ->get()
                 ->map(fn (Resident $row): array => [
-                    'label' => (string) $row->hamlet,
+                    'label' => (string) $row->rt,
                     'total' => (int) $row->getAttribute('total'),
                 ])
                 ->all(),
+        ];
+    }
+
+    /**
+     * one page of the resident register, already presented for the table.
+     *
+     * a method rather than an inline closure so the return type can be written
+     * down: the paginator's value template is invariant, and `through()` swaps
+     * each model for an array, so without a declared type phpstan cannot accept
+     * the closure's own inferred shape.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function residentPage(Request $request, string $search)
+    {
+        return $this->registerQuery($request, $search)
+            ->with('family:id,family_card_no,rt')
+            // id breaks the tie: two residents sharing a name would otherwise
+            // be ordered however the database felt like it that request, and a
+            // row can drift between pages as the operator pages through.
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through($this->presentResidentRow(...));
+    }
+
+    /**
+     * the register narrowed by the operator's current search and filters.
+     *
+     * shared by the list and the export so that "ekspor" always means the rows
+     * on screen. keeping one definition also keeps the two from drifting: a
+     * filter added to the table would otherwise silently widen every export.
+     *
+     * @return Builder<Resident>
+     */
+    private function registerQuery(Request $request, string $search): Builder
+    {
+        return Resident::query()
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                // a nik or kk number is encrypted, so it can only be matched
+                // exactly through the blind index. names use a like search.
+                $digits = PersonalData::normalize($search);
+
+                if (preg_match('/^\d{16}$/', $digits) === 1) {
+                    $query->where(function (Builder $q) use ($digits): void {
+                        $q->where('nik_hash', PersonalData::index($digits))
+                            ->orWhereHas('family', fn ($f) => $f->where('family_card_no_hash', PersonalData::index($digits)));
+                    });
+
+                    return;
+                }
+
+                $query->where('name', 'like', "%{$search}%");
+            })
+            ->when($request->filled('rt'), fn (Builder $q) => $q->where('rt', $request->string('rt')->toString()))
+            ->when($request->filled('gender'), fn (Builder $q) => $q->where('gender', $request->string('gender')->toString()))
+            ->when($request->filled('education'), fn (Builder $q) => $q->where('education', $request->string('education')->toString()))
+            ->when($request->filled('occupation'), fn (Builder $q) => $q->where('occupation', $request->string('occupation')->toString()))
+            ->when($request->filled('marital_status'), fn (Builder $q) => $q->where('marital_status', $request->string('marital_status')->toString()))
+            ->when($request->filled('residency_status'), fn (Builder $q) => $q->where('residency_status', $request->string('residency_status')->toString()));
+    }
+
+    /**
+     * present a resident for the table.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentResidentRow(Resident $item): array
+    {
+        return [
+            'id' => $item->id,
+            'name' => $item->name,
+            'nik' => $item->maskedNik(),
+            'gender' => $item->gender,
+            'age' => $item->age(),
+            'rt' => $item->rt,
+            'occupation' => $item->occupation,
+            'residency_status' => $item->residency_status,
         ];
     }
 }

@@ -28,6 +28,12 @@ const props = defineProps<{
         name: string;
         nik: string;
         address: string | null;
+        // the remaining identity the letter states, resolved from the register
+        birth_place_date: string | null;
+        gender: string | null;
+        religion: string | null;
+        marital_status: string | null;
+        occupation: string | null;
         linked: boolean;
         active: boolean;
     };
@@ -180,31 +186,74 @@ function submit(): void {
             </li>
         </ol>
 
-        <!-- Applicant identity -->
+        <!-- Applicant identity.
+             read-only on purpose: these values are taken straight from the
+             population register and are what the letter will state, so the
+             applicant checks them here rather than retyping them. corrections
+             go through the office, which is the only place they can be made
+             authoritatively. -->
         <div class="rounded-card border border-line-200 bg-surface-50 p-4">
-            <p class="text-label text-ink-500 uppercase">Data pemohon</p>
-            <div class="mt-2 grid gap-x-6 gap-y-1 text-body-sm sm:grid-cols-2">
-                <p>
-                    <span class="text-ink-500">Nama:</span>
-                    <span class="font-medium text-ink-900">{{
-                        applicant.name
-                    }}</span>
-                </p>
-                <p class="tabular">
-                    <span class="text-ink-500">NIK:</span>
-                    <span class="font-medium text-ink-900">{{
-                        applicant.nik
-                    }}</span>
-                </p>
-                <p v-if="applicant.address" class="sm:col-span-2">
-                    <span class="text-ink-500">Alamat:</span>
-                    <span class="text-ink-900">{{ applicant.address }}</span>
-                </p>
-            </div>
-            <p
-                v-if="!applicant.linked"
-                class="mt-2 text-body-sm text-state-review-fg"
-            >
+            <p class="text-label text-ink-500 uppercase">
+                Data pemohon — diambil otomatis dari data kependudukan
+            </p>
+            <dl class="mt-2 grid gap-x-6 gap-y-1 text-body-sm sm:grid-cols-2">
+                <div class="flex flex-wrap gap-x-1.5">
+                    <dt class="text-ink-500">Nama:</dt>
+                    <dd class="font-medium text-ink-900">
+                        {{ applicant.name }}
+                    </dd>
+                </div>
+                <div class="flex flex-wrap gap-x-1.5 tabular">
+                    <dt class="text-ink-500">NIK:</dt>
+                    <dd class="font-medium text-ink-900">
+                        {{ applicant.nik }}
+                    </dd>
+                </div>
+                <div
+                    v-if="applicant.birth_place_date"
+                    class="flex flex-wrap gap-x-1.5"
+                >
+                    <dt class="text-ink-500">Tempat/tanggal lahir:</dt>
+                    <dd class="text-ink-900">
+                        {{ applicant.birth_place_date }}
+                    </dd>
+                </div>
+                <div v-if="applicant.gender" class="flex flex-wrap gap-x-1.5">
+                    <dt class="text-ink-500">Jenis kelamin:</dt>
+                    <dd class="text-ink-900">{{ applicant.gender }}</dd>
+                </div>
+                <div v-if="applicant.religion" class="flex flex-wrap gap-x-1.5">
+                    <dt class="text-ink-500">Agama:</dt>
+                    <dd class="text-ink-900">{{ applicant.religion }}</dd>
+                </div>
+                <div
+                    v-if="applicant.marital_status"
+                    class="flex flex-wrap gap-x-1.5"
+                >
+                    <dt class="text-ink-500">Status perkawinan:</dt>
+                    <dd class="text-ink-900">{{ applicant.marital_status }}</dd>
+                </div>
+                <div
+                    v-if="applicant.occupation"
+                    class="flex flex-wrap gap-x-1.5"
+                >
+                    <dt class="text-ink-500">Pekerjaan:</dt>
+                    <dd class="text-ink-900">{{ applicant.occupation }}</dd>
+                </div>
+                <div
+                    v-if="applicant.address"
+                    class="flex flex-wrap gap-x-1.5 sm:col-span-2"
+                >
+                    <dt class="text-ink-500">Alamat:</dt>
+                    <dd class="text-ink-900">{{ applicant.address }}</dd>
+                </div>
+            </dl>
+            <p v-if="applicant.linked" class="mt-3 text-body-sm text-ink-500">
+                Anda tidak perlu mengisi ulang data di atas. Bila ada yang
+                keliru, hubungi kantor kampung untuk memperbaiki data
+                kependudukan Anda.
+            </p>
+            <p v-else class="mt-2 text-body-sm text-state-review-fg">
                 Data Anda belum tertaut ke basis data kependudukan. Operator
                 akan melengkapinya saat verifikasi.
             </p>

@@ -32,13 +32,26 @@ it('lists the service catalogue with fee labels', function (): void {
         ->assertJsonStructure(['data' => [['code', 'slug', 'name', 'fee', 'fee_label', 'estimated_days']]]);
 });
 
-it('returns a service detail with requirements and form fields', function (): void {
+it('returns a service detail with its requirements', function (): void {
+    // the domicile letter asks no extra questions — every value it states is
+    // already in the register — so it is the case that proves `fields` may be
+    // empty while `requirements` still lists the documents to attach.
     $type = LetterType::where('code', 'SK-DOM')->firstOrFail();
 
     $this->getJson("/api/v1/services/{$type->slug}")
         ->assertOk()
         ->assertJsonPath('data.code', 'SK-DOM')
-        ->assertJsonStructure(['data' => ['requirements' => [['id', 'name', 'required']], 'fields' => [['key', 'label']]]]);
+        ->assertJsonPath('data.fields', [])
+        ->assertJsonStructure(['data' => ['requirements' => [['id', 'name', 'required']]]]);
+});
+
+it('returns a service detail with its form fields when it has any', function (): void {
+    // the business letter does need answers the register cannot supply.
+    $type = LetterType::where('code', 'SK-USA')->firstOrFail();
+
+    $this->getJson("/api/v1/services/{$type->slug}")
+        ->assertOk()
+        ->assertJsonStructure(['data' => ['fields' => [['key', 'label']]]]);
 });
 
 it('exposes statistics, officials and the village profile', function (): void {

@@ -30,4 +30,42 @@ class PasswordConfirmationTest extends TestCase
 
         $response->assertRedirect(route('login'));
     }
+
+    /**
+     * the gate in front of role and credential changes has to actually open.
+     *
+     * this used to fail with a database error rather than a wrong-password
+     * message: fortify confirms by looking the account up on the configured
+     * username field, and here that field is a form input, not a column.
+     */
+    public function test_a_staff_password_can_be_confirmed()
+    {
+        $staff = User::factory()->superAdmin()->create();
+
+        $this->actingAs($staff)
+            ->post(route('password.confirm.store'), ['password' => 'password'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+    }
+
+    public function test_a_citizen_password_can_be_confirmed()
+    {
+        // a citizen signs in by nik, which is encrypted and cannot be matched
+        // with a plain where clause at all.
+        $citizen = User::factory()->citizen()->create();
+
+        $this->actingAs($citizen)
+            ->post(route('password.confirm.store'), ['password' => 'password'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+    }
+
+    public function test_a_wrong_password_is_not_confirmed()
+    {
+        $staff = User::factory()->superAdmin()->create();
+
+        $this->actingAs($staff)
+            ->post(route('password.confirm.store'), ['password' => 'bukan-kata-sandinya'])
+            ->assertSessionHasErrors('password');
+    }
 }

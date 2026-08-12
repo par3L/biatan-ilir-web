@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ContentRequest;
 use App\Models\Content;
 use App\Services\AuditLogger;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -38,32 +39,16 @@ class ContentController extends Controller
         $type = $request->string('type')->toString();
         $status = $request->string('status')->toString();
 
-        $items = Content::query()
-            ->when($type !== '' && $type !== 'all', fn ($query) => $query->where('type', $type))
-            ->when($status !== '' && $status !== 'all', fn ($query) => $query->where('status', $status))
-            ->when($request->filled('search'), function ($query) use ($request): void {
-                $search = '%'.$request->string('search')->toString().'%';
-                $query->where(fn ($q) => $q->where('title', 'like', $search)->orWhere('summary', 'like', $search));
-            })
-            ->orderByDesc('updated_at')
-            ->paginate(12)
-            ->withQueryString()
-            ->through(fn (Content $content): array => [
-                'id' => $content->id,
-                'type' => $content->type->value,
-                'type_label' => $content->type->label(),
-                'title' => $content->title,
-                'slug' => $content->slug,
-                'category' => $content->category,
-                'status' => $content->status,
-                'published' => $content->status === 'published',
-                'image' => $content->image,
-                'published_at' => $content->published_at?->translatedFormat('d F Y'),
-                'updated' => $content->updated_at?->diffForHumans(),
-            ]);
-
         return Inertia::render('publikasi/Content', [
-            'items' => $items,
+            /*
+         * deferred: this list is the expensive part of the screen, while the
+         * filters and counters around it are cheap. inertia renders the shell
+         * first and fetches this on its own straight after, which is what gives
+         * the list its skeleton — on first load and on every page or filter
+         * change alike. the query lives in a closure so it only runs for that
+         * follow-up request.
+         */
+            'items' => Inertia::defer(fn () => $this->contentPage($request, $type, $status)),
             'types' => $this->typeOptions(),
             'filter' => [
                 'type' => $type,
@@ -303,5 +288,52 @@ class ContentController extends Controller
             fn (ContentType $type): array => ['value' => $type->value, 'label' => $type->label()],
             ContentType::cases(),
         );
+    }
+
+    /**
+     * one page of the content list, already presented for the table.
+     *
+     * a method rather than an inline closure so the return type can be written
+     * down: the paginator's value template is invariant, and `through()` swaps
+     * each model for an array, so without a declared type phpstan cannot accept
+     * the closure's own inferred shape.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function contentPage(Request $request, string $type, string $status)
+    {
+        return Content::query()
+            ->when($type !== '' && $type !== 'all', fn ($query) => $query->where('type', $type))
+            ->when($status !== '' && $status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($request->filled('search'), function ($query) use ($request): void {
+                $search = '%'.$request->string('search')->toString().'%';
+                $query->where(fn ($q) => $q->where('title', 'like', $search)->orWhere('summary', 'like', $search));
+            })
+            ->orderByDesc('updated_at')
+            ->paginate(12)
+            ->withQueryString()
+            ->through($this->presentContentRow(...));
+    }
+
+    /**
+     * present a content item for the table.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentContentRow(Content $content): array
+    {
+        return [
+            'id' => $content->id,
+            'type' => $content->type->value,
+            'type_label' => $content->type->label(),
+            'title' => $content->title,
+            'slug' => $content->slug,
+            'category' => $content->category,
+            'status' => $content->status,
+            'published' => $content->status === 'published',
+            'image' => $content->image,
+            'published_at' => $content->published_at?->translatedFormat('d F Y'),
+            'updated' => $content->updated_at?->diffForHumans(),
+        ];
     }
 }

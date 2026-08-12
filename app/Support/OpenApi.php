@@ -45,7 +45,7 @@ final class OpenApi
         return [
             'title' => 'API Kampung Biatan Ilir',
             'version' => '1.0.0',
-            'summary' => 'API publik dan warga untuk portal & layanan surat Kampung Biatan Ilir.',
+            'summary' => 'API publik dan warga untuk portal & layanan e-surat Kampung Biatan Ilir.',
             'description' => <<<'MD'
                 API JSON resmi Kampung Biatan Ilir, Kecamatan Biatan, Kabupaten Berau,
                 Kalimantan Timur.
@@ -284,7 +284,7 @@ final class OpenApi
                 'get' => [
                     'tags' => ['Layanan'],
                     'summary' => 'Daftar jenis surat',
-                    'description' => 'Katalog seluruh layanan surat yang aktif, beserta persyaratannya.',
+                    'description' => 'Katalog seluruh layanan e-surat yang aktif, beserta persyaratannya.',
                     'security' => [],
                     'responses' => ['200' => self::collectionResponse('LetterType', 'Katalog layanan.')],
                 ],

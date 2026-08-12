@@ -1,33 +1,22 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#0B3948">
 
-        {{-- inline script: applies the stored or system theme before first paint, so the page never flashes the wrong one --}}
-        <script>
-            (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
+        {{-- this is a light-only interface, and `color-scheme: light` says so to
+             the browser: without it a phone or desktop in dark mode repaints form
+             controls, the select dropdown and autofilled fields with its own dark
+             chrome, which puts light text back inside our white fields. --}}
+        <meta name="color-scheme" content="light">
 
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
-                }
-            })();
-        </script>
-
-        {{-- inline style: sets the page background from the theme in app.css, matching the script above --}}
+        {{-- the page background matches --color-background in app.css. no dark
+             variant: the interface never renders dark, see the note there. --}}
         <style>
             html {
                 background-color: #ffffff;
-            }
-
-            html.dark {
-                background-color: #08222b;
+                color-scheme: light;
             }
         </style>
 
@@ -36,7 +25,10 @@
              cannot use an svg icon, and favicon.ico must exist because browsers
              request it at the site root on their own. see public/images/README.md
              for how to regenerate them. --}}
-        <link rel="icon" href="/logo_berau.svg" type="image/svg+xml">
+
+        {{-- no svg favicon: the source emblem svg is a 4.5MB traced vector, and a
+             browser that prefers the svg icon would download all of it for a 16px
+             favicon. the flattened pngs below are a few KB and cover every case. --}}
         <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">

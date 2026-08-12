@@ -98,7 +98,6 @@ const ALERT_TONE: Record<string, string> = {
                 <ArrowRight :size="15" :stroke-width="1.5" aria-hidden="true" />
             </Link>
         </div>
-
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <SummaryCard
                 v-for="item in summary"
@@ -111,7 +110,7 @@ const ALERT_TONE: Record<string, string> = {
 
         <div class="grid gap-6 lg:grid-cols-3">
             <!-- Recent content (Staff Publikasi) -->
-            <section v-if="isPublikasi" class="lg:col-span-2">
+            <section v-if="isPublikasi" class="min-w-0 lg:col-span-2">
                 <div class="flex items-center justify-between">
                     <h2 class="text-h4 text-ink-900">Konten terbaru</h2>
                     <Link
@@ -177,8 +176,8 @@ const ALERT_TONE: Record<string, string> = {
             </section>
 
             <!-- Recent requests (everyone else) -->
-            <section v-else class="lg:col-span-2">
-                <div class="flex items-center justify-between">
+            <section v-else class="min-w-0 lg:col-span-2">
+                <div class="flex items-center justify-between overflow-hidden">
                     <h2 class="text-h4 text-ink-900">
                         {{
                             session.isStaff
@@ -190,7 +189,7 @@ const ALERT_TONE: Record<string, string> = {
                         :href="
                             session.isStaff ? '/staff/queue' : '/submissions'
                         "
-                        class="text-body-sm font-semibold text-brand-600 hover:underline"
+                        class="inline-block py-1 text-body-sm font-semibold text-brand-600 hover:underline"
                     >
                         Lihat semua
                     </Link>
@@ -264,7 +263,10 @@ const ALERT_TONE: Record<string, string> = {
             </section>
 
             <!-- Popular services (citizens only) -->
-            <section v-if="!session.isStaff && popularServices.length">
+            <section
+                v-if="!session.isStaff && popularServices.length"
+                class="min-w-0"
+            >
                 <h2 class="text-h4 text-ink-900">Layanan cepat</h2>
                 <div class="mt-4 space-y-3">
                     <Link

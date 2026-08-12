@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * a card for one news article, product or destination.
+ *
+ * one component for all three because the card shows the same things for each —
+ * image, category, title, summary. the differences live on the detail pages.
+ */
 import { Link } from '@inertiajs/vue3';
 import ContentImage from '@/components/sid/ContentImage.vue';
 import type { ContentSummary } from '@/types/sid';

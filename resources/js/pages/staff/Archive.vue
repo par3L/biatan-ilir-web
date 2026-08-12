@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+/**
+ * the archive of finished requests (srs f-05).
+ *
+ * read-only by design. an archived request is the office's record of what was
+ * issued, so this screen looks things up and never changes them.
+ */
+import { Deferred, Head, router } from '@inertiajs/vue3';
 import { Search } from '@lucide/vue';
 import { ref } from 'vue';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';
 import Pagination from '@/components/sid/Pagination.vue';
+import SkeletonList from '@/components/sid/SkeletonList.vue';
 import SummaryCard from '@/components/sid/SummaryCard.vue';
 import type { Paginated } from '@/types/sid';
 
@@ -21,7 +28,8 @@ type ArchiveRow = {
 };
 
 const props = defineProps<{
-    archive: Paginated<ArchiveRow>;
+    // deferred, so absent while the shell renders.
+    archive?: Paginated<ArchiveRow>;
     types: { slug: string; name: string }[];
     years: number[];
     filter: Record<string, string>;
@@ -114,109 +122,132 @@ function apply(patch: Record<string, string> = {}): void {
             </select>
         </div>
 
-        <div
-            v-if="archive.data.length"
-            class="overflow-hidden rounded-card border border-line-200 bg-white"
-        >
-            <table class="hidden w-full border-collapse text-body-sm md:table">
-                <thead>
-                    <tr
-                        class="border-b border-line-200 bg-surface-50 text-left"
-                    >
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Nomor surat
-                        </th>
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Jenis
-                        </th>
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Pemohon
-                        </th>
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Terbit
-                        </th>
-                        <th
-                            scope="col"
-                            class="px-4 py-3 font-semibold text-ink-900"
-                        >
-                            Status
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        v-for="a in archive.data"
-                        :key="a.letter_no"
-                        class="border-b border-line-200 last:border-0"
-                    >
-                        <td
-                            class="px-4 py-3.5 font-medium text-ink-900 tabular"
-                        >
-                            {{ a.letter_no }}
-                        </td>
-                        <td class="px-4 py-3.5 text-ink-700">{{ a.type }}</td>
-                        <td class="px-4 py-3.5 text-ink-700">
-                            {{ a.applicant }}
-                        </td>
-                        <td class="px-4 py-3.5 text-ink-500">
-                            {{ a.issued_date }}
-                        </td>
-                        <td class="px-4 py-3.5">
-                            <span
-                                class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                :class="
-                                    a.valid
-                                        ? 'bg-state-valid-bg text-state-valid-fg'
-                                        : 'bg-state-reject-bg text-state-reject-fg'
-                                "
-                            >
-                                {{ a.valid ? 'Berlaku' : 'Tidak berlaku' }}
-                            </span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <Deferred data="archive">
+            <template #fallback>
+                <SkeletonList
+                    :rows="8"
+                    :columns="4"
+                    label="Memuat arsip surat"
+                />
+            </template>
 
-            <ul class="divide-y divide-line-200 md:hidden">
-                <li
-                    v-for="a in archive.data"
-                    :key="a.letter_no"
-                    class="px-4 py-4"
+            <template v-if="archive">
+                <div
+                    v-if="archive.data.length"
+                    class="overflow-hidden rounded-card border border-line-200 bg-white"
                 >
-                    <p class="text-body-sm font-medium text-ink-900 tabular">
-                        {{ a.letter_no }}
-                    </p>
-                    <p class="mt-0.5 text-body-sm text-ink-500">
-                        {{ a.type }} · {{ a.applicant }} · {{ a.issued_date }}
-                    </p>
-                </li>
-            </ul>
-        </div>
+                    <table
+                        class="hidden w-full border-collapse text-body-sm md:table"
+                    >
+                        <thead>
+                            <tr
+                                class="border-b border-line-200 bg-surface-50 text-left"
+                            >
+                                <th
+                                    scope="col"
+                                    class="px-4 py-3 font-semibold text-ink-900"
+                                >
+                                    Nomor surat
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="px-4 py-3 font-semibold text-ink-900"
+                                >
+                                    Jenis
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="px-4 py-3 font-semibold text-ink-900"
+                                >
+                                    Pemohon
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="px-4 py-3 font-semibold text-ink-900"
+                                >
+                                    Terbit
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="px-4 py-3 font-semibold text-ink-900"
+                                >
+                                    Status
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                v-for="a in archive.data"
+                                :key="a.letter_no"
+                                class="border-b border-line-200 last:border-0"
+                            >
+                                <td
+                                    class="px-4 py-3.5 font-medium text-ink-900 tabular"
+                                >
+                                    {{ a.letter_no }}
+                                </td>
+                                <td class="px-4 py-3.5 text-ink-700">
+                                    {{ a.type }}
+                                </td>
+                                <td class="px-4 py-3.5 text-ink-700">
+                                    {{ a.applicant }}
+                                </td>
+                                <td class="px-4 py-3.5 text-ink-500">
+                                    {{ a.issued_date }}
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    <span
+                                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                        :class="
+                                            a.valid
+                                                ? 'bg-state-valid-bg text-state-valid-fg'
+                                                : 'bg-state-reject-bg text-state-reject-fg'
+                                        "
+                                    >
+                                        {{
+                                            a.valid
+                                                ? 'Berlaku'
+                                                : 'Tidak berlaku'
+                                        }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
 
-        <EmptyState
-            v-else
-            title="Belum ada surat terbit"
-            message="Surat yang telah ditandatangani akan terarsip di sini."
-            icon="archive"
-        />
+                    <ul class="divide-y divide-line-200 md:hidden">
+                        <li
+                            v-for="a in archive.data"
+                            :key="a.letter_no"
+                            class="px-4 py-4"
+                        >
+                            <p
+                                class="text-body-sm font-medium text-ink-900 tabular"
+                            >
+                                {{ a.letter_no }}
+                            </p>
+                            <p class="mt-0.5 text-body-sm text-ink-500">
+                                {{ a.type }} · {{ a.applicant }} ·
+                                {{ a.issued_date }}
+                            </p>
+                        </li>
+                    </ul>
+                </div>
 
-        <Pagination
-            :links="archive.links"
-            :from="archive.from"
-            :to="archive.to"
-            :total="archive.total"
-        />
+                <EmptyState
+                    v-else
+                    title="Belum ada surat terbit"
+                    message="Surat yang telah ditandatangani akan terarsip di sini."
+                    icon="archive"
+                />
+
+                <Pagination
+                    :links="archive.links"
+                    :from="archive.from"
+                    :to="archive.to"
+                    :total="archive.total"
+                />
+            </template>
+        </Deferred>
     </div>
 </template>

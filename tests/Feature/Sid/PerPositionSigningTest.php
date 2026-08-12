@@ -91,17 +91,21 @@ it('shows an official only the queue for the office they hold', function (): voi
         'submitted_at' => now(),
     ]);
 
+    // the shell carries the office; the queue itself is a deferred prop, so it
+    // is fetched separately — see TestCase::getDeferred().
     $this->actingAs($this->sekdes)
         ->get('/validation')
         ->assertInertia(fn ($page) => $page
             ->component('validation/Index')
-            ->where('position', 'Sekretaris Kampung')
-            ->has('queue.data', 1)
-            ->where('queue.data.0.ticket_no', $toSekdes->ticket_no));
+            ->where('position', 'Sekretaris Kampung'));
+
+    $this->actingAs($this->sekdes)
+        ->getDeferred('/validation', 'validation/Index', 'queue')
+        ->assertJsonCount(1, 'props.queue.data')
+        ->assertJsonPath('props.queue.data.0.ticket_no', $toSekdes->ticket_no);
 
     $this->actingAs($this->kepdes)
-        ->get('/validation')
-        ->assertInertia(fn ($page) => $page
-            ->has('queue.data', 1)
-            ->where('queue.data.0.ticket_no', $toKepdes->ticket_no));
+        ->getDeferred('/validation', 'validation/Index', 'queue')
+        ->assertJsonCount(1, 'props.queue.data')
+        ->assertJsonPath('props.queue.data.0.ticket_no', $toKepdes->ticket_no);
 });

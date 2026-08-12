@@ -12,6 +12,9 @@ use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PublicMessageController;
 use App\Http\Controllers\PublicServiceController;
 use App\Http\Controllers\Publikasi\ContentController;
+use App\Http\Controllers\Publikasi\HomePageController;
+use App\Http\Controllers\Publikasi\LetterTypeController;
+use App\Http\Controllers\Publikasi\VillageOfficialController;
 use App\Http\Controllers\Publikasi\VillageProfileController;
 use App\Http\Controllers\Rt\RtResidentController;
 use App\Http\Controllers\Staff\ArchiveController;
@@ -59,24 +62,40 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::get('submissions', [SubmissionController::class, 'index'])->name('submissions.index');
     Route::get('submissions/new/{letterType:slug}', [SubmissionController::class, 'create'])->name('submissions.create');
-    Route::post('submissions/{letterType:slug}', [SubmissionController::class, 'store'])->name('submissions.store');
+
+    /*
+     * creating a draft and sending it are the two writes a citizen can repeat
+     * freely, and each one lands in the office's queue and on disk. the limits
+     * are far above what filling in a form by hand can reach, and only stop a
+     * script from flooding the queue faster than staff can clear it.
+     */
+    Route::post('submissions/{letterType:slug}', [SubmissionController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('submissions.store');
     Route::get('submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
     Route::get('submissions/{submission}/edit', [SubmissionController::class, 'edit'])->name('submissions.edit');
     Route::patch('submissions/{submission}', [SubmissionController::class, 'update'])->name('submissions.update');
     Route::delete('submissions/{submission}', [SubmissionController::class, 'destroy'])->name('submissions.destroy');
-    Route::post('submissions/{submission}/submit', [SubmissionController::class, 'submit'])->name('submissions.submit');
+    Route::post('submissions/{submission}/submit', [SubmissionController::class, 'submit'])
+        ->middleware('throttle:10,1')
+        ->name('submissions.submit');
     Route::post('submissions/{submission}/cancel', [SubmissionController::class, 'cancel'])->name('submissions.cancel');
 
-    Route::post('submissions/{submission}/attachments', [AttachmentController::class, 'store'])->name('attachments.store');
+    // each upload writes up to 5 mb to the private disk.
+    Route::post('submissions/{submission}/attachments', [AttachmentController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('attachments.store');
     Route::get('attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
     Route::delete('attachments/{attachment}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
 
+    // what the applicant will get, shown before an official signs it.
+    Route::get('submissions/{submission}/preview', [LetterController::class, 'preview'])->name('letter.preview');
     Route::get('submissions/{submission}/letter', [LetterController::class, 'show'])->name('letter.show');
 
     /*
      * ketua rt — a citizen additionally trusted to view the residents of their
      * own rt (srs §3.1 — rt scope). read-only; every record is scoped to the
-     * rt's own hamlet and rt number in the controller.
+     * rt's own rt number in the controller.
      */
     Route::middleware('role:rt')->prefix('rt')->name('rt.')->group(function (): void {
         Route::get('residents', [RtResidentController::class, 'index'])->name('residents.index');
@@ -108,6 +127,33 @@ Route::middleware(['auth', 'verified', 'role:publikasi,super_admin'])
 
         Route::get('profile', [VillageProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('profile', [VillageProfileController::class, 'update'])->name('profile.update');
+
+        /*
+         * the leadership structure behind /structure. posted rather than
+         * patched because each save may carry a photo upload, and php only
+         * parses multipart bodies on post.
+         */
+        Route::get('officials', [VillageOfficialController::class, 'index'])->name('officials.index');
+        Route::post('officials', [VillageOfficialController::class, 'store'])->name('officials.store');
+        Route::post('officials/order', [VillageOfficialController::class, 'reorder'])->name('officials.reorder');
+        Route::post('officials/{official}', [VillageOfficialController::class, 'update'])->name('officials.update');
+        Route::post('officials/{official}/toggle', [VillageOfficialController::class, 'toggle'])->name('officials.toggle');
+        Route::delete('officials/{official}', [VillageOfficialController::class, 'destroy'])->name('officials.destroy');
+
+        // the landing page: hero copy, hero image and the section intros.
+        // posted rather than patched because it carries a file upload.
+        Route::get('home', [HomePageController::class, 'edit'])->name('home.edit');
+        Route::post('home', [HomePageController::class, 'update'])->name('home.update');
+
+        // the letter-service catalogue behind /services. bound by id for the
+        // same reason as content: the slug is editable on this very form.
+        Route::get('letter-types', [LetterTypeController::class, 'index'])->name('letter-types.index');
+        Route::get('letter-types/new', [LetterTypeController::class, 'create'])->name('letter-types.create');
+        Route::post('letter-types', [LetterTypeController::class, 'store'])->name('letter-types.store');
+        Route::get('letter-types/{letterType:id}/edit', [LetterTypeController::class, 'edit'])->name('letter-types.edit');
+        Route::patch('letter-types/{letterType:id}', [LetterTypeController::class, 'update'])->name('letter-types.update');
+        Route::post('letter-types/{letterType:id}/toggle', [LetterTypeController::class, 'toggle'])->name('letter-types.toggle');
+        Route::delete('letter-types/{letterType:id}', [LetterTypeController::class, 'destroy'])->name('letter-types.destroy');
     });
 
 // staff area: verification staff, signing officials and the super administrator.
@@ -127,12 +173,26 @@ Route::middleware(['auth', 'verified', 'role:verification,official,super_admin']
 
         Route::get('residents', [ResidentController::class, 'index'])->name('residents.index');
         Route::get('residents/new', [ResidentController::class, 'create'])->name('residents.create');
+        /*
+         * bulk register maintenance. both sides speak the same spreadsheet
+         * shape, so an export can be corrected offline and imported back — see
+         * App\Support\ResidentSheet for the column contract.
+         */
+        Route::get('residents/import/template', [ResidentController::class, 'template'])->name('residents.template');
+        // throttled: parsing a spreadsheet is the most expensive thing an
+        // operator can ask of this app, and a bulk export releases unmasked
+        // personal data. neither is an action anybody repeats in a burst.
+        Route::post('residents/import', [ResidentController::class, 'import'])
+            ->middleware('throttle:6,1')
+            ->name('residents.import');
         Route::post('residents', [ResidentController::class, 'store'])->name('residents.store');
         Route::get('residents/{resident}', [ResidentController::class, 'show'])->name('residents.show');
         Route::get('residents/{resident}/edit', [ResidentController::class, 'edit'])->name('residents.edit');
         Route::patch('residents/{resident}', [ResidentController::class, 'update'])->name('residents.update');
         Route::delete('residents/{resident}', [ResidentController::class, 'destroy'])->name('residents.destroy');
-        Route::post('residents/export', [ResidentController::class, 'export'])->name('residents.export');
+        Route::post('residents/export', [ResidentController::class, 'export'])
+            ->middleware('throttle:6,1')
+            ->name('residents.export');
 
         Route::get('accounts', [ResidentAccountController::class, 'index'])->name('accounts.index');
         Route::post('accounts/{user}/verify', [ResidentAccountController::class, 'verify'])->name('accounts.verify');

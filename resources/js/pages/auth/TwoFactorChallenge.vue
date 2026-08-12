@@ -1,4 +1,12 @@
 <script setup lang="ts">
+/**
+ * the second factor at sign-in.
+ *
+ * two inputs for one purpose: a six-digit code from the authenticator app, and a
+ * recovery code for when the phone is gone. they are shown one at a time because
+ * an operator who sees both fields at once tends to type the wrong one into the
+ * wrong box.
+ */
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
 import { computed, ref, watchEffect } from 'vue';
 import InputError from '@/components/InputError.vue';

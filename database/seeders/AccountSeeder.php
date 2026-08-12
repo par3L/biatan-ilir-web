@@ -24,15 +24,14 @@ class AccountSeeder extends Seeder
 {
     public function run(): void
     {
-        // a household in rt 02 for the primary demo citizen.
+        // a household in rt 002 for the primary demo citizen.
         $family = Family::factory()->create([
             'family_card_no' => '6405010203040001',
             'address' => 'Jalan Poros Biatan Ilir No. 12',
-            'hamlet' => 'Dusun Ilir Jaya',
-            'rt' => 'RT 02',
+            'rt' => 'RT 002',
         ]);
 
-        $resident = Resident::factory()->head()->create([
+        $resident = Resident::factory()->married()->create([
             'family_id' => $family->id,
             'nik' => '6405012501900001',
             'name' => 'Ahmad Ridwan',
@@ -44,7 +43,6 @@ class AccountSeeder extends Seeder
             'occupation' => 'Petani/Perkebunan',
             'marital_status' => 'Kawin',
             'address' => $family->address,
-            'hamlet' => $family->hamlet,
             'rt' => $family->rt,
         ]);
 
@@ -60,16 +58,15 @@ class AccountSeeder extends Seeder
             'account_status' => AccountStatus::PendingVerification,
         ]);
 
-        // a ketua rt overseeing the same rt (rt 02, dusun ilir jaya): their own
+        // a ketua rt overseeing the same rt (rt 002): their own
         // household plus every other resident registered to that rt.
         $rtFamily = Family::factory()->create([
             'family_card_no' => '6405010203040002',
             'address' => 'Jalan Poros Biatan Ilir No. 21',
-            'hamlet' => 'Dusun Ilir Jaya',
-            'rt' => 'RT 02',
+            'rt' => 'RT 002',
         ]);
 
-        $rtResident = Resident::factory()->head()->create([
+        $rtResident = Resident::factory()->married()->create([
             'family_id' => $rtFamily->id,
             'nik' => '6405011002800003',
             'name' => 'Sugeng Riyadi',
@@ -80,11 +77,10 @@ class AccountSeeder extends Seeder
             'occupation' => 'Wiraswasta',
             'marital_status' => 'Kawin',
             'address' => $rtFamily->address,
-            'hamlet' => $rtFamily->hamlet,
             'rt' => $rtFamily->rt,
         ]);
 
-        $this->make('Sugeng Riyadi', 'ketua-rt@biatanilir.desa.id', Role::Rt, 'Ketua RT 02', extra: [
+        $this->make('Sugeng Riyadi', 'ketua-rt@biatanilir.desa.id', Role::Rt, 'Ketua RT 002', extra: [
             'nik' => $rtResident->nik,
             'resident_id' => $rtResident->id,
         ]);

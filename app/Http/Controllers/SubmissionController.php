@@ -37,7 +37,7 @@ class SubmissionController extends Controller
     {
         $this->authorize('viewAny', Submission::class);
 
-        $submissions = Submission::query()
+        $submissions = fn () => Submission::query()
             ->with('letterType:id,name,slug')
             ->where('applicant_id', $request->user()->id)
             ->when(
@@ -58,7 +58,15 @@ class SubmissionController extends Controller
             ->through(fn (Submission $item): array => $this->summarize($item));
 
         return Inertia::render('submissions/Index', [
-            'submissions' => $submissions,
+            /*
+         * deferred: this list is the expensive part of the screen, while the
+         * filters and counters around it are cheap. inertia renders the shell
+         * first and fetches this on its own straight after, which is what gives
+         * the list its skeleton — on first load and on every page or filter
+         * change alike. the query lives in a closure so it only runs for that
+         * follow-up request.
+         */
+            'submissions' => Inertia::defer($submissions),
             'statuses' => SubmissionStatus::list(),
             'filter' => [
                 'status' => $request->string('status')->toString(),
@@ -252,8 +260,29 @@ class SubmissionController extends Controller
 
         return [
             'name' => $resident?->name ?? $user->name,
+            // masked on screen: the letter itself carries the full nik, but a
+            // form left open on a shared phone should not.
             'nik' => PersonalData::maskNik($resident?->nik ?? $user->nik),
-            'address' => $resident === null ? null : trim("{$resident->address}, {$resident->rt}, {$resident->hamlet}", ', '),
+            'address' => $resident === null ? null : trim("{$resident->address}, {$resident->rt}", ', '),
+            /*
+             * the rest of what a letter states about the applicant. shown
+             * read-only so they can check it against their own documents before
+             * the office signs anything — these values come from the register
+             * and are corrected there, never typed into a request form.
+             */
+            'birth_place_date' => $resident === null ? null : trim(sprintf(
+                '%s, %s',
+                $resident->birth_place ?? '-',
+                $resident->birth_date?->translatedFormat('d F Y') ?? '-',
+            ), ', '),
+            'gender' => match ($resident?->gender) {
+                'L' => 'Laki-laki',
+                'P' => 'Perempuan',
+                default => null,
+            },
+            'religion' => $resident?->religion,
+            'marital_status' => $resident?->marital_status,
+            'occupation' => $resident?->occupation,
             'linked' => $resident !== null,
             'active' => $user->isActive(),
         ];
@@ -305,6 +334,9 @@ class SubmissionController extends Controller
             'tone' => $submission->status->tone(),
             'icon' => $submission->status->icon(),
             'locked' => $submission->status->isLocked(),
+            // nothing further will happen to this request, so there is no
+            // upcoming letter to preview.
+            'final' => $submission->status->isFinal(),
             'estimated_days' => $submission->letterType->estimated_days,
             'operator_note' => $submission->operator_note,
             'rejection_reason' => $submission->rejection_reason,

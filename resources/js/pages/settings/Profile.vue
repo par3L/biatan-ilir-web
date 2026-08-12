@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * the account holder's own details.
+ *
+ * name and contact details are editable; the nik is not. a citizen's nik is what
+ * binds the account to a register entry, so changing it would quietly transfer the
+ * account to a different person — that is an office action, with an audit entry.
+ */
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';

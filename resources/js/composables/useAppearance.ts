@@ -15,29 +15,16 @@ export type UseAppearanceReturn = {
 export { applyTheme as updateTheme };
 
 /**
- * paint the stored theme on first load and follow later os theme changes.
+ * paint the theme on first load.
  *
- * runs before the vue app exists (see `app.ts`), so it deliberately touches the
- * document directly instead of the pinia store — the store reads the same
- * `localStorage` key when it is first used, so the two agree.
+ * runs before the vue app exists (see `app.ts`), so it touches the document
+ * directly rather than the pinia store. the os theme is deliberately not
+ * followed any more: the interface is light-only, and tracking
+ * `prefers-color-scheme` is exactly what used to switch a broken dark palette on
+ * for anyone whose phone was set to dark. see {@see applyTheme}.
  */
 export function initializeTheme(): void {
-    if (typeof window === 'undefined') {
-        return;
-    }
-
-    const stored = localStorage.getItem('appearance') as Appearance | null;
-
-    applyTheme(stored ?? 'system');
-
-    window
-        .matchMedia('(prefers-color-scheme: dark)')
-        .addEventListener('change', () => {
-            applyTheme(
-                (localStorage.getItem('appearance') as Appearance | null) ??
-                    'system',
-            );
-        });
+    applyTheme();
 }
 
 /**

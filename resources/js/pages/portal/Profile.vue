@@ -15,7 +15,8 @@ defineProps<{
     };
     location: {
         boundaries?: { direction: string; borders: string }[];
-        hamlets?: string[];
+        rt_count?: number;
+        rt_note?: string;
     };
     statistics: Statistic[];
 }>();
@@ -110,15 +111,22 @@ defineProps<{
 
                 <div class="rounded-card border border-line-200 bg-white p-6">
                     <h2 class="text-h4 text-ink-900">Pembagian wilayah</h2>
+                    <!-- rukun tetangga only; the village has no dusun. -->
                     <ul class="mt-4 space-y-2 text-body-sm text-ink-700">
                         <li
-                            v-for="hamlet in location.hamlets ?? []"
-                            :key="hamlet"
-                            class="flex items-center gap-2 rounded-md bg-surface-50 px-3 py-2"
+                            v-for="n in location.rt_count ?? 5"
+                            :key="n"
+                            class="flex items-center gap-2 rounded-md bg-surface-50 px-3 py-2 tabular"
                         >
-                            {{ hamlet }}
+                            RT {{ String(n).padStart(3, '0') }}
                         </li>
                     </ul>
+                    <p
+                        v-if="location.rt_note"
+                        class="mt-3 text-body-sm text-ink-500"
+                    >
+                        {{ location.rt_note }}
+                    </p>
                 </div>
             </aside>
         </div>

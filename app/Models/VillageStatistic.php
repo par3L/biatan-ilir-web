@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\PortalCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,5 +53,15 @@ class VillageStatistic extends Model
     public function scopePublic(Builder $query): void
     {
         $query->where('public', true);
+    }
+
+    /**
+     * the portal caches the presented statistics, so any write to a statistic
+     * must drop that cache for the change to appear on the next page load.
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn () => PortalCache::flush(PortalCache::STATISTICS));
+        static::deleted(fn () => PortalCache::flush(PortalCache::STATISTICS));
     }
 }

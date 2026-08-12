@@ -10,6 +10,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,39 +29,17 @@ class UserController extends Controller
 
     public function index(Request $request): Response
     {
-        $users = User::query()
-            ->when($request->filled('role'), fn ($q) => $q->where('role', $request->string('role')->toString()))
-            ->when($request->filled('search'), function ($query) use ($request): void {
-                $search = '%'.$request->string('search')->toString().'%';
-                $query->where(fn ($q) => $q->where('name', 'like', $search)
-                    ->orWhere('email', 'like', $search)
-                    ->orWhere('username', 'like', $search));
-            })
-            ->orderBy('role')
-            ->orderBy('name')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(fn (User $item): array => [
-                'id' => $item->id,
-                'name' => $item->name,
-                'email' => $item->email,
-                'username' => $item->username,
-                // only staff sign in with a username, so only they can have
-                // their credentials edited here.
-                'manageable_credentials' => $item->isStaff(),
-                'role' => $item->role->value,
-                'role_label' => $item->role->label(),
-                'position' => $item->position,
-                'official_position' => $item->official_position?->value,
-                'status' => $item->account_status->value,
-                'status_label' => $item->account_status->label(),
-                'tone' => $item->account_status->tone(),
-                'two_factor' => $item->two_factor_confirmed_at !== null,
-                'registered' => $item->created_at?->translatedFormat('d F Y'),
-            ]);
 
         return Inertia::render('admin/Users', [
-            'users' => $users,
+            /*
+         * deferred: this list is the expensive part of the screen, while the
+         * filters and counters around it are cheap. inertia renders the shell
+         * first and fetches this on its own straight after, which is what gives
+         * the list its skeleton — on first load and on every page or filter
+         * change alike. the query lives in a closure so it only runs for that
+         * follow-up request.
+         */
+            'users' => Inertia::defer(fn () => $this->userPage($request)),
             'roles' => array_map(
                 fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()],
                 Role::cases(),
@@ -204,5 +183,59 @@ class UserController extends Controller
             ->delete();
 
         $user->tokens()->delete();
+    }
+
+    /**
+     * one page of the user list, already presented for the table.
+     *
+     * a method rather than an inline closure so the return type can be written
+     * down: the paginator's value template is invariant, and `through()` swaps
+     * each model for an array, so without a declared type phpstan cannot accept
+     * the closure's own inferred shape.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function userPage(Request $request)
+    {
+        return User::query()
+            ->when($request->filled('role'), fn ($q) => $q->where('role', $request->string('role')->toString()))
+            ->when($request->filled('search'), function ($query) use ($request): void {
+                $search = '%'.$request->string('search')->toString().'%';
+                $query->where(fn ($q) => $q->where('name', 'like', $search)
+                    ->orWhere('email', 'like', $search)
+                    ->orWhere('username', 'like', $search));
+            })
+            ->orderBy('role')
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString()
+            ->through($this->presentUserRow(...));
+    }
+
+    /**
+     * present a user for the table.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentUserRow(User $item): array
+    {
+        return [
+            'id' => $item->id,
+            'name' => $item->name,
+            'email' => $item->email,
+            'username' => $item->username,
+            // only staff sign in with a username, so only they can have
+            // their credentials edited here.
+            'manageable_credentials' => $item->isStaff(),
+            'role' => $item->role->value,
+            'role_label' => $item->role->label(),
+            'position' => $item->position,
+            'official_position' => $item->official_position?->value,
+            'status' => $item->account_status->value,
+            'status_label' => $item->account_status->label(),
+            'tone' => $item->account_status->tone(),
+            'two_factor' => $item->two_factor_confirmed_at !== null,
+            'registered' => $item->created_at?->translatedFormat('d F Y'),
+        ];
     }
 }

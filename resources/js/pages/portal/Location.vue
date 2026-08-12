@@ -10,11 +10,13 @@ defineProps<{
     location: {
         coordinates?: { lat: number; lng: number };
         zoom?: number;
+        map_query?: string;
         boundaries?: { direction: string; borders: string }[];
         topography?: string;
         accessibility?: string;
         distances?: { destination: string; value: string; travel: string }[];
-        hamlets?: string[];
+        rt_count?: number;
+        rt_note?: string;
         note?: string;
     };
     statistics: Statistic[];
@@ -46,6 +48,7 @@ defineProps<{
                     :lat="location.coordinates.lat"
                     :lng="location.coordinates.lng"
                     :zoom="location.zoom ?? 13"
+                    :query="location.map_query"
                     label="Kantor Kampung Biatan Ilir"
                 />
 
@@ -227,16 +230,24 @@ defineProps<{
                 </div>
 
                 <div class="rounded-card border border-line-200 bg-white p-6">
-                    <h2 class="text-h4 text-ink-900">Dusun</h2>
+                    <h2 class="text-h4 text-ink-900">Pembagian wilayah</h2>
+                    <!-- rukun tetangga and nothing above them: this village has
+                         no dusun. -->
                     <ul class="mt-4 space-y-2">
                         <li
-                            v-for="hamlet in location.hamlets ?? []"
-                            :key="hamlet"
-                            class="rounded-md bg-surface-50 px-3 py-2 text-body-sm text-ink-700"
+                            v-for="n in location.rt_count ?? 5"
+                            :key="n"
+                            class="rounded-md bg-surface-50 px-3 py-2 text-body-sm text-ink-700 tabular"
                         >
-                            {{ hamlet }}
+                            RT {{ String(n).padStart(3, '0') }}
                         </li>
                     </ul>
+                    <p
+                        v-if="location.rt_note"
+                        class="mt-3 text-body-sm text-ink-500"
+                    >
+                        {{ location.rt_note }}
+                    </p>
                 </div>
 
                 <div v-if="statistics.length" class="space-y-4">

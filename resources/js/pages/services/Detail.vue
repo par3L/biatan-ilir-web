@@ -52,11 +52,11 @@ const applyLink = computed(() =>
     <PageHeading
         :title="service.name"
         :breadcrumbs="[
-            { label: 'Layanan Surat', href: '/services' },
+            { label: 'Layanan E-Surat', href: '/services' },
             { label: service.name },
         ]"
     >
-        <p class="mt-4 measure text-body-lg text-ink-500">
+        <p class="mt-4 measure text-body-lg break-words text-paper/85">
             {{ service.description }}
         </p>
     </PageHeading>

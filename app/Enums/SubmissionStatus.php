@@ -106,7 +106,12 @@ enum SubmissionStatus: string
             self::Draft => [self::Submitted, self::Cancelled],
             self::Submitted => [self::VerifyingDocuments, self::Rejected, self::Cancelled],
             self::VerifyingDocuments => [self::NeedsRevision, self::AwaitingValidation, self::Rejected],
-            self::NeedsRevision => [self::Submitted, self::Cancelled],
+            // a request sent back for a fix is still open, and some are never
+            // fixed: the citizen gives up, or the check that prompted the
+            // revision turns out to be a reason to refuse. the office has to be
+            // able to close those, so rejection is available here for the same
+            // reason it is available in the two states either side of it.
+            self::NeedsRevision => [self::Submitted, self::Cancelled, self::Rejected],
             self::AwaitingValidation => [self::Issued, self::VerifyingDocuments, self::Rejected],
             self::Issued => [self::Archived],
             self::Rejected, self::Cancelled, self::Archived => [],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Enums\SubmissionStatus;
 use App\Models\Attachment;
 use App\Models\FormField;
 use App\Models\StatusHistory;
@@ -62,7 +63,7 @@ trait PresentsSubmission
                     $resident->birth_date?->translatedFormat('d F Y') ?? '-',
                 ), ', '),
                 'occupation' => $resident?->occupation,
-                'address' => $resident === null ? null : trim("{$resident->address}, {$resident->rt}, {$resident->hamlet}", ', '),
+                'address' => $resident === null ? null : trim("{$resident->address}, {$resident->rt}", ', '),
                 'contact' => $submission->applicant->phone,
                 'email' => $submission->applicant->email,
                 'linked' => $resident !== null,
@@ -87,6 +88,24 @@ trait PresentsSubmission
             ]),
 
             'missing_requirements' => $submission->missingRequirements(),
+
+            /*
+             * which moves are legal from where this request stands, read
+             * straight off the state machine.
+             *
+             * the screens used to decide this for themselves by comparing
+             * status strings, and drifted: "Tolak" was offered unconditionally
+             * while the workflow allowed rejection from only two of the three
+             * states in the operator's queue, so pressing it on a request that
+             * was waiting for a fix threw. deriving the buttons from the same
+             * source that enforces them keeps the two from disagreeing again.
+             */
+            'can' => [
+                'start' => $submission->status->canTransitionTo(SubmissionStatus::VerifyingDocuments),
+                'forward' => $submission->status->canTransitionTo(SubmissionStatus::AwaitingValidation),
+                'revision' => $submission->status->canTransitionTo(SubmissionStatus::NeedsRevision),
+                'reject' => $submission->status->canTransitionTo(SubmissionStatus::Rejected),
+            ],
 
             'history' => $submission->history->map(fn (StatusHistory $step): array => [
                 'label' => $step->to_status->label(),

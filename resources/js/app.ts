@@ -1,14 +1,14 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createPinia } from 'pinia';
 import { initializeTheme } from '@/composables/useAppearance';
-import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import PortalLayout from '@/layouts/PortalLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
-const appName = import.meta.env.VITE_APP_NAME || 'SID Biatan Ilir';
+const appName =
+    import.meta.env.VITE_APP_NAME || 'Website Resmi Kampung Biatan Ilir';
 
 /** public pages that render inside the portal shell. */
 const PORTAL_PREFIXES = ['portal/', 'services/', 'verify/'];
@@ -39,8 +39,13 @@ createInertiaApp({
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [DashboardLayout, SettingsLayout];
+            // every page component in this app matches one of the branches
+            // above; this exists so a newly added page renders inside *a*
+            // shell rather than bare while its prefix is being registered.
+            // the public shell is the safe default: it assumes nothing about
+            // who is signed in.
             default:
-                return AppLayout;
+                return PortalLayout;
         }
     },
     /*

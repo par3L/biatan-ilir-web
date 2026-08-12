@@ -6,6 +6,14 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+  this must stay even though the app is light-only. it binds `dark:` utilities to
+  a `.dark` ancestor, and nothing ever adds that class — so they never fire.
+  delete it and tailwind falls back to its default `prefers-color-scheme` dark
+  variant, which would switch the ~20 files that still carry `dark:` classes back
+  on for anyone whose device is set to dark. that is the bug this whole
+  light-only decision exists to prevent.
+*/
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -230,36 +238,15 @@
     --sidebar: var(--color-surface-50);
 }
 
-.dark {
-    --background: #08222b;
-    --foreground: #e8f1f3;
-    --card: #0b2b36;
-    --card-foreground: #e8f1f3;
-    --popover: #0b2b36;
-    --popover-foreground: #e8f1f3;
-    --primary: var(--color-brand-400);
-    --primary-foreground: #04161c;
-    --secondary: #103744;
-    --secondary-foreground: #e8f1f3;
-    --muted: #103744;
-    --muted-foreground: #9db4bb;
-    --accent: #14424f;
-    --accent-foreground: #e8f1f3;
-    --destructive: #f2705c;
-    --destructive-foreground: #1a0503;
-    --border: #17424f;
-    --input: #1d4d5c;
-    --ring: var(--color-brand-400);
-    --sidebar-background: #0b2b36;
-    --sidebar-foreground: #cfe1e6;
-    --sidebar-primary: var(--color-brand-400);
-    --sidebar-primary-foreground: #04161c;
-    --sidebar-accent: #14424f;
-    --sidebar-accent-foreground: #e8f1f3;
-    --sidebar-border: #17424f;
-    --sidebar-ring: var(--color-brand-400);
-    --sidebar: #0b2b36;
-}
+/*
+  the dark palette is gone, not commented out.
+
+  it was the only half of a dark theme that ever existed: these tokens flipped
+  while every surface in the app stayed hardcoded light, so a `.dark` root gave
+  near-white text inside white input fields (1.15:1) and 2.17:1 muted text. it
+  turned itself on for any device set to dark. reinstating a dark theme means
+  giving every surface a dark counterpart first, not restoring this block.
+*/
 
 @layer base {
     * {
@@ -273,6 +260,21 @@
     body {
         @apply bg-background font-body text-foreground;
         text-rendering: optimizeLegibility;
+
+        /*
+          long unbreakable tokens must wrap rather than widen the page.
+          this is a register of personal data, so the screens are full of
+          strings with no spaces in them — e-mail addresses, 16-digit niks,
+          ticket numbers, slugs. a browser will not break inside one, so on a
+          phone a single address sets the minimum width of its table cell and
+          pushes the whole layout sideways: in the user list a 37-character
+          e-mail plus the actions column needed ~416px inside a 328px screen.
+
+          `break-word` only breaks a word that would otherwise overflow, so
+          ordinary prose still wraps at spaces and reads normally. inherited,
+          so one declaration covers every page.
+        */
+        overflow-wrap: break-word;
     }
 
     h1,
@@ -328,6 +330,48 @@
     }
 
     /*
+      what the user types must be readable, always.
+
+      tailwind's reset gives form controls `color: inherit`, and 61 of the 83
+      controls in this app never set a colour of their own, so the value in the
+      field was whatever `--foreground` happened to be. that is fine on a light
+      page and catastrophic otherwise: the fields are all drawn on a hardcoded
+      white surface, so any theme that lightened `--foreground` produced white
+      text in a white box — 1.15:1, effectively invisible.
+
+      pinning the colour to the ink scale rather than a themeable token means a
+      field can never disappear again, whatever the surrounding theme does.
+      checkboxes and radios are excluded: `color` drives their accent, which is
+      set per-component (brand teal), not the text colour.
+    */
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        color: var(--color-ink-900);
+
+        /*
+          let a field shrink inside a flex or grid row.
+
+          an `<input>` carries an intrinsic width from its `size` attribute —
+          roughly 170px — and `min-width: auto` stops a flex item shrinking below
+          that. so `flex-1` on two fields plus a delete button needed ~400px in a
+          280px card on the publikasi forms and pushed the page sideways. the
+          fields still get their width from `w-full`/`flex-1` as before; this only
+          removes the floor that made them refuse to give any of it back.
+        */
+        min-width: 0;
+    }
+
+    /*
+      a <select> is as wide as its longest <option>, and that preferred width is
+      not capped by `min-width: 0`. the letter-type filters list names like
+      "Surat Keterangan Tidak Mampu", which measured 353px in a 328px column.
+    */
+    select {
+        max-width: 100%;
+    }
+
+    /*
       readable placeholders.
 
       tailwind v4 defaults a placeholder to `color-mix(in oklab, currentColor
@@ -343,6 +387,12 @@
     ::placeholder {
         color: var(--color-ink-500);
         opacity: 1;
+    }
+
+    /* the dropdown list of a select is drawn by the OS, not by us. */
+    option {
+        color: var(--color-ink-900);
+        background-color: #ffffff;
     }
 }
 
@@ -387,6 +437,39 @@
 }
 
 /*
+  skeleton placeholder.
+
+  used while a deferred list is in flight. a sweep rather than a plain pulse
+  because it reads as "content is coming" instead of "something is disabled",
+  and it is anchored to the same surface tokens as the real cards so the swap to
+  real content is not a jump in tone.
+
+  the reduced-motion block further down stops the sweep, leaving a calm static
+  tint — the placeholder still communicates shape without any movement.
+*/
+@keyframes skeleton-sweep {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@utility skeleton {
+    background-color: var(--color-surface-100);
+    background-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.7) 50%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-sweep 1.5s var(--ease-civic) infinite;
+    border-radius: 0.375rem;
+}
+
+/*
   drifting glow behind the sign-in card.
 
   deliberately slow, blurred and low-contrast: it should make the page feel
@@ -411,6 +494,30 @@
 /* a second, slower pass so the two blobs never move in lockstep. */
 @utility auth-glow-slow {
     animation: auth-drift 26s var(--ease-civic) infinite alternate-reverse;
+    will-change: transform;
+}
+
+/*
+  a very slow ken-burns pan on the sign-in photograph.
+
+  the classic way to give a still background photo life without it demanding
+  attention: a barely-perceptible zoom-and-drift over half a minute. the image
+  starts already scaled up (1.08), so even at the far end of the pan its edges
+  never reach the frame — there is enough overscan that no seam is ever exposed.
+  transform only, so it runs on the compositor and does not repaint. the
+  reduced-motion block below stops it, leaving a clean still image.
+*/
+@keyframes auth-pan {
+    from {
+        transform: scale(1.08) translate3d(0, 0, 0);
+    }
+    to {
+        transform: scale(1.16) translate3d(-1.5%, -1.5%, 0);
+    }
+}
+
+@utility auth-photo {
+    animation: auth-pan 32s var(--ease-civic) infinite alternate;
     will-change: transform;
 }
 
@@ -458,6 +565,30 @@
     min-height: calc(100vh - 4rem);
     min-height: calc(100dvh - 4rem);
     flex-direction: column;
+
+    /*
+      every dashboard page root is a flex item here, and a flex item defaults to
+      `min-width: auto` — its content-based minimum. one nowrap chip or a
+      `truncate`d letter name is enough to make that minimum wider than a phone,
+      and the page then scrolls sideways as a whole rather than the offending
+      box clipping. measured on /submissions/{ticket}: the page root reported
+      382px inside a 328px column.
+    */
+    > * {
+        min-width: 0;
+
+        /*
+          `width: 100%` is not redundant with the default stretch. most page
+          roots here are `mx-auto max-w-*`, and an auto margin on the cross axis
+          switches a flex item out of stretch and into shrink-to-fit — which
+          resolves to the content's min-content width when that exceeds the
+          column. that is how /submissions/{ticket} ended up 382px wide inside a
+          328px column even with `min-width: 0`. making the width definite pins
+          the page root to the column and lets anything too wide inside it wrap
+          or clip on its own.
+        */
+        width: 100%;
+    }
 }
 
 @layer components {

@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LetterType;
 use App\Models\Submission;
 use App\Services\SubmissionWorkflow;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,7 +26,44 @@ class QueueController extends Controller
     {
         $status = $request->string('status')->toString();
 
-        $queue = Submission::query()
+        return Inertia::render('staff/Queue', [
+            /*
+             * deferred: the queue itself is the one expensive part of this
+             * screen — a filtered, searched, joined page of submissions — while
+             * the filters and the counters beside it are cheap. sending the
+             * shell first lets the operator see and use the filters immediately
+             * and gives the list a skeleton in the meantime, instead of a blank
+             * screen for the whole round trip. inertia requests this prop on its
+             * own straight after the first paint, and does so again on every
+             * page change and filter change, so the skeleton is the loading
+             * state for all of them.
+             */
+            'queue' => Inertia::defer(fn () => $this->queuePage($request, $status)),
+            'statuses' => SubmissionStatus::list(),
+            'types' => LetterType::query()->active()->orderBy('sort_order')->get(['slug', 'name']),
+            'filter' => [
+                'status' => $status,
+                'type' => $request->string('type')->toString(),
+                'search' => $request->string('search')->toString(),
+            ],
+            'counts' => [
+                'queue' => Submission::query()->withStatus(SubmissionStatus::operatorQueue())->count(),
+                'validation' => Submission::query()->withStatus(SubmissionStatus::validatorQueue())->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * one page of the operator queue, presented for the table.
+     *
+     * split out of {@see index()} so the query only runs when inertia asks for
+     * the deferred prop, never during the initial shell render.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function queuePage(Request $request, string $status)
+    {
+        return Submission::query()
             ->with('letterType:id,name,estimated_days', 'applicant:id,name', 'resident:id,name')
             ->when(
                 $status !== '' && $status !== 'all',
@@ -53,21 +91,6 @@ class QueueController extends Controller
             ->paginate(15)
             ->withQueryString()
             ->through(fn (Submission $submission): array => $this->presentRow($submission));
-
-        return Inertia::render('staff/Queue', [
-            'queue' => $queue,
-            'statuses' => SubmissionStatus::list(),
-            'types' => LetterType::query()->active()->orderBy('sort_order')->get(['slug', 'name']),
-            'filter' => [
-                'status' => $status,
-                'type' => $request->string('type')->toString(),
-                'search' => $request->string('search')->toString(),
-            ],
-            'counts' => [
-                'queue' => Submission::query()->withStatus(SubmissionStatus::operatorQueue())->count(),
-                'validation' => Submission::query()->withStatus(SubmissionStatus::validatorQueue())->count(),
-            ],
-        ]);
     }
 
     /**

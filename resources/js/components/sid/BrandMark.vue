@@ -29,10 +29,15 @@ const failed = ref(false);
         }"
         aria-hidden="true"
     >
+        <!-- a right-sized webp raster of the emblem (~60KB): the source svg was
+             a 4.5MB traced vector, far too heavy to load in the header of every
+             page for something drawn at 44px. -->
         <img
             v-if="!failed"
-            src="/logo_berau.svg"
+            src="/logo_berau.webp"
             alt=""
+            width="430"
+            height="512"
             class="size-full object-contain"
             @error="failed = true"
         />

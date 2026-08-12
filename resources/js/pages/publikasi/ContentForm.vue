@@ -9,8 +9,8 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Plus, X } from '@lucide/vue';
 import { ref } from 'vue';
-import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import InputError from '@/components/InputError.vue';
+import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 
 type MetaRow = { key: string; value: string };
 type ContentEdit = {
@@ -101,12 +101,12 @@ function submit(): void {
 
         <form class="space-y-6" @submit.prevent="submit">
             <div
-                class="space-y-5 rounded-card border border-line-200 bg-white p-6"
+                class="space-y-5 rounded-card border border-line-200 bg-white p-4 sm:p-6"
             >
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <label
-                            class="text-ink-800 block text-body-sm font-medium"
+                            class="block text-body-sm font-medium text-ink-800"
                             for="type"
                             >Jenis konten</label
                         >
@@ -128,7 +128,7 @@ function submit(): void {
 
                     <div>
                         <label
-                            class="text-ink-800 block text-body-sm font-medium"
+                            class="block text-body-sm font-medium text-ink-800"
                             for="category"
                         >
                             Kategori
@@ -147,7 +147,7 @@ function submit(): void {
 
                 <div>
                     <label
-                        class="text-ink-800 block text-body-sm font-medium"
+                        class="block text-body-sm font-medium text-ink-800"
                         for="title"
                         >Judul</label
                     >
@@ -162,7 +162,7 @@ function submit(): void {
 
                 <div>
                     <label
-                        class="text-ink-800 block text-body-sm font-medium"
+                        class="block text-body-sm font-medium text-ink-800"
                         for="slug"
                     >
                         Slug URL
@@ -182,7 +182,7 @@ function submit(): void {
 
                 <div>
                     <label
-                        class="text-ink-800 block text-body-sm font-medium"
+                        class="block text-body-sm font-medium text-ink-800"
                         for="summary"
                     >
                         Ringkasan
@@ -199,7 +199,7 @@ function submit(): void {
 
                 <div>
                     <label
-                        class="text-ink-800 block text-body-sm font-medium"
+                        class="block text-body-sm font-medium text-ink-800"
                         for="body"
                         >Isi</label
                     >
@@ -217,13 +217,20 @@ function submit(): void {
             </div>
 
             <!-- Cover image -->
-            <div class="rounded-card border border-line-200 bg-white p-6">
+            <div
+                class="rounded-card border border-line-200 bg-white p-4 sm:p-6"
+            >
                 <h2 class="text-h4 text-ink-900">Gambar sampul</h2>
                 <p class="mt-1 text-body-sm text-ink-500">
                     Opsional. JPG, PNG, atau WebP, maksimal 4 MB.
                 </p>
 
-                <div class="mt-4 flex items-center gap-4">
+                <!-- stacked on a phone: a file input renders its own "choose
+                     file" button at the browser's width (~200px+), which next to
+                     the 128px preview did not fit a phone card. -->
+                <div
+                    class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center"
+                >
                     <div
                         class="h-24 w-32 shrink-0 overflow-hidden rounded-lg border border-line-200 bg-surface-50"
                     >
@@ -241,11 +248,11 @@ function submit(): void {
                         </div>
                     </div>
 
-                    <div class="space-y-2">
+                    <div class="min-w-0 space-y-2">
                         <input
                             type="file"
                             accept="image/*"
-                            class="block text-body-sm text-ink-700 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
+                            class="block w-full max-w-full text-body-sm text-ink-700 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
                             @change="onImage"
                         />
                         <button
@@ -262,9 +269,11 @@ function submit(): void {
             </div>
 
             <!-- Structured facts (products / tourism) -->
-            <div class="rounded-card border border-line-200 bg-white p-6">
-                <div class="flex items-center justify-between">
-                    <div>
+            <div
+                class="rounded-card border border-line-200 bg-white p-4 sm:p-6"
+            >
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0">
                         <h2 class="text-h4 text-ink-900">Info tambahan</h2>
                         <p class="mt-1 text-body-sm text-ink-500">
                             Pasangan label &amp; nilai, mis. Produsen, Harga,
@@ -285,13 +294,15 @@ function submit(): void {
                     <div
                         v-for="(row, index) in form.meta"
                         :key="index"
-                        class="flex items-center gap-2"
+                        class="flex flex-wrap items-center gap-2"
                     >
+                        <!-- the label takes its own row on a phone; a third of a
+                             phone card is too narrow to read what you typed. -->
                         <input
                             v-model="row.key"
                             type="text"
                             placeholder="Label"
-                            class="h-11 w-1/3 rounded-md border border-line-300 px-3 text-body-sm sm:h-10"
+                            class="h-11 w-full rounded-md border border-line-300 px-3 text-body-sm sm:h-10 sm:w-1/3"
                         />
                         <input
                             v-model="row.value"
@@ -319,12 +330,14 @@ function submit(): void {
             </div>
 
             <!-- Publishing -->
-            <div class="rounded-card border border-line-200 bg-white p-6">
+            <div
+                class="rounded-card border border-line-200 bg-white p-4 sm:p-6"
+            >
                 <h2 class="text-h4 text-ink-900">Publikasi</h2>
                 <div class="mt-4 grid gap-5 sm:grid-cols-2">
                     <div>
                         <label
-                            class="text-ink-800 block text-body-sm font-medium"
+                            class="block text-body-sm font-medium text-ink-800"
                             for="status"
                             >Status</label
                         >
@@ -341,7 +354,7 @@ function submit(): void {
                     </div>
                     <div>
                         <label
-                            class="text-ink-800 block text-body-sm font-medium"
+                            class="block text-body-sm font-medium text-ink-800"
                             for="published_at"
                         >
                             Tanggal terbit

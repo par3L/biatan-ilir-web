@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * heading for a band of the landing page.
+ *
+ * kept separate from PageHeading: this one sits inside a page next to content,
+ * while PageHeading is the banner that opens one.
+ */
 import { Link } from '@inertiajs/vue3';
 import { ArrowRight } from '@lucide/vue';
 
@@ -26,7 +32,7 @@ defineProps<{
         <Link
             v-if="link"
             :href="link"
-            class="inline-flex items-center gap-1.5 text-body-sm font-semibold text-brand-600 underline-offset-4 hover:underline"
+            class="inline-flex min-h-6 items-center gap-1.5 py-1 text-body-sm font-semibold text-brand-600 underline-offset-4 hover:underline"
         >
             {{ linkLabel ?? 'Lihat semua' }}
             <ArrowRight :size="16" :stroke-width="1.5" aria-hidden="true" />

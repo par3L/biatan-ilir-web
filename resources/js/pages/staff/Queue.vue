@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Deferred, Head, router } from '@inertiajs/vue3';
 import { Search } from '@lucide/vue';
 import { ref } from 'vue';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';
 import Pagination from '@/components/sid/Pagination.vue';
+import SkeletonList from '@/components/sid/SkeletonList.vue';
 import StaffTable from '@/components/sid/StaffTable.vue';
 import type { Paginated, QueueRow, Tone } from '@/types/sid';
 
 const props = defineProps<{
-    queue: Paginated<QueueRow>;
+    // optional: deferred, so it is absent on the first render of the shell.
+    queue?: Paginated<QueueRow>;
     statuses: {
         value: string;
         label: string;
@@ -99,12 +101,15 @@ function apply(patch: Record<string, string>): void {
                     class="h-11 w-full rounded-md border border-line-300 bg-white pr-3 pl-10 text-body-sm text-ink-900 focus:border-brand-500 focus:outline-none"
                 />
             </form>
-            <div>
+            <!-- the wrapper shrink-wraps the select, so capping the select at
+                 100% of it does nothing; the row has to be full width on a
+                 phone and the select fill it. letter-type names are long. -->
+            <div class="w-full sm:w-auto">
                 <label for="f-type" class="sr-only">Jenis surat</label>
                 <select
                     id="f-type"
                     :value="filter.type"
-                    class="h-11 rounded-md border border-line-300 bg-white px-3 text-body-sm text-ink-900 focus:border-brand-500 focus:outline-none"
+                    class="h-11 w-full rounded-md border border-line-300 bg-white px-3 text-body-sm text-ink-900 focus:border-brand-500 focus:outline-none sm:w-auto"
                     @change="
                         apply({
                             type: ($event.target as HTMLSelectElement).value,
@@ -119,24 +124,36 @@ function apply(patch: Record<string, string>): void {
             </div>
         </div>
 
-        <StaffTable
-            v-if="queue.data.length"
-            :rows="queue.data"
-            base-link="/staff/queue"
-        />
+        <!-- the queue arrives as a deferred prop, so this block renders a
+             skeleton on first paint and again on every page or filter change
+             until the new page of rows lands. -->
+        <Deferred data="queue">
+            <template #fallback>
+                <SkeletonList :rows="8" :columns="4" label="Memuat antrean" />
+            </template>
 
-        <EmptyState
-            v-else
-            title="Tidak ada pengajuan"
-            message="Semua pengajuan pada tampilan ini sudah tertangani."
-            icon="inbox"
-        />
+            <template v-if="queue">
+                <StaffTable
+                    v-if="queue.data.length"
+                    :rows="queue.data"
+                    base-link="/staff/queue"
+                />
 
-        <Pagination
-            :links="queue.links"
-            :from="queue.from"
-            :to="queue.to"
-            :total="queue.total"
-        />
+                <EmptyState
+                    v-else
+                    title="Tidak ada pengajuan"
+                    message="Semua pengajuan pada tampilan ini sudah tertangani."
+                    icon="inbox"
+                />
+
+                <Pagination
+                    class="mt-4"
+                    :links="queue.links"
+                    :from="queue.from"
+                    :to="queue.to"
+                    :total="queue.total"
+                />
+            </template>
+        </Deferred>
     </div>
 </template>

@@ -19,7 +19,7 @@ class ArchiveController extends Controller
 {
     public function index(Request $request): Response
     {
-        $archive = IssuedDocument::query()
+        $archive = fn () => IssuedDocument::query()
             ->with('submission.letterType:id,name,code', 'submission.resident:id,name', 'submission.applicant:id,name')
             ->when(
                 $request->filled('search'),
@@ -57,7 +57,15 @@ class ArchiveController extends Controller
             ]);
 
         return Inertia::render('staff/Archive', [
-            'archive' => $archive,
+            /*
+         * deferred: this list is the expensive part of the screen, while the
+         * filters and counters around it are cheap. inertia renders the shell
+         * first and fetches this on its own straight after, which is what gives
+         * the list its skeleton — on first load and on every page or filter
+         * change alike. the query lives in a closure so it only runs for that
+         * follow-up request.
+         */
+            'archive' => Inertia::defer($archive),
             'types' => LetterType::query()->orderBy('sort_order')->get(['slug', 'name']),
             'years' => IssuedDocument::query()
                 ->distinct()

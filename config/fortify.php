@@ -181,9 +181,15 @@ return [
             'confirmPassword' => true,
             // 'window' => 0
         ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
+
+        /*
+         * passkeys are deliberately off. signing in is nik (or, for staff, a
+         * username) plus a password and nothing else, so a passkey could be
+         * registered but never used to get in — a credential the counter would
+         * have to explain and secure for no gain. disabling the feature here
+         * also removes its routes and hides the section on the security page,
+         * both of which are already guarded by Features::canManagePasskeys().
+         */
     ],
 
 ];

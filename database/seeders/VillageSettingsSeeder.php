@@ -25,8 +25,11 @@ class VillageSettingsSeeder extends Seeder
             'regency' => 'Berau',
             'province' => 'Kalimantan Timur',
             'village_code' => 'BI',
-            'postal_code' => '77373',
-            'office_address' => 'Jalan Poros Biatan Ilir, Kecamatan Biatan, Kabupaten Berau, Kalimantan Timur',
+            // used by the e-surat number as the `K-BTN` segment, mirroring the
+            // office's handwritten format.
+            'district_code' => 'BTN',
+            'postal_code' => '77372',
+            'office_address' => 'Jln. Poros Talisayan RT.001 Kode Pos 77372',
             'phone' => '(0554) 000-1234',
             'email' => 'pelayanan@biatanilir.desa.id',
             'service_hours' => [
@@ -59,6 +62,12 @@ class VillageSettingsSeeder extends Seeder
         Setting::set('village_location', [
             'coordinates' => ['lat' => 1.2069, 'lng' => 118.1122],
             'zoom' => 12,
+            // the place google searches for on the /location map. searching the
+            // named area makes google draw the administrative boundary it holds
+            // for it. tune this string if the outline does not appear — a more
+            // specific query ("…, Kecamatan Biatan, Kabupaten Berau") usually
+            // helps google resolve the right place.
+            'map_query' => 'Biatan Ilir, Kecamatan Biatan, Kabupaten Berau, Kalimantan Timur',
             'boundaries' => [
                 ['direction' => 'Utara', 'borders' => 'Kampung Biatan Lempake'],
                 ['direction' => 'Timur', 'borders' => 'Selat Makassar'],
@@ -72,8 +81,63 @@ class VillageSettingsSeeder extends Seeder
                 ['destination' => 'Ibu kota kabupaten (Tanjung Redeb)', 'value' => '± 120 km', 'travel' => '± 3 jam'],
                 ['destination' => 'Ibu kota provinsi (Samarinda)', 'value' => '± 480 km', 'travel' => '± 11 jam'],
             ],
-            'hamlets' => ['Dusun Ilir Jaya', 'Dusun Sido Mulyo', 'Dusun Muara Baru'],
+            /*
+             * the village is divided into rukun tetangga and nothing else —
+             * there are no dusun here, so the register, the letters and the
+             * portal all address a resident by rt alone.
+             *
+             * rt 04 is the one worth naming: roughly three hours from the
+             * office, which is the whole reason a citizen would rather request
+             * a letter through this portal than travel in for it.
+             */
+            'rt_count' => 5,
+            'rt_note' => 'Kampung Biatan Ilir terbagi atas 5 rukun tetangga (RT 001–RT 005), tanpa pembagian dusun. RT 004 merupakan wilayah terjauh, sekitar 3 jam perjalanan dari kantor kampung.',
             'note' => 'Titik koordinat dan jarak bersifat perkiraan untuk keperluan orientasi, bukan acuan pengukuran resmi.',
+        ]);
+
+        /*
+         * the landing page copy. it lives here rather than in the vue template
+         * so staff publikasi can rewrite it from the dashboard without a deploy.
+         * the portal falls back to these same words when a field is cleared, so
+         * the page is never left with an empty heading.
+         */
+        Setting::set('home_hero', [
+            'eyebrow' => '',
+            'headline' => 'Selamat datang di Kampung Biatan Ilir',
+            'description' => 'Kampung pesisir di hilir Sungai Biatan yang berbatasan langsung dengan Selat Makassar. Warganya hidup dari perkebunan, pertanian, dan hasil laut, dengan tradisi gotong royong yang masih terpelihara.',
+            'image' => null,
+            'primary_label' => 'Kenali kampung kami',
+            'primary_href' => '/profile',
+            'secondary_label' => 'Layanan e-surat warga',
+            'secondary_href' => '/services',
+            'highlights' => [
+                ['label' => 'Wilayah', 'value' => 'Lima RT di sepanjang jalan poros dan tepi sungai'],
+                ['label' => 'Potensi', 'value' => 'Kopi, kelapa, hasil laut, dan kerajinan rotan'],
+                ['label' => 'Pelayanan', 'value' => 'Pengajuan surat daring, gratis untuk warga'],
+            ],
+        ]);
+
+        Setting::set('home_sections', [
+            'statistics' => [
+                'eyebrow' => 'Kampung dalam angka',
+                'title' => 'Gambaran singkat Kampung Biatan Ilir',
+                'description' => 'Setiap angka disertai sumber dan tanggal pembaruan agar dapat dipertanggungjawabkan.',
+            ],
+            'services' => [
+                'eyebrow' => 'Layanan e-surat',
+                'title' => 'Layanan yang paling sering diminta warga',
+                'description' => 'Semua layanan gratis. Anda hanya perlu akun terverifikasi dan berkas persyaratan dalam bentuk foto atau PDF.',
+            ],
+            'potential' => [
+                'eyebrow' => 'Potensi kampung',
+                'title' => 'Produk dan destinasi yang dapat Anda kunjungi',
+                'description' => 'Hasil bumi, kerajinan, dan tempat wisata yang dikelola warga Biatan Ilir.',
+            ],
+            'news' => [
+                'eyebrow' => 'Kabar kampung',
+                'title' => 'Berita dan pengumuman terbaru',
+                'description' => 'Informasi resmi dari pemerintah kampung untuk warga.',
+            ],
         ]);
     }
 }

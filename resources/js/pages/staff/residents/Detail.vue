@@ -17,10 +17,8 @@ type Resident = {
     education: string | null;
     occupation: string | null;
     marital_status: string | null;
-    family_relationship: string | null;
     nationality: string;
     address: string | null;
-    hamlet: string | null;
     rt: string | null;
     residency_status: string;
     family_card_no: string | null;
@@ -81,7 +79,6 @@ const bio: { label: string; value: string | number | null }[] = [
     { label: 'Pendidikan', value: props.resident.education },
     { label: 'Pekerjaan', value: props.resident.occupation },
     { label: 'Status perkawinan', value: props.resident.marital_status },
-    { label: 'Hubungan keluarga', value: props.resident.family_relationship },
     { label: 'Kewarganegaraan', value: props.resident.nationality },
     { label: 'Status penduduk', value: props.resident.residency_status },
 ];
@@ -104,7 +101,7 @@ const bio: { label: string; value: string | number | null }[] = [
                 <div>
                     <h1 class="text-h2 text-ink-900">{{ resident.name }}</h1>
                     <p class="mt-1 text-body text-ink-500">
-                        {{ resident.hamlet }} {{ resident.rt }}
+                        {{ resident.rt ?? '—' }}
                         <span v-if="resident.has_account">
                             · memiliki akun ({{ resident.account_email }})</span
                         >
@@ -139,7 +136,7 @@ const bio: { label: string; value: string | number | null }[] = [
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6">
                 <!-- Biodata: full NIK is visible here, and this view is logged. -->
                 <section
                     class="rounded-card border border-line-200 bg-white p-6"
@@ -160,11 +157,7 @@ const bio: { label: string; value: string | number | null }[] = [
                             </dt>
                             <dd class="mt-0.5 text-body text-ink-900">
                                 {{
-                                    [
-                                        resident.address,
-                                        resident.rt,
-                                        resident.hamlet,
-                                    ]
+                                    [resident.address, resident.rt]
                                         .filter(Boolean)
                                         .join(', ') || '—'
                                 }}
@@ -212,7 +205,7 @@ const bio: { label: string; value: string | number | null }[] = [
             </div>
 
             <!-- Family -->
-            <aside>
+            <aside class="min-w-0">
                 <div class="rounded-card border border-line-200 bg-white p-6">
                     <h2 class="text-h4 text-ink-900">Anggota keluarga</h2>
                     <ul v-if="family.length" class="mt-4 space-y-3">

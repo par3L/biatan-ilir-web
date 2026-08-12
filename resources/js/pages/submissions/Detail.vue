@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, FileText, Printer, TriangleAlert, X } from '@lucide/vue';
+import {
+    ArrowLeft,
+    FileSearch,
+    FileText,
+    Printer,
+    TriangleAlert,
+    X,
+} from '@lucide/vue';
 import { ref } from 'vue';
 import StatusChip from '@/components/sid/StatusChip.vue';
 import Timeline from '@/components/sid/Timeline.vue';
@@ -132,12 +139,41 @@ const draftContinuable = ['draft', 'needs_revision'];
                 class="inline-flex h-11 items-center gap-2 rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700"
             >
                 <Printer :size="18" :stroke-width="1.5" aria-hidden="true" />
-                Buka & cetak surat
+                Unduh surat
+            </a>
+        </div>
+
+        <!-- Preview before signing. offered from the moment a draft exists right
+             up until the letter is issued, so the applicant can check their own
+             data against what the office will sign. once it is issued the block
+             above takes over with the real document, and a request that was
+             refused or withdrawn has no letter coming to preview. -->
+        <div
+            v-if="!submission.document && !submission.final"
+            class="flex flex-wrap items-center gap-4 rounded-card border border-line-200 bg-surface-50 p-5"
+        >
+            <div class="min-w-0 flex-1">
+                <p class="text-body font-semibold text-ink-900">
+                    Lihat pratinjau surat
+                </p>
+                <p class="mt-1 text-body-sm text-ink-700">
+                    Periksa bagaimana surat Anda akan tampak sebelum
+                    ditandatangani pejabat kampung.
+                </p>
+            </div>
+            <a
+                :href="`/submissions/${submission.ticket_no}/preview`"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex h-11 items-center gap-2 rounded-md border border-line-300 bg-white px-5 font-semibold text-brand-700 hover:bg-brand-50"
+            >
+                <FileSearch :size="18" :stroke-width="1.5" aria-hidden="true" />
+                Pratinjau surat
             </a>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6">
                 <!-- Form answers -->
                 <section
                     class="rounded-card border border-line-200 bg-white p-6"
@@ -240,7 +276,7 @@ const draftContinuable = ['draft', 'needs_revision'];
             </div>
 
             <!-- Timeline -->
-            <aside class="lg:sticky lg:top-24 lg:self-start">
+            <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
                 <div class="rounded-card border border-line-200 bg-white p-6">
                     <h2 class="text-h4 text-ink-900">Riwayat proses</h2>
                     <div class="mt-5">

@@ -33,7 +33,7 @@ class ValidationController extends Controller
         // kampung never sees what is addressed to the sekretaris kampung (srs f-08.3).
         $position = $request->user()->official_position;
 
-        $queue = Submission::query()
+        $queue = fn () => Submission::query()
             ->with('letterType:id,name,estimated_days', 'applicant:id,name', 'resident:id,name')
             ->withStatus(SubmissionStatus::validatorQueue())
             ->when(
@@ -47,7 +47,15 @@ class ValidationController extends Controller
             ->through(fn (Submission $submission): array => $this->presentRow($submission));
 
         return Inertia::render('validation/Index', [
-            'queue' => $queue,
+            /*
+         * deferred: this list is the expensive part of the screen, while the
+         * filters and counters around it are cheap. inertia renders the shell
+         * first and fetches this on its own straight after, which is what gives
+         * the list its skeleton — on first load and on every page or filter
+         * change alike. the query lives in a closure so it only runs for that
+         * follow-up request.
+         */
+            'queue' => Inertia::defer($queue),
             'position' => $position?->label(),
         ]);
     }

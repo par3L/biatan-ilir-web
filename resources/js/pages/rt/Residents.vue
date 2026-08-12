@@ -6,10 +6,11 @@
  * displays it. nik is masked — a ketua rt sees who lives in the rt and the
  * household picture, not the office's full confidential identifiers.
  */
-import { Head, Link } from '@inertiajs/vue3';
+import { Deferred, Head, Link } from '@inertiajs/vue3';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';
 import Pagination from '@/components/sid/Pagination.vue';
+import SkeletonList from '@/components/sid/SkeletonList.vue';
 import SummaryCard from '@/components/sid/SummaryCard.vue';
 import type { Paginated } from '@/types/sid';
 
@@ -20,7 +21,6 @@ type ResidentRow = {
     gender: string | null;
     age: number | null;
     occupation: string | null;
-    family_relationship: string | null;
     family_card_no: string | null;
 };
 
@@ -85,78 +85,102 @@ defineProps<{
                 />
             </div>
 
-            <div
-                v-if="residents && residents.data.length"
-                class="overflow-hidden rounded-card border border-line-200 bg-white"
-            >
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-body-sm">
-                        <thead
-                            class="border-b border-line-200 bg-surface-50 text-ink-500"
-                        >
-                            <tr>
-                                <th class="px-4 py-3 font-semibold">Nama</th>
-                                <th class="px-4 py-3 font-semibold">NIK</th>
-                                <th class="px-4 py-3 font-semibold">
-                                    Hubungan
-                                </th>
-                                <th class="px-4 py-3 font-semibold">Usia</th>
-                                <th class="px-4 py-3 font-semibold">
-                                    Pekerjaan
-                                </th>
-                                <th class="px-4 py-3 font-semibold">No. KK</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line-200">
-                            <tr
-                                v-for="r in residents.data"
-                                :key="r.id"
-                                class="hover:bg-surface-50"
-                            >
-                                <td class="px-4 py-3">
-                                    <Link
-                                        :href="`/rt/residents/${r.id}`"
-                                        class="font-medium text-brand-700 hover:underline"
-                                    >
-                                        {{ r.name }}
-                                    </Link>
-                                </td>
-                                <td class="text-ink-600 px-4 py-3 tabular">
-                                    {{ r.nik }}
-                                </td>
-                                <td class="text-ink-600 px-4 py-3">
-                                    {{ r.family_relationship ?? '–' }}
-                                </td>
-                                <td class="text-ink-600 px-4 py-3 tabular">
-                                    {{ r.age !== null ? `${r.age} th` : '–' }}
-                                </td>
-                                <td class="text-ink-600 px-4 py-3">
-                                    {{ r.occupation ?? '–' }}
-                                </td>
-                                <td class="text-ink-600 px-4 py-3 tabular">
-                                    {{ r.family_card_no ?? '–' }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="border-t border-line-200 px-4 py-3">
-                    <Pagination
-                        :links="residents.links"
-                        :from="residents.from"
-                        :to="residents.to"
-                        :total="residents.total"
+            <Deferred data="residents">
+                <template #fallback>
+                    <SkeletonList
+                        :rows="8"
+                        :columns="6"
+                        label="Memuat data warga RT"
                     />
-                </div>
-            </div>
+                </template>
 
-            <EmptyState
-                v-else
-                title="Belum ada data warga"
-                message="Belum ada warga yang tercatat di RT ini pada basis data kependudukan."
-                icon="users"
-            />
+                <template v-if="residents">
+                    <div
+                        v-if="residents && residents.data.length"
+                        class="overflow-hidden rounded-card border border-line-200 bg-white"
+                    >
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-body-sm">
+                                <thead
+                                    class="border-b border-line-200 bg-surface-50 text-ink-500"
+                                >
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">
+                                            Nama
+                                        </th>
+                                        <th class="px-4 py-3 font-semibold">
+                                            NIK
+                                        </th>
+                                        <th class="px-4 py-3 font-semibold">
+                                            Usia
+                                        </th>
+                                        <th class="px-4 py-3 font-semibold">
+                                            Pekerjaan
+                                        </th>
+                                        <th class="px-4 py-3 font-semibold">
+                                            No. KK
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-line-200">
+                                    <tr
+                                        v-for="r in residents.data"
+                                        :key="r.id"
+                                        class="hover:bg-surface-50"
+                                    >
+                                        <td class="px-4 py-3">
+                                            <Link
+                                                :href="`/rt/residents/${r.id}`"
+                                                class="font-medium text-brand-700 hover:underline"
+                                            >
+                                                {{ r.name }}
+                                            </Link>
+                                        </td>
+                                        <td
+                                            class="px-4 py-3 text-ink-600 tabular"
+                                        >
+                                            {{ r.nik }}
+                                        </td>
+                                        <td
+                                            class="px-4 py-3 text-ink-600 tabular"
+                                        >
+                                            {{
+                                                r.age !== null
+                                                    ? `${r.age} th`
+                                                    : '–'
+                                            }}
+                                        </td>
+                                        <td class="px-4 py-3 text-ink-600">
+                                            {{ r.occupation ?? '–' }}
+                                        </td>
+                                        <td
+                                            class="px-4 py-3 text-ink-600 tabular"
+                                        >
+                                            {{ r.family_card_no ?? '–' }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="border-t border-line-200 px-4 py-3">
+                            <Pagination
+                                :links="residents.links"
+                                :from="residents.from"
+                                :to="residents.to"
+                                :total="residents.total"
+                            />
+                        </div>
+                    </div>
+
+                    <EmptyState
+                        v-else
+                        title="Belum ada data warga"
+                        message="Belum ada warga yang tercatat di RT ini pada basis data kependudukan."
+                        icon="users"
+                    />
+                </template>
+            </Deferred>
         </template>
     </div>
 </template>

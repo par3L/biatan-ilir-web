@@ -36,19 +36,24 @@ class ResidentFactory extends Factory
                 'Wiraswasta', 'Pegawai Negeri Sipil', 'Mengurus Rumah Tangga', 'Pelajar/Mahasiswa',
             ]),
             'marital_status' => fake()->randomElement(['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati']),
-            'family_relationship' => fake()->randomElement(['Kepala Keluarga', 'Istri', 'Anak']),
             'nationality' => 'WNI',
             'address' => 'Jalan '.fake()->streetName().' No. '.fake()->numberBetween(1, 80),
-            'hamlet' => fake()->randomElement(['Dusun Ilir Jaya', 'Dusun Sido Mulyo', 'Dusun Muara Baru']),
-            'rt' => sprintf('RT %02d', fake()->numberBetween(1, 6)),
+            'rt' => sprintf('RT %03d', fake()->numberBetween(1, 5)),
             'residency_status' => 'tetap',
         ];
     }
 
-    public function head(): static
+    /**
+     * a married adult.
+     *
+     * this was `head()`, and set a "Kepala Keluarga" relationship. the register
+     * no longer records who heads a family — there is no reliable way to decide
+     * it — so what remains is the part callers actually needed: an adult old
+     * enough to apply for a letter in their own name.
+     */
+    public function married(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'family_relationship' => 'Kepala Keluarga',
             'marital_status' => 'Kawin',
         ]);
     }

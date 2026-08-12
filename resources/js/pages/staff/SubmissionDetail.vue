@@ -80,7 +80,7 @@ function act(url: string, data: Record<string, string> = {}): void {
 
             <div class="mt-3 flex flex-wrap gap-2">
                 <button
-                    v-if="submission.status === 'submitted'"
+                    v-if="submission.can.start"
                     type="button"
                     :disabled="processing"
                     class="inline-flex h-11 items-center rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700 disabled:opacity-60"
@@ -90,7 +90,7 @@ function act(url: string, data: Record<string, string> = {}): void {
                 </button>
 
                 <button
-                    v-if="submission.status === 'verifying_documents'"
+                    v-if="submission.can.forward"
                     type="button"
                     :disabled="
                         processing || submission.missing_requirements.length > 0
@@ -107,11 +107,7 @@ function act(url: string, data: Record<string, string> = {}): void {
                 </button>
 
                 <button
-                    v-if="
-                        ['verifying_documents', 'submitted'].includes(
-                            submission.status,
-                        )
-                    "
+                    v-if="submission.can.revision"
                     type="button"
                     class="inline-flex h-11 items-center rounded-md border border-cta-600 px-5 font-semibold text-cta-700 hover:bg-cta-50"
                     @click="modal = 'revision'"
@@ -120,6 +116,7 @@ function act(url: string, data: Record<string, string> = {}): void {
                 </button>
 
                 <button
+                    v-if="submission.can.reject"
                     type="button"
                     class="inline-flex h-11 items-center rounded-md border border-line-300 px-5 font-semibold text-destructive hover:bg-state-reject-bg"
                     @click="modal = 'reject'"

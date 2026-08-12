@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * public verification of an issued letter.
+ *
+ * anybody may check a letter, with no account: that is the point of printing a qr
+ * code on it. the form takes the token under the qr for people who cannot scan.
+ */
 import { Head, router } from '@inertiajs/vue3';
 import { QrCode, ShieldCheck } from '@lucide/vue';
 import { ref } from 'vue';
@@ -24,7 +30,9 @@ function verify(): void {
         :breadcrumbs="[{ label: 'Verifikasi surat' }]"
     />
 
-    <div class="mx-auto max-w-[720px] px-4 py-12 sm:px-6 md:py-16">
+    <div
+        class="mx-auto screen-section max-w-[720px] px-4 py-12 sm:px-6 md:py-16"
+    >
         <div class="rounded-card border border-line-200 bg-white p-6 sm:p-8">
             <span
                 class="flex size-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600"
@@ -45,13 +53,19 @@ function verify(): void {
                     >Kode verifikasi</label
                 >
                 <div class="mt-1.5 flex flex-col gap-2 sm:flex-row">
+                    <!-- `sm:flex-1`, not `flex-1`. below sm this row is a
+                         *column*, and in a column `flex: 1 1 0%` puts the
+                         flex-basis on the height — which beat `h-12` and left
+                         the field 23px tall on a phone, roughly half a thumb.
+                         it only needs to share the row from sm up, where the
+                         button sits beside it. -->
                     <input
                         id="token"
                         v-model="token"
                         type="text"
                         required
                         placeholder="Contoh: 2Fiel8KbUEHV…"
-                        class="h-12 flex-1 rounded-md border border-line-300 bg-white px-3 text-body text-ink-900 focus:border-brand-500 focus:outline-none"
+                        class="h-12 rounded-md border border-line-300 bg-white px-3 text-body text-ink-900 focus:border-brand-500 focus:outline-none sm:flex-1"
                     />
                     <button
                         type="submit"
