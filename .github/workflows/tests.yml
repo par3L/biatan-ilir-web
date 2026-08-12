@@ -1,17 +1,61 @@
+# the gate every push has to clear.
+#
+# the job below is one linear pipeline rather than a fan-out, because "is this
+# push production ready" is a single answer and the steps are ordered so the
+# cheapest check that can fail does so first: formatting before types, types
+# before a build, a build before the test suite. a red run therefore names the
+# problem in its first failing step instead of after ten minutes of MySQL.
+#
+# two things here are not obvious and are load-bearing:
+#
+#   * the test suite runs against MySQL, not SQLite. phpunit.xml pins
+#     DB_CONNECTION=mysql and DB_DATABASE=biatan_ilir_test, so a runner without
+#     the service container below cannot run a single test — the suite has to
+#     meet the same database it will meet in production, since the register
+#     leans on MySQL behaviour (row locks in the letter workflow, blind-index
+#     lookups on encrypted columns).
+#
+#   * `npm run build` happens before the tests, not after. the root Blade view
+#     calls @vite(), which throws when the manifest is missing, and feature
+#     tests render real pages. without a build first the suite fails on every
+#     page-rendering test for a reason that has nothing to do with the change.
 name: tests
 
 on:
+  # every push on every branch: the point is to know a commit is deployable
+  # before it reaches main, not after.
   push:
-    branches:
-      - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # a newer push supersedes the one before it on the same branch; nobody needs
+  # a verdict on a commit that has already been replaced.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
+    name: lint, types, build, tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: biatan_ilir_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
 
     steps:
       - name: Checkout code
@@ -22,17 +66,122 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
-          php-version: '8.3'
+          # matches the version the project is developed on. composer.json
+          # allows ^8.3, so widen this to a matrix if the deployment target
+          # differs — testing a version nobody runs proves nothing.
+          php-version: '8.5'
+          # zip/gd are not optional here: openspout reads and writes the .xlsx
+          # register files, and gd resizes the uploaded photos.
+          extensions: mbstring, dom, xml, xmlreader, zip, gd, pdo_mysql, bcmath, intl
+          ini-values: memory_limit=1G
           tools: composer:v2
           coverage: none
 
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '22'
+          node-version: '24'
+          cache: npm
 
-      - name: Setup Application
-        run: composer setup
+      - name: Install PHP dependencies
+        # --no-scripts: post-update-cmd runs `artisan boost:update`, a local
+        # developer tool that exits non-zero on a machine where Boost was never
+        # installed. the autoload dump and package discovery are run explicitly
+        # below instead.
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Prepare environment
+        # before package discovery below, which boots the framework and wants a
+        # readable .env to boot against.
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Discover packages
+        # the half of post-autoload-dump that is actually needed on a build
+        # server, run on its own now that the install skipped scripts.
+        run: composer dump-autoload --no-interaction
+
+      - name: Install JS dependencies
+        # `npm ci` rather than `npm install`: it installs exactly what
+        # package-lock.json records and fails if the two have drifted, which is
+        # the behaviour a build server wants.
+        run: npm ci
+
+      - name: Check PHP formatting
+        run: composer lint:check
+
+      - name: Check PHP types
+        run: composer types:check
+
+      - name: Check JS/Vue linting
+        run: npm run lint:check
+
+      - name: Check JS/Vue formatting
+        run: npm run format:check
+
+      - name: Check JS/Vue types
+        run: npm run types:check
+
+      - name: Build production assets
+        run: npm run build
+
+      - name: Verify migrations and seeders on an empty database
+        # the deployment path in full: an empty schema, every migration, then
+        # every seeder. this is the only check that would have caught a seeder
+        # writing a column a later migration dropped, and the village's public
+        # figures live in these seeders rather than in a fixture.
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: biatan_ilir_test
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+        run: php artisan migrate:fresh --seed --force
+
+      - name: Run test suite
+        # the database credentials come from .env; phpunit.xml supplies the
+        # separate test database name, which the service container created.
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+        run: php artisan test
+
+  security:
+    name: dependency advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      # a separate job from the pipeline above on purpose. an advisory is
+      # published against a dependency, not caused by the commit being tested,
+      # so it should be able to turn the build red on its own without anybody
+      # mistaking it for a broken change.
+      - name: Audit PHP dependencies
+        run: composer audit --no-interaction
+
+      - name: Audit JS dependencies
+        # this system holds a population register, so a known-exploitable
+        # dependency is a release blocker. moderate and low findings are left
+        # to Dependabot, which already watches this repository.
+        run: npm audit --audit-level=high
