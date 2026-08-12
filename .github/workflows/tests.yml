@@ -108,6 +108,19 @@ jobs:
         # the behaviour a build server wants.
         run: npm ci
 
+      - name: Generate Wayfinder route helpers
+        # resources/js/{routes,actions,wayfinder} are generated from the PHP
+        # route table and are gitignored, so a fresh checkout does not have
+        # them — but fifteen components import from them. the Vite build
+        # regenerates them at buildStart, which is too late for the checks that
+        # run before it: eslint's import/order sorts an unresolvable path into a
+        # different group and fails, and vue-tsc simply cannot find the modules.
+        #
+        # --with-form matches `formVariants: true` in vite.config.ts. without
+        # it the files generate but carry no `.form` helpers, and vue-tsc fails
+        # on the three pages that use them.
+        run: php artisan wayfinder:generate --with-form
+
       - name: Check PHP formatting
         run: composer lint:check
 
