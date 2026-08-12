@@ -178,7 +178,11 @@ jobs:
       # so it should be able to turn the build red on its own without anybody
       # mistaking it for a broken change.
       - name: Audit PHP dependencies
-        run: composer audit --no-interaction
+        # --locked reads composer.lock directly. without it `audit` insists on
+        # an installed vendor/ ("No installed packages found"), and installing
+        # one here would cost a minute to learn nothing extra: the lock file is
+        # what pins the versions that get deployed.
+        run: composer audit --locked --no-interaction
 
       - name: Audit JS dependencies
         # this system holds a population register, so a known-exploitable
