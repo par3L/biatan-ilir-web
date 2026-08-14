@@ -58,7 +58,7 @@ function reset(): void {
         >
             <template #actions>
                 <Link
-                    href="/services"
+                    href="/submissions/new"
                     class="inline-flex h-11 items-center rounded-md bg-cta-600 px-5 font-semibold text-cta-ink hover:bg-cta-700 hover:text-paper"
                 >
                     Ajukan surat baru
@@ -181,7 +181,7 @@ function reset(): void {
                     icon="files"
                 >
                     <Link
-                        href="/services"
+                        href="/submissions/new"
                         class="inline-flex h-11 items-center rounded-md bg-brand-600 px-5 font-semibold text-paper hover:bg-brand-700"
                     >
                         Lihat katalog layanan

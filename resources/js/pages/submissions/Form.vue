@@ -111,7 +111,7 @@ function submit(): void {
     <div class="mx-auto max-w-3xl space-y-8">
         <div>
             <Link
-                href="/services"
+                href="/submissions/new"
                 class="inline-flex items-center gap-1.5 text-body-sm font-semibold text-brand-600 hover:underline"
             >
                 <ArrowLeft :size="15" :stroke-width="1.5" aria-hidden="true" />

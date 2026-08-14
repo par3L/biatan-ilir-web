@@ -10,6 +10,7 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Support\PersonalData;
 use Illuminate\Support\Carbon;
+use InvalidArgumentException;
 
 /**
  * turns an approved request into an issued letter (srs f-08.5, br-08, br-10).
@@ -30,6 +31,23 @@ final class LetterIssuer
      */
     public function issue(Submission $submission, User $signer): IssuedDocument
     {
+        /*
+         * a letter is a statement about a named person, so it cannot be built
+         * from a request that is not bound to one.
+         *
+         * without this the renderer simply substituted "-" for every field it
+         * could not resolve and issued the document anyway: a numbered, signed
+         * surat keterangan domisili certifying that the holder lived at "-".
+         * refusing here is the last line — SubmissionWorkflow::submit() binds
+         * the register entry long before a request reaches an official — but it
+         * is the line that guarantees no blank document is ever numbered.
+         */
+        if ($submission->resident === null) {
+            throw new InvalidArgumentException(
+                'Pengajuan ini belum tertaut ke data kependudukan, sehingga surat tidak dapat diterbitkan. Cocokkan akun pemohon dengan data warga terlebih dahulu.',
+            );
+        }
+
         $type = $submission->letterType;
         // one date drives both, so the month in the number and the date printed
         // under the signature can never disagree.

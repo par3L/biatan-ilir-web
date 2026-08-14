@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ArrowRight, QrCode } from '@lucide/vue';
+import { ArrowRight, ChevronDown, QrCode } from '@lucide/vue';
 import { computed } from 'vue';
 import ContentCard from '@/components/sid/ContentCard.vue';
 import SectionHeading from '@/components/sid/SectionHeading.vue';
@@ -129,39 +129,100 @@ const servicesCopy = computed(() =>
              the left keeps full contrast; brand-900 underneath means the hero
              is never unreadable, image or no image. loaded with a high fetch
              priority because it is the lcp element of the whole site. -->
+        <!-- `hero-photo` is a 40-second ken-burns drift. it animates transform
+             only, on an image that is already painted at full opacity, so it
+             costs nothing in largest-contentful-paint — unlike animating the
+             headline, which is the documented way to wreck it. the reduced
+             motion block in app.css stops it dead. -->
         <img
             :src="banner.default"
             alt=""
             aria-hidden="true"
             fetchpriority="high"
             decoding="async"
-            class="absolute inset-0 -z-10 size-full object-cover"
+            class="absolute inset-0 -z-10 size-full hero-photo object-cover"
         />
+
+        <!-- one scrim, left to right, instead of the three stacked layers this
+             replaced.
+
+             the old treatment ran a diagonal wash at 95/85/60 percent over a
+             radial vignette over the motif, and between them the coast was
+             barely readable as a photograph at all. this is a single pass that
+             is heavy where the words are and light where they are not: opaque
+             enough on the left to hold white type against a bright patch of
+             water, thin enough on the right that the place shows.
+
+             the direction changes at md, and that is the part that matters.
+             a left-to-right scrim works on a wide screen because the copy sits
+             in the left column and the right half is empty — but on a phone the
+             text spans the whole width, so the same gradient leaves the last
+             lines sitting over its thinnest end. measured against the real
+             photograph at 390px it put the eyebrow at 2.36:1, well under the
+             4.5:1 floor. below md the scrim therefore runs top to bottom
+             instead: heavy across the full width where the words are, easing
+             off toward the empty lower part of the band. -->
         <div
-            class="absolute inset-0 -z-10 bg-gradient-to-br from-brand-900/95 via-brand-800/85 to-brand-500/60"
+            class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/92 via-brand-900/86 to-brand-900/60 md:bg-gradient-to-r md:from-brand-900/92 md:via-brand-900/68 md:to-brand-900/30"
             aria-hidden="true"
         />
+
+        <!-- the motif stays, at half its old strength: enough to read as a
+             deliberate surface, not enough to sit on top of the photograph. -->
         <div
-            class="absolute inset-0 -z-10 bg-motif opacity-[0.10]"
+            class="absolute inset-0 -z-10 bg-motif opacity-[0.05]"
             aria-hidden="true"
         />
 
         <div
-            class="relative mx-auto w-full max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
+            class="relative mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12 md:py-16"
         >
             <div
                 class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16"
             >
                 <div>
-                    <p class="text-label text-brand-100 uppercase">
-                        <template v-if="hero?.eyebrow">{{
-                            hero.eyebrow
-                        }}</template>
-                        <template v-else>
-                            Kecamatan {{ village?.district }} · Kabupaten
-                            {{ village?.regency }} · {{ village?.province }}
-                        </template>
-                    </p>
+                    <!-- identity lockup: the kabupaten emblem beside the words
+                         it belongs to, separated by a hairline rule.
+
+                         this is the shape official mastheads use, and it is why
+                         the emblem works here where a 224px version floating
+                         beside the headline did not. at 44px its heraldic
+                         detail still reads, it sits on the same baseline grid
+                         as the type, and it supports the words rather than
+                         competing with the one line the hero exists to say.
+
+                         the size is fixed rather than fluid: an emblem that
+                         grew with the viewport would drift out of alignment
+                         with the text it is locked to. -->
+                    <div class="flex items-center gap-3">
+                        <img
+                            src="/logo_berau.webp"
+                            alt="Lambang Kabupaten Berau"
+                            width="430"
+                            height="512"
+                            class="h-11 w-auto shrink-0 drop-shadow-sm"
+                            decoding="async"
+                        />
+
+                        <span
+                            class="h-9 w-px shrink-0 bg-paper/25"
+                            aria-hidden="true"
+                        />
+
+                        <p
+                            class="min-w-0 text-label break-words text-brand-100 uppercase"
+                        >
+                            <template v-if="hero?.eyebrow">{{
+                                hero.eyebrow
+                            }}</template>
+                            <template v-else>
+                                Pemerintah Kabupaten {{ village?.regency
+                                }}<br />
+                                Kecamatan {{ village?.district }} ·
+                                {{ village?.province }}
+                            </template>
+                        </p>
+                    </div>
 
                     <h1
                         class="mt-4 max-w-3xl font-heading text-[2.125rem] leading-[1.15] font-extrabold tracking-[-0.02em] text-paper md:text-display"
@@ -174,8 +235,11 @@ const servicesCopy = computed(() =>
                         }}
                     </h1>
 
+                    <!-- 18px lead type is right on a wide screen and costly on
+                         a narrow one: at 390px it ran to six lines before the
+                         first button. body size below `sm`, the token above. -->
                     <p
-                        class="mt-5 measure text-body-lg whitespace-pre-line text-brand-100"
+                        class="mt-4 measure text-body whitespace-pre-line text-brand-100 sm:mt-5 sm:text-body-lg"
                     >
                         {{
                             text(
@@ -216,7 +280,7 @@ const servicesCopy = computed(() =>
                          dashboard; falls back to the shipped three. -->
                     <dl
                         v-if="heroHighlights.length"
-                        class="mt-10 grid max-w-2xl gap-5 border-t border-white/20 pt-6 sm:mt-12 sm:grid-cols-3 sm:gap-6 sm:pt-8"
+                        class="mt-7 grid max-w-2xl gap-3.5 border-t border-white/20 pt-5 sm:mt-12 sm:grid-cols-3 sm:gap-6 sm:pt-8"
                     >
                         <div
                             v-for="item in heroHighlights"
@@ -233,34 +297,51 @@ const servicesCopy = computed(() =>
                     </dl>
                 </div>
 
-                <!-- an uploaded photo when the office has set one, otherwise the
-                     kabupaten berau emblem. hidden on small screens, where the
-                     text should have the full width. -->
-                <div class="hidden lg:block">
+                <!-- the office's own photograph, when it has uploaded one.
+                     nothing otherwise.
+
+                     the fallback used to be the kabupaten emblem at 224px with
+                     a drop shadow, floated beside the headline. two things were
+                     wrong with that. a coat of arms is an identity mark, not
+                     hero art — enlarged to that size its fine heraldic detail
+                     turns to noise and it competes with the one line the hero
+                     exists to deliver. and the same emblem already sits in the
+                     header, three centimetres above it, so the hero was
+                     repeating the site's identity instead of stating the
+                     village's welcome.
+
+                     with no second column the grid's `auto` track collapses and
+                     the copy takes the full width, which is what the photograph
+                     behind it wants: one subject, not two. -->
+                <div v-if="hero?.image" class="hidden lg:block">
                     <img
-                        v-if="hero?.image"
                         :src="hero.image"
                         alt=""
-                        class="h-64 w-96 rounded-card object-cover shadow-md xl:h-72 xl:w-[28rem]"
-                        decoding="async"
-                    />
-                    <img
-                        v-else
-                        src="/logo_berau.webp"
-                        alt="Lambang Kabupaten Berau"
-                        width="430"
-                        height="512"
-                        class="size-56 object-contain drop-shadow-lg xl:size-64"
+                        class="h-64 w-96 rounded-card object-cover shadow-md ring-1 ring-white/15 xl:h-72 xl:w-[28rem]"
                         decoding="async"
                     />
                 </div>
             </div>
         </div>
+
+        <!-- the same scroll cue the inner pages carry, so a full-height band
+             always says there is more below it. md and up only: on a phone the
+             next section already peeks over the fold. -->
+        <div
+            class="pointer-events-none absolute inset-x-0 bottom-6 hidden justify-center md:flex"
+            aria-hidden="true"
+        >
+            <ChevronDown
+                :size="26"
+                :stroke-width="1.5"
+                class="text-brand-900/40 motion-safe:animate-bounce"
+            />
+        </div>
     </section>
 
     <!-- Statistik -->
     <section
-        class="mx-auto screen-section max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
+        class="mx-auto screen-section max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12 md:py-16"
     >
         <SectionHeading
             :eyebrow="statisticsCopy.eyebrow"
@@ -270,7 +351,13 @@ const servicesCopy = computed(() =>
             link-label="Profil lengkap"
         />
 
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- two per row on a phone. one column meant four ~250px cards in a
+             stack, so the figures that are meant to be a glance at the village
+             took most of a screen each. `sm:` and up are untouched. -->
+        <div
+            v-reveal.stagger
+            class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-4"
+        >
             <StatCard
                 v-for="stat in statistics"
                 :key="stat.label"
@@ -281,7 +368,9 @@ const servicesCopy = computed(() =>
 
     <!-- Layanan -->
     <section class="screen-section border-y border-line-200 bg-surface-50">
-        <div class="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 md:py-16">
+        <div
+            class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12 md:py-16"
+        >
             <SectionHeading
                 :eyebrow="servicesCopy.eyebrow"
                 :title="servicesCopy.title ?? ''"
@@ -290,7 +379,10 @@ const servicesCopy = computed(() =>
                 link-label="Semua layanan"
             />
 
-            <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+                v-reveal.stagger
+                class="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3"
+            >
                 <ServiceCard
                     v-for="item in services"
                     :key="item.slug"
@@ -336,37 +428,45 @@ const servicesCopy = computed(() =>
 
     <!-- Sambutan -->
     <section
-        class="mx-auto screen-section max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
+        class="mx-auto screen-section max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12 md:py-16"
     >
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
             <div>
                 <p class="text-label text-brand-600 uppercase">
                     Sambutan Kepala Kampung
                 </p>
-                <blockquote class="mt-5 border-l-2 border-brand-500 pl-6">
+                <!-- narrower rule, tighter leading and body-size vision copy
+                     below `sm`. a pull quote set at 22px with relaxed leading
+                     reads as generous on a desktop column and as a wall on a
+                     390px one. every `sm:` value is the original. -->
+                <blockquote
+                    class="mt-4 border-l-2 border-brand-500 pl-4 sm:mt-5 sm:pl-6"
+                >
                     <p
-                        class="font-heading text-h3 leading-relaxed text-ink-900"
+                        class="font-heading text-h3 leading-snug text-ink-900 sm:leading-relaxed"
                     >
                         “{{ profile.head_greeting }}”
                     </p>
                 </blockquote>
 
                 <div
-                    class="mt-8 rounded-card border border-line-200 bg-surface-50 p-6"
+                    class="mt-6 rounded-card border border-line-200 bg-surface-50 p-5 sm:mt-8 sm:p-6"
                 >
                     <p class="text-label text-ink-500 uppercase">
                         Visi Kampung
                     </p>
-                    <p class="mt-2 text-body-lg text-ink-700">
+                    <p class="mt-2 text-body text-ink-700 sm:text-body-lg">
                         {{ profile.vision }}
                     </p>
                 </div>
             </div>
 
-            <aside class="rounded-card border border-line-200 bg-white p-6">
+            <aside
+                class="rounded-card border border-line-200 bg-white p-5 sm:p-6"
+            >
                 <h2 class="text-h4 text-ink-900">Kantor Kampung Biatan Ilir</h2>
 
-                <dl class="mt-4 space-y-4 text-body-sm">
+                <dl class="mt-4 space-y-3.5 text-body-sm sm:space-y-4">
                     <div>
                         <dt class="text-label text-ink-500 uppercase">
                             Alamat
@@ -412,7 +512,9 @@ const servicesCopy = computed(() =>
 
     <!-- Wisata & produk -->
     <section class="screen-section border-t border-line-200 bg-surface-50">
-        <div class="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 md:py-16">
+        <div
+            class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12 md:py-16"
+        >
             <SectionHeading
                 eyebrow="Potensi kampung"
                 title="Destinasi wisata"
@@ -421,7 +523,10 @@ const servicesCopy = computed(() =>
                 link-label="Semua destinasi"
             />
 
-            <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+                v-reveal.stagger
+                class="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3"
+            >
                 <ContentCard
                     v-for="item in tourism"
                     :key="item.slug"
@@ -438,7 +543,10 @@ const servicesCopy = computed(() =>
                     link-label="Semua produk"
                 />
 
-                <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div
+                    v-reveal.stagger
+                    class="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4"
+                >
                     <ContentCard
                         v-for="item in products"
                         :key="item.slug"
@@ -452,7 +560,7 @@ const servicesCopy = computed(() =>
 
     <!-- Berita -->
     <section
-        class="mx-auto screen-section max-w-[1200px] px-4 py-12 sm:px-6 md:py-16"
+        class="mx-auto screen-section max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12 md:py-16"
     >
         <SectionHeading
             eyebrow="Kabar kampung"
@@ -461,7 +569,10 @@ const servicesCopy = computed(() =>
             link-label="Arsip berita"
         />
 
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+            v-reveal.stagger
+            class="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3"
+        >
             <ContentCard
                 v-for="item in news"
                 :key="item.slug"

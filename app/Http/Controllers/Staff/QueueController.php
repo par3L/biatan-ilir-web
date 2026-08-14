@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Staff;
 
+use App\Enums\OfficialPosition;
+use App\Enums\Role;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Concerns\PresentsSubmission;
 use App\Http\Controllers\Controller;
 use App\Models\LetterType;
 use App\Models\Submission;
+use App\Models\User;
 use App\Services\SubmissionWorkflow;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -104,6 +107,28 @@ class QueueController extends Controller
             'submission' => $this->presentForStaff($submission),
             'canVerify' => $request->user()->can('verify', $submission),
             'minReason' => SubmissionWorkflow::MIN_REASON_LENGTH,
+            /*
+             * who the operator may route this to.
+             *
+             * only offices that actually have somebody in them are offered: a
+             * queue item routed to a vacant post would sit unsignable, visible
+             * to nobody, until an operator noticed and re-routed it by hand.
+             */
+            'signerOptions' => collect(OfficialPosition::cases())
+                ->filter(fn (OfficialPosition $position): bool => User::query()
+                    ->where('role', Role::Official)
+                    ->where('official_position', $position)
+                    ->exists())
+                ->map(fn (OfficialPosition $position): array => [
+                    'value' => $position->value,
+                    'label' => $position->label(),
+                    'holder' => User::query()
+                        ->where('role', Role::Official)
+                        ->where('official_position', $position)
+                        ->value('name'),
+                    'default' => $position === $submission->letterType->signer_position,
+                ])
+                ->values(),
         ]);
     }
 }

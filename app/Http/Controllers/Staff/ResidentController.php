@@ -295,8 +295,29 @@ class ResidentController extends Controller
 
         Inertia::flash('importResult', $result->toArray());
 
-        if (! $result->ok()) {
-            $this->toast('Tidak ada data yang disimpan. Perbaiki berkas lalu unggah ulang.', 'error');
+        // a missing required column is not a bad row — it is the wrong file, or
+        // a header the office renamed. nothing is imported and the operator
+        // stays on the upload dialog with the column names in front of them.
+        if ($result->missingColumns !== []) {
+            $this->toast('Kolom wajib tidak ditemukan. Periksa judul kolom pada berkas.', 'error');
+
+            return back();
+        }
+
+        if ($result->nothingUsable()) {
+            $this->toast('Tidak ada baris yang dapat diimpor. Periksa daftar di bawah.', 'error');
+
+            return back();
+        }
+
+        if ($result->partial()) {
+            // deliberately a warning rather than a success: rows were dropped,
+            // and an operator who reads only the toast still needs to know that
+            // before they close the dialog and assume the register is complete.
+            $this->toast(
+                "{$result->imported} data warga diimpor, {$result->skipped()} baris dilewati.",
+                'warning',
+            );
 
             return back();
         }

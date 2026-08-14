@@ -61,6 +61,13 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('submissions', [SubmissionController::class, 'index'])->name('submissions.index');
+    /*
+     * the letter catalogue inside the dashboard. registered before the
+     * `new/{letterType}` route it shares a prefix with — different segment
+     * counts, so they cannot collide, but keeping the bare path first states
+     * the intent: "new" on its own is the picker, "new/x" is the form for x.
+     */
+    Route::get('submissions/new', [SubmissionController::class, 'choose'])->name('submissions.choose');
     Route::get('submissions/new/{letterType:slug}', [SubmissionController::class, 'create'])->name('submissions.create');
 
     /*

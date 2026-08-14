@@ -13,14 +13,19 @@ defineProps<{ stat: Statistic }>();
 </script>
 
 <template>
+    <!-- the tighter padding and smaller figure below `sm` are what let two of
+         these sit side by side on a phone without the value wrapping. every
+         `sm:` value is the original, so tablet and desktop are unchanged. -->
     <article
-        class="flex h-full flex-col rounded-card border border-line-200 bg-white p-5 sm:p-6"
+        class="flex h-full flex-col rounded-card border border-line-200 bg-white p-4 sm:p-6"
     >
-        <p class="text-label text-ink-500 uppercase">{{ stat.label }}</p>
+        <p class="text-label break-words text-ink-500 uppercase">
+            {{ stat.label }}
+        </p>
 
-        <p class="mt-3 flex items-baseline gap-1.5">
+        <p class="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 sm:mt-3">
             <span
-                class="font-heading text-[2rem] leading-none font-bold text-brand-900 tabular sm:text-[2.5rem]"
+                class="font-heading text-[1.625rem] leading-none font-bold break-words text-brand-900 tabular sm:text-[2.5rem]"
             >
                 {{ stat.value }}
             </span>

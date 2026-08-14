@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createPinia } from 'pinia';
 import { initializeTheme } from '@/composables/useAppearance';
+import { reveal } from '@/directives/reveal';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import DashboardLayout from '@/layouts/DashboardLayout.vue';
 import PortalLayout from '@/layouts/PortalLayout.vue';
@@ -61,6 +62,7 @@ createInertiaApp({
      */
     withApp: (app) => {
         app.use(createPinia());
+        app.directive('reveal', reveal);
     },
     progress: {
         color: '#10AAC9',

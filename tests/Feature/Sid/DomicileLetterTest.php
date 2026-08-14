@@ -148,7 +148,7 @@ it('issues the letter with an e-surat number and lets the applicant download it'
     ]);
 
     $this->actingAs($head)
-        ->post("/validation/{$submission->ticket_no}/approve")
+        ->post("/validation/{$submission->ticket_no}/approve", ['password' => 'password'])
         ->assertRedirect();
 
     $document = $submission->fresh()->document;

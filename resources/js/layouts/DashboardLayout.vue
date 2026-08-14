@@ -74,7 +74,7 @@ const menu = computed<MenuGroup[]>(() => {
                 },
                 {
                     label: 'Ajukan surat',
-                    href: '/services',
+                    href: '/submissions/new',
                     icon: FilePlus2,
                     show: !session.isStaff,
                 },

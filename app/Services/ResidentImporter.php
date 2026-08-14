@@ -106,18 +106,22 @@ final class ResidentImporter
 
         [$prepared, $errors] = $this->prepare($rows, $map);
 
-        if ($errors !== []) {
-            return new ResidentImportResult(0, count($rows), $errors, [], $unknown);
-        }
-
         $imported = $this->write($prepared);
 
+        // the audit line records both halves. an import that silently dropped
+        // rows would be indistinguishable, months later, from one that had
+        // nothing to drop — and on a population register "why is this person
+        // missing" is a question somebody eventually asks.
         $this->audit->log(
             action: 'resident.import',
-            description: sprintf('Impor data warga dari berkas spreadsheet — %d baris ditambahkan.', $imported),
+            description: sprintf(
+                'Impor data warga dari berkas spreadsheet — %d baris ditambahkan, %d baris dilewati.',
+                $imported,
+                count($errors),
+            ),
         );
 
-        return new ResidentImportResult($imported, count($rows), [], [], $unknown);
+        return new ResidentImportResult($imported, count($rows), $errors, [], $unknown);
     }
 
     /**
@@ -221,7 +225,18 @@ final class ResidentImporter
     }
 
     /**
-     * normalise and validate every row.
+     * normalise and validate every row, keeping the good ones.
+     *
+     * a rejected row is set aside and the rest of the file still loads. that is
+     * a deliberate reversal of the earlier all-or-nothing rule: an office
+     * migrating a register of hundreds of rows should not have one mistyped
+     * birth date block the other four hundred, and it can correct the handful
+     * that were skipped and upload just those.
+     *
+     * what makes partial loading safe here is that the unit of work is a single
+     * resident. rows do not depend on one another, so a skipped row leaves no
+     * half-written relationship behind — the only shared record is the family
+     * card, and that is resolved per row inside the same transaction.
      *
      * uniqueness is checked in two batched passes rather than a query per row:
      * once against the rest of the file, once against the register. a file of a
@@ -259,8 +274,22 @@ final class ResidentImporter
             $prepared[] = ['line' => $row['line'], 'data' => $data];
         }
 
-        foreach ($this->alreadyRegistered($prepared) as $line) {
-            $errors[] = ['row' => $line, 'messages' => ['NIK ini sudah terdaftar pada data warga.']];
+        // rows whose nik the register already holds are pulled back out of the
+        // write set. leaving them in would trade a clean "dilewati" line for a
+        // unique-key violation partway through the transaction, which would
+        // take the whole import down with it — exactly what partial loading is
+        // meant to avoid.
+        $taken = $this->alreadyRegistered($prepared);
+
+        if ($taken !== []) {
+            foreach ($taken as $line) {
+                $errors[] = ['row' => $line, 'messages' => ['NIK ini sudah terdaftar pada data warga.']];
+            }
+
+            $prepared = array_values(array_filter(
+                $prepared,
+                static fn (array $row): bool => ! in_array($row['line'], $taken, true),
+            ));
         }
 
         usort($errors, static fn (array $a, array $b): int => $a['row'] <=> $b['row']);
@@ -270,13 +299,11 @@ final class ResidentImporter
             $errors = array_slice($errors, 0, self::MAX_REPORTED_ERRORS);
             $errors[] = [
                 'row' => 0,
-                'messages' => [sprintf('…dan %d baris bermasalah lainnya. Perbaiki yang tercantum di atas lalu unggah ulang.', $total - self::MAX_REPORTED_ERRORS)],
+                'messages' => [sprintf('…dan %d baris lain juga dilewati karena datanya belum lengkap atau tidak sah.', $total - self::MAX_REPORTED_ERRORS)],
             ];
         }
 
-        // a row that failed validation may still hold a nik that another row
-        // duplicates, so nothing is written unless the whole file is clean.
-        return [$errors === [] ? $prepared : [], $errors];
+        return [$prepared, $errors];
     }
 
     /**

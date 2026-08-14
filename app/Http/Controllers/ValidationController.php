@@ -78,9 +78,32 @@ class ValidationController extends Controller
     /**
      * approve, sign and issue. the letter number is drawn here (br-08).
      */
+    /**
+     * sign and issue the letter.
+     *
+     * the official re-enters their password here, and that is the signature.
+     * indonesian practice for an electronic letter (TTE) binds the document to
+     * a credential held by the named signer rather than to a drawn mark, so the
+     * meaningful question at this step is "is this really the kepala kampung at
+     * the keyboard", not "did somebody press a button". a shared or unlocked
+     * office computer makes that a real question: without it, anyone who walks
+     * past an open session can issue a numbered letter over the head of the
+     * village.
+     *
+     * a wrong password fails validation, so the request stays where it was and
+     * the officer is told why — which is also the difference between this and
+     * the old confirm dialog, where a mis-click silently did nothing.
+     */
     public function approve(Request $request, Submission $submission): RedirectResponse
     {
         $this->authorize('validate', $submission);
+
+        $request->validate([
+            'password' => ['required', 'string', 'current_password'],
+        ], [
+            'password.required' => 'Masukkan kata sandi Anda untuk menandatangani surat.',
+            'password.current_password' => 'Kata sandi tidak cocok. Surat tidak ditandatangani.',
+        ]);
 
         $document = $this->workflow->approveAndSign($submission, $request->user());
 

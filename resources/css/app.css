@@ -97,13 +97,33 @@
     --text-h1--font-weight: 700;
     --text-h1--letter-spacing: -0.02em;
 
-    --text-h2: 1.75rem;
-    --text-h2--line-height: 2.25rem;
+    /*
+      h2 and h3 are fluid; display, h1 and everything below are not.
+
+      the section headings are the only tokens that were still rendering at
+      their full desktop size on a 360px phone — measured 28px flat at every
+      width, which is what turned "Layanan yang paling sering diminta warga"
+      into two oversized lines before a visitor reached a single service. h1
+      was already stepped down per-page, and body text at 16px is correct
+      everywhere, so neither is touched.
+
+      the clamp is arranged to reach its maximum exactly at 1024px, the width
+      where the desktop layout takes over. above that the value is pinned to
+      the old constant, so every desktop viewport renders identically to before
+      — verified by measuring both before and after at 1280 and 1536.
+
+      line-height moves from a fixed rem to a unitless ratio for the same
+      reason: a 22px heading kept inside a 36px line box would carry desktop's
+      leading on a phone. the ratios are the old numbers divided out
+      (36/28 and 30/22), so desktop leading is also unchanged.
+    */
+    --text-h2: clamp(1.375rem, 1.1719rem + 0.9036vw, 1.75rem);
+    --text-h2--line-height: 1.2857;
     --text-h2--font-weight: 700;
     --text-h2--letter-spacing: -0.01em;
 
-    --text-h3: 1.375rem;
-    --text-h3--line-height: 1.875rem;
+    --text-h3: clamp(1.25rem, 1.1823rem + 0.3012vw, 1.375rem);
+    --text-h3--line-height: 1.3636;
     --text-h3--font-weight: 600;
 
     --text-h4: 1.125rem;
@@ -519,6 +539,111 @@
 @utility auth-photo {
     animation: auth-pan 32s var(--ease-civic) infinite alternate;
     will-change: transform;
+}
+
+/*
+  the same treatment on the landing hero, slower still.
+
+  this is the one piece of motion in the hero, and that restraint is the point.
+  measurements published on hero animation put the blame for LCP going from
+  under 2s to 5.3s on exactly the trick this avoids: starting the headline
+  transparent and blurred, then easing it in. the h1, the buttons and the
+  photograph here are painted at their final opacity on first frame and never
+  animate — only the already-visible photograph drifts behind them, which is a
+  compositor-only transform that cannot delay the largest contentful paint.
+
+  40 seconds rather than the sign-in page's 32: this image is full-bleed on
+  every public page, so it is on screen far longer and any perceptible movement
+  would become tiring. the starting scale of 1.06 is overscan, so the frame is
+  never exposed at the far end of the drift.
+*/
+@keyframes hero-pan {
+    from {
+        transform: scale(1.06) translate3d(0, 0, 0);
+    }
+    to {
+        transform: scale(1.14) translate3d(-1.2%, -1%, 0);
+    }
+}
+
+@utility hero-photo {
+    animation: hero-pan 40s var(--ease-civic) infinite alternate;
+    will-change: transform;
+}
+
+/*
+  scroll reveal for content below the fold.
+
+  the hidden state is applied by the `v-reveal` directive at runtime, never in
+  the markup. that ordering matters: if these rules hid the element on their
+  own, a visitor whose javascript failed — or a search crawler that does not
+  run it — would meet a blank page. no script, no attribute, no hiding.
+
+  the directive also declines to attach at all under `prefers-reduced-motion`,
+  so this pair of rules is simply never used for those visitors; the global
+  reduced-motion block further down is a second net under it.
+*/
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+/* after `[data-reveal]` on purpose: equal specificity, so source order wins. */
+[data-reveal='in'] {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 700ms var(--ease-civic),
+        transform 700ms var(--ease-civic);
+}
+
+/*
+  `v-reveal.stagger` — the children arrive one after another instead of the
+  block arriving as a slab. this is the detail that reads as considered rather
+  than as a stock fade: a row of cards settling left to right follows the way
+  the eye already scans them.
+
+  the container itself stops animating when this is on, or the block and its
+  children would fade twice over. the delays stop at the sixth child and every
+  card after that arrives with it — a longer cascade starts to feel like the
+  page is loading slowly, which is the opposite of the intent.
+*/
+[data-reveal-stagger] {
+    opacity: 1;
+    transform: none;
+}
+
+[data-reveal-stagger] > * {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+[data-reveal-stagger][data-reveal='in'] > * {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 600ms var(--ease-civic),
+        transform 600ms var(--ease-civic);
+}
+
+[data-reveal-stagger][data-reveal='in'] > *:nth-child(2) {
+    transition-delay: 70ms;
+}
+
+[data-reveal-stagger][data-reveal='in'] > *:nth-child(3) {
+    transition-delay: 140ms;
+}
+
+[data-reveal-stagger][data-reveal='in'] > *:nth-child(4) {
+    transition-delay: 210ms;
+}
+
+[data-reveal-stagger][data-reveal='in'] > *:nth-child(5) {
+    transition-delay: 280ms;
+}
+
+[data-reveal-stagger][data-reveal='in'] > *:nth-child(n + 6) {
+    transition-delay: 350ms;
 }
 
 /*

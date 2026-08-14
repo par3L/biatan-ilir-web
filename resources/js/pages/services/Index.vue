@@ -48,7 +48,7 @@ defineProps<{ services: Service[] }>();
             </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-reveal.stagger class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <ServiceCard
                 v-for="item in services"
                 :key="item.slug"

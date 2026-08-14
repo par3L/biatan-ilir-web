@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Deferred, Head, router } from '@inertiajs/vue3';
+import { Deferred, Head, Link, router, usePage } from '@inertiajs/vue3';
 import { BadgeCheck, CircleAlert, FileText } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import DashboardHeader from '@/components/sid/DashboardHeader.vue';
 import EmptyState from '@/components/sid/EmptyState.vue';
 import Pagination from '@/components/sid/Pagination.vue';
@@ -39,6 +39,17 @@ defineProps<{
 
 const rejectId = ref<number | null>(null);
 const processing = ref(false);
+
+/**
+ * the server's reason for refusing a verification.
+ *
+ * read straight off the shared error bag rather than through `useForm`: these
+ * actions are bare `router.post` calls with no form state of their own, so
+ * there is no form-scoped errors object to read from.
+ */
+const accountError = computed(
+    () => (usePage().props.errors as Record<string, string>)?.account ?? '',
+);
 
 function pickStatus(status: string): void {
     router.get(
@@ -108,6 +119,41 @@ const TABS = [
             title="Verifikasi akun warga"
             description="Cocokkan data pendaftar dengan basis data kependudukan sebelum akun dapat mengirim pengajuan."
         />
+
+        <!-- the refusal from the server.
+             verify() answers with `withErrors(['account' => ...])` when the
+             registrant's nik is not in the population register, and this page
+             used to render nothing at all for it: an operator pressed
+             "Verifikasi", the page blinked, and the account stayed pending with
+             no reason given anywhere on screen. the message already explains
+             what to do — add the resident first, or reject with a reason — so
+             it only ever needed somewhere to appear. -->
+        <div
+            v-if="accountError"
+            class="flex gap-3 rounded-card border border-destructive/30 bg-destructive/5 p-4"
+            role="alert"
+        >
+            <CircleAlert
+                :size="20"
+                :stroke-width="1.5"
+                class="mt-0.5 shrink-0 text-destructive"
+                aria-hidden="true"
+            />
+            <div class="min-w-0">
+                <p class="text-body-sm font-semibold text-ink-900">
+                    Akun belum dapat diverifikasi
+                </p>
+                <p class="mt-1 text-body-sm break-words text-ink-700">
+                    {{ accountError }}
+                </p>
+                <Link
+                    href="/staff/residents/new"
+                    class="mt-2 inline-block py-1 text-body-sm font-semibold text-brand-700 hover:underline"
+                >
+                    Tambahkan data warga
+                </Link>
+            </div>
+        </div>
 
         <div class="flex flex-wrap gap-2">
             <button

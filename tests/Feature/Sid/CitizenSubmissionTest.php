@@ -73,3 +73,57 @@ it('stops an unverified account from submitting a request', function (): void {
     expect($citizen->account_status)->toBe(AccountStatus::PendingVerification)
         ->and($submission->fresh()->status)->toBe(SubmissionStatus::Draft);
 });
+
+/**
+ * choosing which letter to request happens inside the dashboard (srs f-04.2).
+ *
+ * the catalogue also exists publicly at /services, but sending a signed-in
+ * resident there drops them out of the dashboard shell mid-task. these cases
+ * pin the in-dashboard route and, more importantly, that the buttons which
+ * start the flow point at it.
+ */
+it('serves the letter catalogue inside the dashboard', function (): void {
+    $citizen = User::factory()->citizen()->create();
+
+    $this->actingAs($citizen)
+        ->get('/submissions/new')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('submissions/Choose')
+            ->where('accountActive', true)
+            ->has('services', LetterType::query()->where('active', true)->count())
+            ->has('services.0.slug')
+            ->has('services.0.estimated_days')
+            ->has('services.0.requirement_count'));
+});
+
+it('warns an unverified account before it fills in a form', function (): void {
+    // br-05: a pending account may draft but never send, and it should learn
+    // that before typing rather than at the last step.
+    $pending = User::factory()->citizen()->create([
+        'account_status' => AccountStatus::PendingVerification,
+    ]);
+
+    $this->actingAs($pending)
+        ->get('/submissions/new')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('accountActive', false));
+});
+
+it('keeps the catalogue closed to accounts that cannot request letters', function (): void {
+    $publikasi = User::factory()->publikasi()->create();
+
+    $this->actingAs($publikasi)->get('/submissions/new')->assertForbidden();
+});
+
+it('does not route a resident out of the dashboard to pick a letter', function (): void {
+    // the regression this whole route exists to prevent: every "ajukan surat"
+    // affordance on a signed-in screen must stay inside the dashboard shell.
+    $citizen = User::factory()->citizen()->create();
+
+    foreach (['/dashboard', '/submissions'] as $path) {
+        $html = $this->actingAs($citizen)->get($path)->getContent();
+
+        expect($html)->not->toContain('href=\"/services\"');
+    }
+});

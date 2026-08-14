@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\AttachmentStatus;
+use App\Enums\OfficialPosition;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\InvalidTransition;
 use App\Models\IssuedDocument;
 use App\Models\LetterType;
+use App\Models\Resident;
 use App\Models\StatusHistory;
 use App\Models\Submission;
 use App\Models\User;
@@ -47,9 +49,46 @@ final class SubmissionWorkflow
             );
         }
 
+        $this->linkResident($submission, $actor);
+
         return $this->transition($submission, SubmissionStatus::Submitted, $actor, note: 'Pengajuan dikirim oleh pemohon.', after: function (Submission $s): void {
             $s->forceFill(['submitted_at' => now(), 'rejection_reason' => null])->save();
         });
+    }
+
+    /**
+     * bind the request to the applicant's register entry, at send time.
+     *
+     * `resident_id` is copied onto the request when the draft is created, and a
+     * draft may legitimately be written before the account has been verified —
+     * br-05 allows exactly that. the account is linked to its register entry
+     * later, by an operator, and nothing used to go back and repair the drafts
+     * written in between.
+     *
+     * the consequence was not cosmetic. the staff queue showed the applicant's
+     * nik as "—", and the letter is rendered from the register entry, so a
+     * signed and numbered surat keterangan domisili went out stating that the
+     * holder resided at "-", with birth date, religion, occupation and address
+     * all blank. re-reading the link here — at the one moment the rules
+     * guarantee the account is active, and therefore linked — closes that.
+     */
+    private function linkResident(Submission $submission, User $actor): void
+    {
+        if ($submission->resident_id !== null) {
+            return;
+        }
+
+        $residentId = $actor->resident_id
+            ?? ($actor->nik === null ? null : Resident::query()->nik($actor->nik)->value('id'));
+
+        if ($residentId === null) {
+            throw new InvalidArgumentException(
+                'Akun Anda belum dicocokkan dengan data kependudukan kampung, sehingga surat tidak dapat diterbitkan atas nama Anda. Hubungi kantor kampung untuk verifikasi akun.',
+            );
+        }
+
+        $submission->forceFill(['resident_id' => $residentId])->save();
+        $submission->setRelation('resident', Resident::find($residentId));
     }
 
     /**
@@ -98,9 +137,15 @@ final class SubmissionWorkflow
      * configuration cannot silently re-route work already in the queue
      * (srs f-08.3).
      */
-    public function forwardToValidator(Submission $submission, User $operator, ?string $note = null): Submission
+    /**
+     * @param  OfficialPosition|null  $target  the office that will sign; the
+     *                                         letter type's own signer when not
+     *                                         given, which keeps the common case
+     *                                         a single click for the operator.
+     */
+    public function forwardToValidator(Submission $submission, User $operator, ?string $note = null, ?OfficialPosition $target = null): Submission
     {
-        $target = $submission->letterType->signer_position;
+        $target ??= $submission->letterType->signer_position;
 
         return $this->transition($submission, SubmissionStatus::AwaitingValidation, $operator, note: $note ?? "Berkas lengkap dan diteruskan untuk ditandatangani {$target->label()}.", after: function (Submission $s) use ($operator, $target): void {
             $s->forceFill([

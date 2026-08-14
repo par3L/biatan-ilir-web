@@ -79,6 +79,47 @@ class SubmissionController extends Controller
     /**
      * step one: the request form for a chosen service.
      */
+    /**
+     * pick a letter to request, without leaving the dashboard (srs f-04.2).
+     *
+     * the catalogue already existed at /services, but that route renders in the
+     * public portal shell — so a signed-in resident who pressed "Ajukan surat"
+     * was dropped out of their dashboard, lost the sidebar and their queue
+     * counts, and had to find their way back. the same catalogue is served here
+     * inside the dashboard shell instead.
+     *
+     * it is deliberately the same data as the public page rather than a
+     * trimmed version: a resident deciding which letter to ask for needs the
+     * requirements and the processing time in front of them, which is exactly
+     * what the public catalogue shows.
+     */
+    public function choose(Request $request): Response
+    {
+        $this->authorize('create', Submission::class);
+
+        return Inertia::render('submissions/Choose', [
+            'services' => LetterType::query()
+                ->active()
+                ->withCount('requirements')
+                ->orderBy('sort_order')
+                ->get()
+                ->map(fn (LetterType $type): array => [
+                    'slug' => $type->slug,
+                    'name' => $type->name,
+                    'description' => $type->description,
+                    'estimated_days' => $type->estimated_days,
+                    'fee' => $type->feeLabel(),
+                    'icon' => $type->icon,
+                    'requirement_count' => $type->requirements_count,
+                ])
+                ->all(),
+            // an unverified account may draft but not send (br-05). saying so
+            // here, before the form, beats letting them fill one in and meet
+            // the refusal at the end.
+            'accountActive' => $request->user()?->isActive() ?? false,
+        ]);
+    }
+
     public function create(Request $request, LetterType $letterType): Response
     {
         $this->authorize('create', Submission::class);

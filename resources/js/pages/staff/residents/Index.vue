@@ -33,6 +33,7 @@ type SheetColumn = {
 type ImportResult = {
     imported: number;
     read: number;
+    skipped: number;
     errors: { row: number; messages: string[] }[];
     missing_columns: string[];
     unknown_columns: string[];
@@ -128,9 +129,13 @@ function submitImport(): void {
     importForm.post('/staff/residents/import', {
         preserveScroll: true,
         onSuccess: () => {
-            // a clean import closes the dialog; a rejected one stays open with
-            // the row-by-row report still on screen.
-            if (importResult.value?.errors.length === 0) {
+            // only a completely clean import closes the dialog. a partial one
+            // stays open on purpose — rows were dropped, and the list of which
+            // ones is the whole point of the screen. closing it would leave the
+            // operator with a toast that scrolls away in four seconds.
+            const result = importResult.value;
+
+            if (result && result.errors.length === 0 && result.imported > 0) {
                 importModal.value = false;
                 importForm.reset();
             }
@@ -690,29 +695,51 @@ onUnmounted(() => stopListening?.());
                     </div>
                 </div>
 
-                <!-- the report from the last attempt -->
+                <!-- the report from the last attempt.
+
+                     three outcomes read differently on purpose. a partial load
+                     is amber, not red: rows went in, and calling that a failure
+                     would push an operator to upload the file again and create
+                     duplicates. a file with no usable row, or a missing column,
+                     is red. -->
                 <div
-                    v-if="importResult && !importResult.imported"
-                    class="mt-4 rounded-md border border-destructive/30 bg-destructive/5 p-3"
+                    v-if="
+                        importResult &&
+                        !importResult.missing_columns.length &&
+                        importResult.skipped
+                    "
+                    class="mt-4 rounded-md p-3"
+                    :class="
+                        importResult.imported
+                            ? 'border border-state-review-bg bg-state-review-bg/40'
+                            : 'border border-destructive/30 bg-destructive/5'
+                    "
                 >
-                    <p class="text-body-sm font-semibold text-destructive">
-                        Berkas ditolak — {{ importResult.read }} baris dibaca,
-                        tidak ada yang disimpan.
+                    <p
+                        class="text-body-sm font-semibold"
+                        :class="
+                            importResult.imported
+                                ? 'text-state-review-fg'
+                                : 'text-destructive'
+                        "
+                    >
+                        <template v-if="importResult.imported">
+                            {{ importResult.imported }} baris diimpor,
+                            {{ importResult.skipped }} baris dilewati.
+                        </template>
+                        <template v-else>
+                            Tidak ada baris yang dapat diimpor dari
+                            {{ importResult.read }} baris yang dibaca.
+                        </template>
                     </p>
 
-                    <p
-                        v-if="importResult.missing_columns.length"
-                        class="mt-2 text-body-sm break-words text-ink-700"
-                    >
-                        Kolom wajib yang tidak ditemukan:
-                        <strong>{{
-                            importResult.missing_columns.join(', ')
-                        }}</strong
-                        >.
+                    <p class="mt-1 text-body-sm break-words text-ink-700">
+                        Baris berikut tidak disimpan. Perbaiki lalu unggah ulang
+                        baris itu saja — baris yang sudah masuk tidak perlu
+                        diunggah lagi.
                     </p>
 
                     <ul
-                        v-if="importResult.errors.length"
                         class="mt-2 max-h-56 space-y-1.5 overflow-auto text-body-sm text-ink-700"
                     >
                         <li
@@ -728,6 +755,34 @@ onUnmounted(() => stopListening?.());
                             {{ error.messages.join(' ') }}
                         </li>
                     </ul>
+                </div>
+
+                <!-- the wrong file, or a renamed header: nothing was imported
+                     and no row list would help. -->
+                <div
+                    v-else-if="importResult?.missing_columns.length"
+                    class="mt-4 rounded-md border border-destructive/30 bg-destructive/5 p-3"
+                >
+                    <p class="text-body-sm font-semibold text-destructive">
+                        Berkas ditolak — kolom wajib tidak ditemukan.
+                    </p>
+                    <p class="mt-2 text-body-sm break-words text-ink-700">
+                        Tidak ditemukan:
+                        <strong>{{
+                            importResult.missing_columns.join(', ')
+                        }}</strong
+                        >. Tidak ada data yang disimpan.
+                    </p>
+                </div>
+
+                <div
+                    v-else-if="importResult?.imported"
+                    class="mt-4 rounded-md border border-state-valid-bg bg-state-valid-bg/40 p-3"
+                >
+                    <p class="text-body-sm font-semibold text-state-valid-fg">
+                        {{ importResult.imported }} baris berhasil diimpor
+                        seluruhnya.
+                    </p>
                 </div>
 
                 <p

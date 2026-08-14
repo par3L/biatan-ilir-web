@@ -71,7 +71,7 @@ function issueFor(Submission $submission): User
         'name' => 'Abdul Hafid',
     ]);
 
-    test()->actingAs($head)->post("/validation/{$submission->ticket_no}/approve");
+    test()->actingAs($head)->post("/validation/{$submission->ticket_no}/approve", ['password' => 'password']);
 
     return $head;
 }

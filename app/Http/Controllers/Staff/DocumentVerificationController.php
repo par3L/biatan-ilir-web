@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Staff;
 
 use App\Enums\AttachmentStatus;
+use App\Enums\OfficialPosition;
 use App\Http\Controllers\Controller;
 use App\Models\Submission;
 use App\Services\SubmissionWorkflow;
@@ -59,16 +60,36 @@ class DocumentVerificationController extends Controller
         return back();
     }
 
+    /**
+     * hand a checked request to the office that will sign it.
+     *
+     * the destination is now the operator's decision rather than a fixed
+     * property of the letter type. in practice a kepala kampung is away — at
+     * the kecamatan, on leave, out at rt 004 — often enough that a queue which
+     * can only ever address one office simply stops. the sekretaris kampung
+     * signs in their place, and the letter has to be routed to whoever is
+     * actually going to sign it.
+     *
+     * the letter type's own `signer_position` stays as the default, so the
+     * common case is still one click.
+     */
     public function forward(Request $request, Submission $submission): RedirectResponse
     {
         $this->authorize('verify', $submission);
 
         $data = $request->validate([
             'note' => ['nullable', 'string', 'max:1000'],
+            'position' => ['nullable', Rule::enum(OfficialPosition::class)],
+        ], [
+            'position.Illuminate\Validation\Rules\Enum' => 'Jabatan penanda tangan tidak dikenali.',
         ]);
 
-        $this->workflow->forwardToValidator($submission, $request->user(), $data['note'] ?? null);
-        $this->toast("Pengajuan diteruskan untuk ditandatangani {$submission->letterType->signer_position->label()}.");
+        $target = isset($data['position'])
+            ? OfficialPosition::from($data['position'])
+            : $submission->letterType->signer_position;
+
+        $this->workflow->forwardToValidator($submission, $request->user(), $data['note'] ?? null, $target);
+        $this->toast("Pengajuan diteruskan untuk ditandatangani {$target->label()}.");
 
         return to_route('staff.queue');
     }

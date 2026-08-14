@@ -6,7 +6,15 @@
  * sitemap. nobody should have to learn the interface (design system §1).
  */
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronDown, Menu, X } from '@lucide/vue';
+import {
+    ChevronDown,
+    FileText,
+    House,
+    Menu,
+    Newspaper,
+    ShieldCheck,
+    X,
+} from '@lucide/vue';
 import { computed, watch } from 'vue';
 import BrandMark from '@/components/sid/BrandMark.vue';
 import { Toaster } from '@/components/ui/sonner';
@@ -58,11 +66,38 @@ function active(href: string): boolean {
     return href === '/' ? url.value === '/' : url.value.startsWith(href);
 }
 
+/**
+ * the phone's primary navigation, shown as a bottom bar below `md`.
+ *
+ * the header keeps its hamburger for the full sitemap, but a drawer is a poor
+ * home for the things people actually come here to do: Nielsen Norman's work
+ * on hidden navigation measures a ~21% drop in task completion when the main
+ * destinations live behind a menu button. these four sit permanently in the
+ * bottom third of the screen — the area a thumb reaches without regripping,
+ * which is how both Material Design and Apple's HIG place primary navigation.
+ *
+ * four items, not more: past five the targets fall under the 44px minimum on a
+ * 360px screen. "Profil" and "Potensi" stay in the drawer because they are
+ * browsing, not tasks.
+ */
+const bottomNav = [
+    { label: 'Beranda', href: '/', icon: House },
+    { label: 'Layanan', href: '/services', icon: FileText },
+    { label: 'Berita', href: '/news', icon: Newspaper },
+    { label: 'Cek Surat', href: '/verify', icon: ShieldCheck },
+];
+
 const currentYear = new Date().getFullYear();
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-white">
+    <!-- the bottom padding is the mobile navigation bar's footprint. without
+         it the fixed bar sits on top of the last rows of the footer, and the
+         builder credit is unreachable on a phone. removed at md, where the bar
+         is not rendered at all. -->
+    <div
+        class="flex min-h-screen flex-col bg-white pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0"
+    >
         <a
             href="#main-content"
             class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-paper"
@@ -399,6 +434,46 @@ const currentYear = new Date().getFullYear();
                 </div>
             </div>
         </footer>
+
+        <!-- primary navigation for a phone, pinned in the thumb zone.
+             `md:hidden`, so nothing about the desktop layout is touched.
+
+             `pb-[env(safe-area-inset-bottom)]` keeps the labels clear of the
+             iphone home indicator; on every other device the inset is 0 and the
+             bar sits flush. the matching spacer on the wrapper is what stops
+             the bar covering the last of the footer. -->
+        <nav
+            class="fixed inset-x-0 bottom-0 z-40 border-t border-line-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+            aria-label="Navigasi cepat"
+        >
+            <ul class="flex">
+                <li v-for="item in bottomNav" :key="item.href" class="flex-1">
+                    <Link
+                        :href="item.href"
+                        class="flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-center transition-colors duration-150"
+                        :class="
+                            active(item.href)
+                                ? 'text-brand-700'
+                                : 'text-ink-500 hover:text-brand-600'
+                        "
+                        :aria-current="active(item.href) ? 'page' : undefined"
+                    >
+                        <component
+                            :is="item.icon"
+                            :size="21"
+                            :stroke-width="active(item.href) ? 2 : 1.5"
+                            aria-hidden="true"
+                        />
+                        <!-- 11px is below the body minimum on purpose: this is
+                             a label under an icon, not running text, and the
+                             tap target is the whole 56px cell. -->
+                        <span class="text-[0.6875rem] leading-none font-medium">
+                            {{ item.label }}
+                        </span>
+                    </Link>
+                </li>
+            </ul>
+        </nav>
 
         <Toaster position="top-right" rich-colors />
     </div>

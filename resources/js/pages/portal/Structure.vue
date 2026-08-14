@@ -110,7 +110,10 @@ function submit(): void {
         </div>
 
         <!-- Perangkat lain -->
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+            v-reveal.stagger
+            class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
             <article
                 v-for="person in others"
                 :key="person.id"

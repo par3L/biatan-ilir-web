@@ -24,7 +24,7 @@ defineProps<{
                 {{ eyebrow }}
             </p>
             <h2 class="mt-2 text-h2 text-ink-900">{{ title }}</h2>
-            <p v-if="description" class="mt-3 text-body text-ink-500">
+            <p v-if="description" class="mt-2 text-body text-ink-500 sm:mt-3">
                 {{ description }}
             </p>
         </div>

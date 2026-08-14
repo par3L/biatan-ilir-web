@@ -51,10 +51,35 @@ class AccountSeeder extends Seeder
             'resident_id' => $resident->id,
         ]);
 
-        // a second citizen still waiting for verification, so the "can draft but
-        // cannot submit" rule is visible (br-05).
-        $this->make('Lestari Wulandari', 'warga-baru@biatanilir.desa.id', Role::Citizen, extra: [
+        /*
+         * a second citizen still waiting for verification, so the "can draft but
+         * cannot submit" rule is visible (br-05).
+         *
+         * she needs a register entry of her own. verification works by matching
+         * the registrant's nik against the population register, so an account
+         * seeded without one cannot be verified at all — an operator pressing
+         * "Verifikasi" on the demo data only ever met the "nik not found"
+         * refusal, and the successful path could not be shown.
+         */
+        $pendingResident = Resident::factory()->create([
             'nik' => '6405014403950002',
+            'name' => 'Lestari Wulandari',
+            'birth_place' => 'Biatan Ilir',
+            'birth_date' => '1995-03-04',
+            'gender' => 'P',
+            'religion' => 'Islam',
+            'education' => 'SMA/SMK',
+            'occupation' => 'Mengurus Rumah Tangga',
+            'marital_status' => 'Belum Kawin',
+            'address' => 'Jalan Poros Biatan Ilir No. 30',
+            'rt' => 'RT 003',
+        ]);
+
+        // deliberately not linked through `resident_id`: that link is what the
+        // operator's verification creates, and pre-setting it here would skip
+        // the very step this account exists to demonstrate.
+        $this->make('Lestari Wulandari', 'warga-baru@biatanilir.desa.id', Role::Citizen, extra: [
+            'nik' => $pendingResident->nik,
             'account_status' => AccountStatus::PendingVerification,
         ]);
 
